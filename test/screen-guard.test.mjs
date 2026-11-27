@@ -954,3 +954,48 @@ test('authentication Divider preserves native options, Hug, width and visible co
 test('additional authentication exception does not loosen unrelated navigation grouping',()=>{
  const s=additionalAuthSheet();s.items.find(n=>n.id==='heading').characters='도움말';assert.ok(codes(s).includes('REPEAT_GROUP'));
 });
+
+function submainPage(sectionCount=3,withTitles=true){
+ const s=page(),spec=rules.submainList,size={layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG'};
+ const padding=(t,r,b,l)=>({paddingTop:t,paddingRight:r,paddingBottom:b,paddingLeft:l,boundVariables:Object.fromEntries(Object.entries({paddingTop:t,paddingRight:r,paddingBottom:b,paddingLeft:l}).filter(([,v])=>v).map(([k,v])=>[k,{id:v===1?spec.onePixelSpacing:rules.spacing[v]}]))});
+ const gap=value=>({itemSpacing:value,boundVariables:{itemSpacing:{id:rules.spacing[value]}}});
+ function div(id,parent,height,width){add(s,component(id,'Divider / Horizontal',parent,{...size,width,height,component:{key:height===1?spec.itemDividerKey:spec.sectionDividerKey},componentProperties:{thickness:{value:`${height}px`},variant:{value:'tertiary'},length:{value:'full'}}}),frames(id+'-line','line',id,{type:'VECTOR',fills:fill(spec.dividerColor)}));}
+ for(let i=0;i<sectionCount;i++){
+  const c='sc'+i,b='sb'+i,g='sg'+i,last=i===sectionCount-1;
+  add(s,frames(c,sectionCount===1?'Container':`Container ${i+1}`,'body',{...size,...padding(i?0:16,0,last?32:0,0)}));
+  if(i)div('section-div'+i,c,10,390);
+  const p=padding(i?32:0,20,last?0:24,20),g16=gap(withTitles?16:0);
+  add(s,frames(b,withTitles?'Title / List Group':'Contents',c,{...size,...p,...g16,boundVariables:{...p.boundVariables,...g16.boundVariables}}));
+  if(withTitles)add(s,component('st'+i,'Title / Section',b,{width:350}));
+  add(s,frames(g,'List Group',b,{...size,width:350,...gap(8)}));
+  for(let j=0;j<2;j++){
+   if(j)div('item-div'+i,g,1,350);
+   add(s,component(`sl${i}-${j}`,'List',g,{...size,width:350,height:48,...padding(12,1,12,1)}));
+  }
+ }
+ for(const key of [spec.onePixelSpacing,spec.dividerColor])s.variables.push({id:key,key});return s;
+}
+test('submain title/list sections and title-free lists use their own padding hierarchy',()=>{
+ for(const count of [1,2,3])for(const titles of [false,true])assert.deepEqual(check(submainPage(count,titles)).errors,[]);
+ const s=submainPage();s.items.find(n=>n.id==='sb0').name='Title / Contents';assert.deepEqual(check(s).errors,[]);
+});
+test('submain rejects obsolete first24, list gap0/4, following top24 and doubled bottom padding',()=>{
+ for(const [id,field,value]of [['sc0','paddingTop',24],['sc0','paddingLeft',20],['sg0','itemSpacing',4],['sg1','itemSpacing',0],['sb1','paddingTop',24],['sb0','paddingBottom',16],['sb2','paddingBottom',32],['sc2','paddingBottom',0],['body','itemSpacing',24]]){
+ const s=submainPage();s.items.find(n=>n.id===id)[field]=value;assert.ok(check(s).errors.length,id+'/'+field);
+ }
+});
+test('submain list item original1px inset and Hug survive independently of sheet rules',()=>{
+ const s=submainPage();s.items.find(n=>n.id==='sl0-0').paddingLeft=0;assert.ok(codes(s).includes('SUBMAIN_PADDING'));
+ const t=submainPage();t.items.find(n=>n.id==='sl0-0').layoutSizingVertical='FIXED';assert.ok(codes(t).includes('SUBMAIN_LIST'));
+ const u=submainPage();delete u.items.find(n=>n.id==='sl0-0').boundVariables.paddingTop;assert.ok(codes(u).includes('SUBMAIN_PADDING'));
+});
+test('submain item and section dividers retain distinct thickness, full length, native key and width',()=>{
+ for(const mutate of [s=>s.items.find(n=>n.id==='section-div1').width=350,s=>s.items.find(n=>n.id==='section-div1').componentProperties.thickness.value='1px',s=>s.items.find(n=>n.id==='item-div0').componentProperties.length.value='inset',s=>s.items.find(n=>n.id==='item-div0').component.key='pc-divider',s=>s.items.find(n=>n.id==='item-div0-line').fills[0].visible=false]){
+  const s=submainPage();mutate(s);assert.ok(check(s).errors.length);
+ }
+});
+test('submain contract detects missing groups and does not relax other page container defaults',()=>{
+ const s=submainPage();s.items.find(n=>n.id==='sg1').name='Group';assert.ok(codes(s,{pagePattern:'submain-list'}).includes('SUBMAIN_CONTENTS'));
+ const t=containerPage(true);t.items.find(n=>n.id==='c1').paddingTop=16;assert.ok(codes(t).includes('BODY_CONTAINER_PADDING'));
+ assert.ok(codes(page(),{pagePattern:'unknown'}).includes('CONTRACT'));
+});

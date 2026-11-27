@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-27.2",
+  "version": "2026-11-27.3",
   "nativeStatusBarFontException": {
     "componentKey": "92e535778a9a168cb544987a2c071b053940aff4",
     "fontFamily": "SF Pro Text",
@@ -147,5 +147,23 @@
       "color": "54deeee507553e66e8c4673c11290d5eda8c5600",
       "componentKey": "0b8158939dbf84047087d8336da266b779be2ae6"
     }
+  },
+  "submainList": {
+    "firstTop": 16,
+    "inset": 20,
+    "titleGap": 16,
+    "listGap": 8,
+    "sectionTop": 32,
+    "sectionBottom": 24,
+    "listPadding": {
+      "paddingTop": 12,
+      "paddingRight": 1,
+      "paddingBottom": 12,
+      "paddingLeft": 1
+    },
+    "onePixelSpacing": "f5ad76e94cde2e6076a1835ae0e09b5ef0d4022e",
+    "dividerColor": "54deeee507553e66e8c4673c11290d5eda8c5600",
+    "itemDividerKey": "e8a92bfa2e742978443a0b4956de1ab62cdea21f",
+    "sectionDividerKey": "d1a200f3e40be0db71dc5873437dedd977d1b3e7"
   }
 }

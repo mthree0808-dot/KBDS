@@ -171,3 +171,7 @@ Checkbox Group과 기존 CheckBox Group 표기는 실제 native CheckBox·동명
 ### 추가 본인 인증 바텀시트의 Divider
 
 `sheetListPattern: "additional-auth"` 또는 실제 BottomSheet 헤더의 ‘추가 본인 인증’ 제목으로 식별한다. Slot→단일 Container→List/Divider 교대, N−1개 선·끝선 없음, Container gap8/좌우20·Slot 하단20, List Hug/상하12/좌우0 및 spacing 토큰, 실제 MO Divider1px/tertiary/inset·Fill과 선 색상/노출, 수집된 실제 경계8px를 검사한다. 이 Container만 반복 List Group 검사에서 제외하며 일반 선택 목록의 체크 숨김과 도움말 전용 규칙은 유지한다. Prefix/Suffix 실제 스타일·아이콘·문구·Body 시각 경계는 상세 MD와 직접 대조한다.
+
+### 서브 메인 링크 목록
+
+`pagePattern: "submain-list"`를 명시하거나, BODY의 모든 Container가 이 목록 전용 구조일 때 식별한다. 전용 첫 상단16·외곽 좌우0·BODY/Container gap0·마지막 하단32, 내부 좌우20·첫 상단0/후속32·중간 하단24/마지막0, 제목 뒤16·List Group gap8,1px/10px MO Divider 역할·옵션·폭·색상, List Hug·상하12/좌우1 및 spacing 토큰을 검사한다. List/Divider 교대형 List Group만 일반 동종 Group 검사에서 제외한다. 항목 문구·서체·화살표·아이콘·줄바꿈·실제 렌더는 상세 명세와 직접 대조한다. 다른 유형의 첫 Container24와 바텀시트 Divider inset 규칙은 유지한다.

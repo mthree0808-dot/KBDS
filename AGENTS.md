@@ -40,7 +40,7 @@
 - Title / Page→ConsentGroup은 실제 경계24px다. 사업자번호·휴대폰 숫자는 Numeric md 스타일의 실제 SemiBold 및 다섯 typography 변수 연결을 보존하고 스타일 적용 뒤 fontName/Bold를 덮어쓰지 않는다. `src/input-numeric.mjs`를 재사용한다. 특정 필드의 별도 TextList 설명은 FooterArea 밖 `InputField / TextList` 또는 `InputField / TextList Group`으로 묶어12px, 목록 내부8px·필드 단위 사이24px를 적용한다. 상세 독립 명세는 `knowledge/input-field-corrections.json`이다.
 - Checkbox/Radio 일반 선택 그룹은 Title / Element→그룹8px·항목 세로8px/가로16px(Grid 행8/열16)와 spacing/md·xl을 적용한다. 종전20px 일괄 규칙은 폐기하며 native 내부·ConsentGroup·CheckSub 규칙은 구분한다. 상세는 원문의 「체크박스·라디오 배치 간격」을 따른다.
 - 일반 선택 List형 바텀시트는 높이 Hug(`layoutSizingVertical: HUG`)·체크 미표시로 구성한다(2026-11-18). `hasSuffix: false`로 설정하고 Item / Suffix checkMark는 숨긴다. 두 번째 List 기본 선택·48px Fixed 규칙은 삭제했다. 기획의 문구·순서·부연 문구·비활성 상태·구분선·아이콘과 기존 간격을 보존하고 도움말·이동형 전용 패턴 및 휴대폰 앞자리 GridButton과 구분한다.
-- 추가 본인 인증 List는 상세 MD를 따른다. Slot 하20·Container 좌우20/gap8 안에 List–MO Divider(tertiary/1px/inset)를 직계 교대 배치하고 마지막 선은 생략한다. List 상하12/좌우0·Hug, 선 전후8(Body 기준20)을 구분하며 일반 선택 체크·List Group 강제를 적용하지 않는다.
+- 추가 본인 인증은 상세 MD의 List–MO Divider(tertiary/1px/inset) 교대 구조를 따른다. Slot 하20·Container 좌우20/gap8·List 상하12/좌우0·Hug, 끝선 생략을 유지한다.
 - Card / Surface의 Slot 구조는 미사용이어도 삭제하지 않고 눈만 끈다. 해당 variant의 편집 전 구조를 숨김 포함 보존·대조한다. Card 내부 DataList는 실제 Card / Body / Group-C(variant: dataList) > Slot 안에 단일 DataList 또는 DataList Group(gap12)으로 배치한다. 액션 없는 데이터 박스도 Card / Surface(outline/basic), 종전 Text Box는 Infobox / Card(medium/info)로 구성한다. 반복은 Card Group·Infobox Group이며 상세 원문의 최신 네이티브 전환 절을 따른다. 상세 원문의 「Card Slot 구조 보존 및 DataList 조합」을 따른다.
 - 반복 항목은 실제 `[명칭] Group`으로 묶는다. Text·TextList 혼합은 각각 묶고 `Text / TextList Group`, 그 위 제목은 `Title / Contents`로 재판정한다. 구조 변경 후 영향을 받는 부모도 검사한다. 원형 내부 레이어를 일괄 재명명하지 않는다.
 - 일반 본문 Title / Element·Section 뒤16px(기존 전용 조합 예외 유지), 알려드립니다 내부 Element 뒤8px·Title / TextList Group 간20px, 그 밖의 반복 Title / TextList Group 간24px, Tab→Infobox / Card16px, 일반 Tab 후24px 등 해당 조합의 최신 간격을 구분한다. 숫자 값과 spacing 토큰을 같이 검사한다.
@@ -59,4 +59,6 @@
 - 새 사용자 규칙을 상세 MD에 반영하고, 기계적으로 판정 가능한 항목은 `knowledge/screen-rules.json` / `src/screen-guard.mjs`와 재발 방지 테스트를 함께 갱신한다. 문서만 바꾸고 자동 검사까지 구현했다고 보고하지 않는다.
 - 코드 변경 후 `node --test`, `git diff --check`를 실행한다. 실패·미지원·미검사를 숨기지 않으며 문서의 지시, 자동 검사의 지원 범위, 실제 화면 수정 여부를 구분한다.
 
-- 전화번호 앞자리 선택은 primary/grid GridButton 3열·행열 gap8·항목52px·숫자 Pretendard SemiBold14를 사용한다. 기존 선택값·순서를 보존하고 List 두 번째 기본 선택을 적용하지 않는다. 상세 MD의 전화번호 앞자리 선택 GridButton 명세를 따른다.
+- 전화번호 앞자리 선택은 상세 MD의 GridButton 전용 명세를 따르며 List 기본 선택을 적용하지 않는다.
+
+- 서브 메인 링크 목록은 상세 MD 제6절을 따른다. 첫 Container 상16·외곽 좌우0, 내부 좌우20·제목뒤16, 항목선 전후8, 구획10px선 전24/후32·마지막 Container 하32를 적용한다. 과거 목록gap4/0·후속상24는 폐기한다.

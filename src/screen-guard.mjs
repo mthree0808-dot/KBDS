@@ -124,6 +124,8 @@ export function auditScreen(snapshot, contract = {}, rules) {
     const slot=map.get(n.parentId),popup=map.get(slot?.parentId);
     return slot?.type==='SLOT'&&popup?.type==='INSTANCE'&&popup.name==='Popup'&&items.some(c=>c.type==='INSTANCE'&&['Keypad','Pattern','Centerinput / Pattern'].includes(c.name)&&visible(c)&&within(c,a=>a.id===popup.id));
   };
+  const submainListGroups = new Set();
+  if(contract.pagePattern!==undefined&&contract.pagePattern!=='submain-list')fail('CONTRACT',root,'지원하지 않는 pagePattern입니다');
   for (const body of items.filter(n=>n.type==='FRAME'&&(n.name==='## BODY'||inputPopupBody(n))&&visible(n))) {
     for (const field of ['paddingTop','paddingRight','paddingBottom','paddingLeft']) if (!near(body[field],0)) fail('BODY_PADDING',body,'일반 ## BODY 및 키패드·패턴 Popup Body의 상하좌우 padding은 모두0px입니다');
     // A structural wrapper may contain page Containers. Stop at each page
@@ -137,6 +139,54 @@ export function auditScreen(snapshot, contract = {}, rules) {
       }
     }
     collectContainers(body);
+    const flow=n=>kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');
+    const sections=containers.map(container=>{
+      const children=flow(container),block=children.at(-1),content=block?.type==='FRAME'?flow(block):[];
+      return {container,children,block,content,group:content.find(n=>n.type==='FRAME'&&n.name==='List Group'),title:content.find(n=>n.type==='INSTANCE'&&n.name==='Title / Section')};
+    });
+    const submain=body.name==='## BODY'&&(contract.pagePattern==='submain-list'||sections.length>0&&sections.every(s=>s.group&&s.block&&['Title / List Group','Title / Contents','Contents'].includes(s.block.name)&&s.content.every(n=>n===s.group||n===s.title)));
+    if(submain){
+      const spec=rules.submainList;
+      spacing(body,0);
+      if(!sections.length)fail('SUBMAIN_CONTAINER',body,'서브 메인 목록은 Container 구획이 필요합니다');
+      function padding(n,values){for(const [field,value]of Object.entries(values))if(!near(n[field],value)||value&&token(n.boundVariables?.[field])!==(value===1?spec.onePixelSpacing:rules.spacing[value]))fail('SUBMAIN_PADDING',n,`${field}: ${value}px 및 대응 spacing 토큰 필요`);}
+      function layout(n){if(n.layoutMode!=='VERTICAL'||n.layoutPositioning!=='AUTO'||n.layoutSizingVertical!=='HUG')fail('SUBMAIN_LAYOUT',n,'목록 구획은 Vertical / AUTO / 세로 Hug입니다');}
+      function divider(n,height,width){
+        const key=height===1?spec.itemDividerKey:spec.sectionDividerKey;
+        if(n.type!=='INSTANCE'||n.name!=='Divider / Horizontal'||n.component?.key!==key||n.layoutSizingHorizontal!=='FILL'||n.layoutSizingVertical!=='HUG'||n.layoutPositioning!=='AUTO'||!near(n.height,height)||!near(n.width,width))fail('SUBMAIN_DIVIDER',n,'구획선10px·항목선1px의 실제 MO 원형·Fill 폭을 구분합니다');
+        for(const [field,value]of Object.entries({thickness:`${height}px`,variant:'tertiary',length:'full'}))if(n.componentProperties?.[field]?.value!==value)fail('SUBMAIN_DIVIDER',n,`Divider ${field}=${value} 필요`);
+        spacing(n,0);padding(n,{paddingTop:0,paddingRight:0,paddingBottom:0,paddingLeft:0});
+        const lines=items.filter(c=>c.id!==n.id&&visible(c)&&within(c,a=>a.id===n.id)&&c.fills?.some(p=>p.type==='SOLID'));
+        if(!lines.length)fail('SUBMAIN_DIVIDER',n,'원형 선의 색상 변수 연결·노출이 필요합니다');
+        for(const line of lines)paint(line,spec.dividerColor);
+      }
+      sections.forEach((s,index)=>{
+        const {container,children,block,content,group,title}=s,last=index===sections.length-1;
+        layout(container);spacing(container,0);
+        if(container.parentId!==body.id)fail('SUBMAIN_CONTAINER',container,'서브 메인 구획은 BODY 직계 Container입니다');
+        if(children.length!==(index?2:1)||index&&children[0].name!=='Divider / Horizontal')fail('SUBMAIN_SECTION_ORDER',container,'첫 구획은 콘텐츠만, 후속 구획은10px Divider 다음 콘텐츠입니다');
+        if(index&&children[0])divider(children[0],10,container.width);
+        if(!block||!group){fail('SUBMAIN_CONTENTS',container,'콘텐츠 래퍼 안에 List Group이 필요합니다');return;}
+        layout(block);spacing(block,title?spec.titleGap:0);
+        padding(block,{paddingTop:index?spec.sectionTop:0,paddingRight:spec.inset,paddingBottom:last?0:spec.sectionBottom,paddingLeft:spec.inset});
+        if(!near(block.width,container.width)||content.length!==(title?2:1)||title&&content[0]!==title||content.at(-1)!==group||!(title?['Title / List Group','Title / Contents']:['Contents']).includes(block.name))fail('SUBMAIN_CONTENTS',block,'제목(있을 때) → List Group의 실제 순서·명칭·전폭 래퍼를 유지합니다');
+        layout(group);spacing(group,spec.listGap);padding(group,{paddingTop:0,paddingRight:0,paddingBottom:0,paddingLeft:0});
+        submainListGroups.add(group.id);
+        if(!near(group.width,block.width-spec.inset*2)||title&&!near(title.width,group.width))fail('SUBMAIN_WIDTH',group,'제목·목록은 콘텐츠 좌우20px를 제외한 동일 폭입니다');
+        const cs=flow(group);
+        if(!cs.length||cs.length%2!==1||cs.some((n,i)=>n.type!=='INSTANCE'||n.name!==(i%2?'Divider / Horizontal':'List')))fail('SUBMAIN_LIST_ORDER',group,'List와1px Divider를 교대로 두며 끝선은 생략합니다');
+        for(let i=0;i<cs.length;i++){
+          const n=cs[i];
+          if(n.name==='Divider / Horizontal')divider(n,1,group.width);
+          else if(n.name==='List'){
+            if(n.type!=='INSTANCE'||n.layoutSizingVertical!=='HUG'||n.layoutPositioning!=='AUTO'||!near(n.width,group.width))fail('SUBMAIN_LIST',n,'실제 List는 가용 폭 / AUTO / 세로 Hug입니다');
+            padding(n,spec.listPadding);
+          }
+          const previous=cs[i-1];
+          if(previous?.absoluteBoundingBox&&n.absoluteBoundingBox&&!near(n.absoluteBoundingBox.y-previous.absoluteBoundingBox.y-previous.absoluteBoundingBox.height,spec.listGap))fail('SUBMAIN_BOUNDARY',n,'실제 List/Divider 경계는 각각8px입니다');
+        }
+      });
+    }
     function leadingUi(container) {
       let current=container;const seen=new Set();
       while(current?.type==='FRAME'&&!seen.has(current.id)) {
@@ -150,14 +200,14 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (n.type!=='FRAME'||n.layoutMode!=='VERTICAL') fail('BODY_CONTAINER_LAYOUT',n,'BODY의 Container는 실제 Vertical Auto Layout 프레임입니다');
       const fullWidth=items.some(c=>visible(c)&&within(c,a=>a.id===n.id)&&(c.name==='StepIndicator'||c.name==='Infobox / FullWidth'||c.name==='알려드립니다'||c.name==='Tab'&&c.componentProperties?.variant?.value==='1depth'||c.type==='INSTANCE'&&c.name==='Accordion'&&items.some(t=>t.type==='TEXT'&&t.characters?.trim()==='알려드립니다'&&within(t,a=>a.id===c.id))));
       for(const field of ['paddingLeft','paddingRight']) {
-        const value=approvedInsets.get(n.id)??(fullWidth?0:20);
+        const value=approvedInsets.get(n.id)??(submain?0:fullWidth?0:20);
         if(!near(n[field],value)) fail('BODY_CONTAINER_INSET',n,`${fullWidth?'전폭':'일반'} Container의 ${field}=${value}px 필요`);
         if(value&&token(n.boundVariables?.[field])!==rules.spacing[value]) fail('BODY_CONTAINER_PADDING_TOKEN',n,`${field}: ${value}px spacing 토큰 필요`);
       }
       const lead=leadingUi(n);
       const beginsFlush=lead?.type==='INSTANCE'&&(lead.name==='Infobox / FullWidth'||lead.name==='StepIndicator'||lead.name==='Tab'&&lead.componentProperties?.variant?.value==='1depth');
       const beginsFeedbackOrIcon=lead?.type==='INSTANCE'&&(['Feedback','IconContainer'].includes(lead.name)||/^status-/.test(lead.name))||['feedback','top-icon'].includes(contract.firstContainerRole);
-      const top=index===0?(beginsFlush?0:beginsFeedbackOrIcon?40:24):0;
+      const top=index===0?(submain?rules.submainList.firstTop:beginsFlush?0:beginsFeedbackOrIcon?40:24):0;
       const bottom=index===containers.length-1?rules.bodyContainerLastBottom:0;
       for (const [field,value]of [['paddingTop',top],['paddingBottom',bottom]]) {
         if (!near(n[field],value)) fail('BODY_CONTAINER_PADDING',n,`${field}: ${value}px 필요`);
@@ -551,7 +601,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
       spacing(n,12);
     }
     const second=cs[1],nested=second?.type==='FRAME'?kids(second).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE'):[];
-    if(cs.length===2&&cs[0].type==='INSTANCE'&&nested.length>=2&&new Set(nested.map(stem)).size>1&&n.name.includes(' / ')){
+    if(cs.length===2&&cs[0].type==='INSTANCE'&&!submainListGroups.has(second?.id)&&nested.length>=2&&new Set(nested.map(stem)).size>1&&n.name.includes(' / ')){
       const expected=stem(cs[0])+' / Contents';
       if(n.name!==expected)fail('COMPLEX_PARENT_NAME',n,'복합 콘텐츠를 포함하는 상위 부모명은 '+expected+'입니다. 자식 이름을 그대로 이어 붙이지 않습니다');
     }
@@ -571,7 +621,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
     }
     if (n.name.endsWith(' Group') && !n.name.includes(' / ')) {
       const rawBase = n.name.slice(0, -6),base=rawBase==='CheckBox'?'Checkbox':rawBase;
-      if (repeatable.has(base) && (cs.length < 2 || cs.some(c => stem(c) !== base))) fail('GROUP_CONTENTS', n, `${n.name}은 실제 같은 항목의 복수만 포함해야 합니다`);
+      if (repeatable.has(base) && !(base==='List'&&submainListGroups.has(n.id)) && (cs.length < 2 || cs.some(c => stem(c) !== base))) fail('GROUP_CONTENTS', n, `${n.name}은 실제 같은 항목의 복수만 포함해야 합니다`);
     }
     for (const base of repeatable) {
       // Native Card section instances are parts of one card, not repeated cards.

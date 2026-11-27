@@ -282,6 +282,7 @@ Card / Surface
 ## BODY 무패딩·Container 여백·선택 UI 복합 그룹 (2026-11-03 최종 변경)
 
 - **적용 범위·우선순위**: 앞으로 실제 이름이 `## BODY`인 본문 영역은 **상·우·하·좌 padding 모두0px**다. 아래에 남아 있는 일반·완료·Feedback·키패드·약관·링크 리스트의 종전 BODY padding24/20/32, 상단40/16 또는 전폭 여부에 따른 BODY 패딩 분기는 이 규칙으로 대체한다. `gap`과 패딩은 구분하며, 컴포넌트 조합별 기존 외부 간격은 유지한다. 키패드·패턴 Popup의 `Body`에도 아래 무패딩·Container 소유 규칙을 적용한다(2026-11-04 교정). PDF 및 다른 유형의 Popup `Body`/PDF `body`·`PDF Document`, BottomSheet Slot, native 내부 padding은 별도 범위다.
+- **서브 메인 링크 목록 예외 (2026-11-27)**: 제6절의 목록 전용 구획은 첫 Container 상단16px·외곽 좌우0·내부 콘텐츠 좌우20을 적용합니다. BODY padding0·마지막 Container 하단32는 유지하며 일반 화면의24px 규칙으로 이 전용 구조를 덮어쓰지 않습니다.
 - **기본 Container**: `## BODY`의 실제 본문을 담는 `Container`/`Container 1, 2…`는 Vertical Auto Layout·Fill/Hug·AUTO로 구성하고 **좌우padding20px(`spacing/2xl`)**을 적용한다. BODY 자체와 중복 적용하지 않는다. Container가 하나면 순번 없는 `Container`이고, 복수일 때는 기존 번호 규칙을 유지한다.
 - **상하 여백 (2026-11-05 최신 교정)**: BODY 직계에서 보이는 Container 순서를 기준으로 **첫 Container padding-top은 기본24px(`spacing/3xl`), 피드백 또는 상단 아이콘으로 시작하는 화면은40px(`spacing/6xl`)**, **단일·복수 모두 마지막 Container padding-bottom32px(`spacing/5xl`)**를 적용한다. 단일도 콘텐츠 증가에 대비해32px를 선적용한다. 단, **첫 Container의 맨 앞 UI가 Infobox / FullWidth, StepIndicator 또는 Tab(1depth)이면 그 Container의 padding-top은0px**로 적용한다. `Tab / Infobox`·`Tab / Contents` 같은 구조용 프레임 안에 시작 UI가 있어도 동일한 예외다. 첫 번째 보이는 일반 흐름의 자식 경로를 따라 판정하며, 뒤쪽에 해당 UI가 있다는 이유만으로 상단24px를 없애지 않는다. Tab(2depth)·Segment·Chip·다른 Infobox 타입만으로는 이0px 예외를 추정하지 않는다. Infobox / FullWidth 시작은2026-11-13 최신 확정으로0px를 적용한다. 중간 Container 외곽 상하 패딩은0이고, Container가 하나면 일반 상24·하32, 피드백/상단 아이콘 상40·하32, Infobox / FullWidth·StepIndicator/1depth Tab 시작 **상0·하32**다. BODY 자체는 계속 네 방향0px다.
 - **전폭 UI**: StepIndicator, Tab(1depth), 알려드립니다 등 전폭 UI를 담는 **외부 Container·복합 래퍼는 좌우padding0px**로 배치한다. Infobox / FullWidth와 화면 전폭 Divider 등도 같은 전폭 경계를 보존한다. 전폭 UI와 일반 본문이 한 Container에 함께 있으면 외부 Container는 좌우0, 일반 본문을 실제 역할에 맞는 내부 Auto Layout으로 묶어 그 래퍼에만 좌우20px을 준다. 네이티브 컴포넌트 내부의 Title Area·Slot 등 고유 패딩을 외부 여백과 혼동해 일괄0으로 변경하지 않는다. Card 내부 Divider처럼 콘텐츠 폭만 채우는 요소는 전폭 요소로 추정하지 않는다.
@@ -1395,39 +1396,72 @@ Container 2 (Vertical, gap12)
 
 ---
 
-## 6. 링크 리스트 화면 전용 패턴 (Link List Layout Rules)
-화면 내에 링크 리스트들이 그룹화되어 열거되는 화면의 오토레이아웃 및 패딩 규칙입니다.
+## 6. 서브 메인·타이틀과 링크 리스트 화면 최종 규칙 (2026-11-27)
 
-- **최종 사용자 교정 (2026-10-19)**: `Title / Section`과 `List Group`을 감싸는 오토레이아웃 프레임은 **`Title / List Group`**으로 명명합니다. 래퍼를 `List`라고 부르지 않으며, 실제 `List` 컴포넌트 인스턴스의 고유 이름은 그대로 유지합니다.
-- **`Container 2`, `Container 3` 이상**: `Title / List Group`의 **padding-top 24px (`spacing/3xl`)**, 그 안의 `List Group`의 **gap 0px**을 적용합니다. `Title / List Group` 자체의 Title↔List Group gap은 기존 **16px (`spacing/xl`)**을 유지합니다. 철회된 내부 List Group gap 24px를 적용하지 않습니다. `Container 1`의 패딩·내부 목록 gap은 기존 규칙을 유지합니다.
+**적용 범위**: 서브 메인에서 서비스 이동 항목을 List로 열거하거나, Title / Section과 링크 목록을 구획별로 배치하는 일반 화면입니다. 이 절은 종전 첫 목록 gap4·후속 목록 gap0, 후속 콘텐츠 상단24px·중간 하단16px를 대체합니다. BODY padding0 원칙은 유지하며 **첫 Container 상단16px**만 이 패턴의 전용 예외입니다. 일반 입력 화면·데이터/선택 Card·추가 본인 인증 바텀시트·계좌 선택에 일괄 적용하지 않습니다. 참조 링크 없이 아래 수치와 구조로 재현합니다.
 
-### A. Body 패딩 및 간격 기본 규칙
-- 링크 리스트가 열거되는 화면의 `## BODY`는 상단 패딩을 **`padding-top: 16px` (`xl` 토큰)**으로 적용합니다.
-- **`## BODY` 내부 간격**: 링크 리스트만 열거되는 화면의 경우 `## BODY`의 간격은 Auto Layout **`gap: 0px`**을 적용합니다.
-- `## BODY`의 좌우 패딩은 Full-Width Divider 등이 포함되므로 **`0px`**로 설정합니다.
+### A. 계층과 역할
 
-### B. 단일 기본 원형 구조
-- `Container [순번]` 내부에 **`Title / List Group`** 오토레이아웃 프레임을 배치:
-  - 프레임 속성: Auto Layout **`gap: 16px` (`xl` 토큰)**, **`padding: 20px 20px 16px`**
-- **`Title / List Group` 프레임 내부 구조**:
-  1. 상단에 **`Title / Section`** 배치
-  2. 하단에 **`List Group`** 오토레이아웃 프레임 (기본 Auto Layout **`gap: 4px` (`xs` 토큰)**; `Container 2` 이상에서는 **gap 0px**) 배치
-  3. `List Group` 내부에 **`List`** 컴포넌트들을 순차 배치하고, 각 `List` 컴포넌트 사이마다 **`Divider / Horizontal (thickness: 1px, variant: tertiary, length: full)`**을 삽입
-  4. **마지막 `List` 컴포넌트 하단에는 Divider를 생략**
+```text
+화면
+├─ ## HEADER > 원형 iOS StatusBar·AppBar
+├─ ## BODY (Vertical / Fill·Hug / AUTO / padding0 / gap0)
+│  ├─ Container 1 (상16·좌우0·하0 / gap0)
+│  │  └─ Title / List Group (상0·좌우20·하24 / gap16)
+│  │     ├─ 실제 Title / Section
+│  │     └─ List Group (padding0 / gap8)
+│  │        ├─ 실제 List
+│  │        ├─ 실제 Divider / Horizontal (tertiary·1px·full)
+│  │        ├─ 실제 List
+│  │        └─ 항목 수에 맞게 반복 (마지막 List 아래 Divider 없음)
+│  ├─ Container 2 (상하좌우0 / gap0)
+│  │  ├─ 실제 Divider / Horizontal (tertiary·10px·full / 화면 전폭)
+│  │  └─ Title / List Group (상32·좌우20·하24 / gap16)
+│  │     ├─ 실제 Title / Section
+│  │     └─ List Group (padding0 / gap8 / List와1px Divider 교대)
+│  └─ Container N (상0·좌우0·하32 / gap0)
+│     ├─ 실제 Divider / Horizontal (tertiary·10px·full / 화면 전폭)
+│     └─ Title / List Group (상32·좌우20·하0 / gap16)
+│        ├─ 실제 Title / Section
+│        └─ List Group (padding0 / gap8 / 마지막 List 아래 Divider 없음)
+└─ ## FOOTER > 원형 iOS HomeIndicator (elevated Fill 노출)
+```
 
-### C. 복수 열거(누적) 시 Container별 패딩 및 Divider 규칙
-링크 리스트 블록이 2개 이상 누적되어 쌓일 때의 순서별 규칙입니다.
-- **첫 번째 `Container 1`**:
-  - 내부 `Title / List Group` 프레임 속성: Auto Layout **`gap: 16px` (`xl`)**, **`padding: 0px 20px 16px`**
-- **두 번째 및 중간 `Container [순번]`**:
-  - `Container [순번]` 자체 속성: Auto Layout **`gap: 0px`**
-  - 상단에 **`Divider / Horizontal (thickness: 10px, variant: tertiary, length: full)`** 배치
-  - 그 아래에 `Title / List Group` 프레임 배치: Auto Layout **`gap: 16px` (`xl`)**, **`padding: 24px 20px 16px`**
-  - 내부 `List Group`은 **gap 0px**로 설정합니다.
-- **마지막 `Container [순번]`**:
-  - 상단에 **`Divider / Horizontal (thickness: 10px, variant: tertiary, length: full)`** 배치
-  - 그 아래에 `Title / List Group` 프레임 배치: Auto Layout **`gap: 16px` (`xl`)**, **`padding: 24px 20px 0px`**
-  - 내부 `List Group`은 **gap 0px**로 설정합니다.
+- Container·제목/목록 래퍼·List Group은 실제 Vertical Auto Layout·AUTO·세로 Hug입니다. 가로는 부모 가용 폭에 맞춥니다. 기준390px 화면의 바깥 Container와10px Divider는390px, 제목·List Group·List·1px Divider는350px입니다. 가로 Fixed350인 승인된 기존 목록/제목도 가용 폭을 채우면 유지하며, 신규에서는 가로 Fill을 우선합니다.
+- **제목 + List Group만 있는 신규 복합 부모명은 `Title / List Group`**입니다. 승인된 기존 `Title / Contents`의 동일한 제목/목록 배치는 재현할 수 있지만, 단순 List 자체를 래퍼명으로 사용하지 않습니다. 다른 종류의 콘텐츠가 추가되면 실제 구성에 따라 Title / Contents로 재판정합니다. 이 이름 차이로 간격·패딩을 달리하지 않습니다.
+- 제목 없는 단순 링크 열거는 기획에 없는 Title / Section·빈 제목 공간을 만들지 않습니다. 콘텐츠 래퍼 아래 List Group만 두고, 바깥 래퍼는 실제 역할에 맞는 `Contents`로 명명합니다. 제목이 없으면 제목→목록16px도 남기지 않으며 아래 Container별 여백과 목록 경계 규칙은 유지합니다. 여러 구획이면 Container 1, 2… 순서, 단일 구획이면 순번 없는 Container를 사용합니다.
+- List Group은 이 유형에서 **List와 항목 사이 Divider를 함께 묶는 목록 단위**입니다. 일반 동종 반복 규칙을 이유로 Divider를 그룹 밖으로 옮기거나 목록을 나누지 않습니다. 1개 항목뿐인 구획도 같은 List Group 구조로 취급하며 Divider는0개입니다. 기획의 구획·항목 개수·문구·순서는 그대로 반영합니다.
+
+### B. 위치별 패딩과 실제 경계
+
+| 위치 | Container padding (상/우/하/좌) | 상단 구획선 | 내부 콘텐츠 래퍼 padding (상/우/하/좌) |
+| --- | --- | --- | --- |
+| 단일 구획 | 16 / 0 / 32 / 0 | 없음 | 0 / 20 / 0 / 20 |
+| 복수의 첫 구획 | 16 / 0 / 0 / 0 | 없음 | 0 / 20 / 24 / 20 |
+| 두 번째부터 중간 구획 | 0 / 0 / 0 / 0 | 10px 전폭 | 32 / 20 / 24 / 20 |
+| 복수의 마지막 구획 | 0 / 0 / 32 / 0 | 10px 전폭 | 32 / 20 / 0 / 20 |
+
+- **BODY·Container gap은0px**입니다. 콘텐츠 래퍼 안 제목→List Group은 **16px (`spacing/xl`)**입니다. 첫 Container의16px는 BODY에 옮기지 않습니다. Container 좌우0과 내부 콘텐츠 좌우20을 중복하지 않습니다.
+- 구획의 마지막 List 하단→다음10px Divider 상단은 **24px**, 해당10px Divider 하단→다음 Title / Section(제목 없으면 List Group) 상단은 **32px**입니다. 두 값은 서로 다른 쪽의 패딩이며 Container gap이나 선 자체 두께를 포함하지 않습니다.
+- 마지막 콘텐츠 하단은 내부 래퍼 하단0 + 마지막 Container 하단32로 처리합니다. 끝에24+32 또는32+32를 중복하지 않습니다. 콘텐츠가 늘면 Hug로 높이를 늘리며 예시의 전체 높이897px·목록243/113px를 고정하지 않습니다.
+- **List Group gap8px (`spacing/md`)**는 전 구획 동일합니다. 항목 경계는 `List → 8px → Divider(1px) → 8px → List`이며 N개 List에 Divider N−1개, 첫 항목 위·마지막 항목 아래 선은 없습니다.
+- List 자체 상하 padding12px와 외부 gap8px를 구분합니다. 따라서 Body 콘텐츠 경계→선은12+8=20px, 선→다음 Body도8+12=20px입니다. 1px 선 두께는 별도이며 gap20으로 덮어쓰지 않습니다.
+
+### C. 실제 컴포넌트·스타일·토큰
+
+- List는 실제 MO `List` 인스턴스(확인 key `4e49c191a8a8b7aa357c533168784411107b1e9d`)를 사용합니다. 세로 Hug·가로 Fill, 자체 padding **12 / 1 / 12 / 1px**, 내부 gap12px·Body Horizontal gap8px·Middle의 First gap4px를 보존합니다. 기본 한 줄의 계산 높이는48px지만 **48px Fixed를 강제하지 않습니다**. 줄바꿈/부연 문구는 기획과 원형에 맞춰 Hug로 확장합니다. 바텀시트의 좌우0px 규칙으로 이 원형의1px 패딩을 덮어쓰지 않습니다.
+- 기본 이동 항목은 hasHeader·hasPrefix·slot-subDepth false, **hasSuffix·fullTouchArea true**, Suffix는 실제 `Item / Suffix(pageIndicator)`입니다. 우측24px IconButton secondary와 line-chevron-right를 보존하고 체크 표시로 대체하지 않습니다. 이 List의 fullTouchArea 설정을 Accordion 전체에 확대하지 않습니다.
+- 기본 항목 문구는 **KBFG Text Light16·행간22·text/neutral/primary**, Text Style key `161acb8a632b6627494a8a2b575e49ed8a12f3a6`입니다. Section 제목은 실제 `Title / Section`(확인 key `1e20dfb451f654cac59c084dcaf80587ab92520e`), align:left·hasSuffix:false, **KBFG Text Bold16·행간22·primary**, Text Style key `c0b7c927f31310c8297f679419d5a38377fc74db`입니다. 실제 Text 단위의 숫자 전용/Pretendard 규칙과 기획의 추가 상태·아이콘은 별도로 유지합니다. 폰트·크기·색상·굵기의 변수 연결을 보존합니다.
+- **항목 사이 선**: 실제 MO `Divider / Horizontal`, thickness:1px·variant:tertiary·length:full, 가로 Fill·세로 Hug·높이1px·AUTO·padding0·gap0입니다. 확인 key는 `e8a92bfa2e742978443a0b4956de1ab62cdea21f`입니다.
+- **구획 사이 선**: 실제 MO `Divider / Horizontal`, thickness:10px·variant:tertiary·length:full, Container의 첫 자식·가로 Fill·높이10px·AUTO·padding0·gap0입니다. 확인 key는 `d1a200f3e40be0db71dc5873437dedd977d1b3e7`입니다. 선을 콘텐츠의 좌우20px 래퍼 안에 넣지 않습니다.
+- 두 Divider의 원형 line은 **border/neutral/tertiary-muted**(key `54deeee507553e66e8c4673c11290d5eda8c5600`) Fill 연결·노출을 유지합니다. Rectangle·테두리·PC Divider로 대신하지 않습니다. 추가 본인 인증 바텀시트 Divider의 inset 옵션과 달리 **이 패턴의 두 선은 full**입니다.
+- 외부8/16/20/24/32px와 List 상하12px에는 대응하는 최신 spacing 토큰을 연결합니다. 원형 좌우1px는 spacing/3xs, 원형 내부12px의 기존 spacing-lg alias 등 실제 연결도 보존하며 단순히 이름이 구형이라는 이유로 native 내부를 일괄 수정하지 않습니다. key는 식별 근거이고 이후 최신 MO 원형 확인을 대체하지 않습니다.
+
+### D. 완료 검사와 적용 우선순위
+
+Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제목→목록16, List/Divider 전후8, 실제 List 상하12·좌우1·Hug,1px/10px Divider 역할·MO 연결·색상, 마지막 선 생략과 하단32 중복 여부를 함께 확인합니다. 자동 검사 계약은 `pagePattern: "submain-list"`로 명시합니다. 전체가 이 패턴의 목록 구획으로 구성된 BODY도 자동 식별합니다. 다른 콘텐츠와 혼합된 화면은 이 전용 패턴을 전체에 강제하지 말고 해당 구획의 정확한 경로·상태를 계약과 직접 검수에 명시합니다.
+
+이 절은 서브 메인 링크 목록에 한정해 일반 첫 Container 상단24px·좌우20px보다 우선하며, 일반 BODY padding0·마지막 Container 하단32·원형 컴포넌트 연결은 유지합니다. 참조 화면 삭제 후에도 이 텍스트 명세를 사용합니다.
 
 ---
 
@@ -1512,11 +1546,7 @@ Container 2 (Vertical, gap12)
   - `InputField`와 `Feedback (padding: 24px 0)` 간격: Auto Layout **`gap: 32px` (`5xl`)**
   - `Group` Container와 `Feedback (padding: 24px 0)` 간격: Auto Layout **`gap: 32px` (`5xl`)**
   - `Filter Group`과 `Feedback` 간격: Auto Layout **`gap: 16px` (`xl`)**
-- **링크 리스트 그룹 간격**:
-  - `Title / List Group` 내부 Title↔List Group Auto Layout **`gap: 16px` (`xl`)** 적용
-  - `Container 1`의 `List Group` 내부는 **gap 4px (`spacing/xs`)**, `Container 2` 이상은 **gap 0px** 적용
-  - `Container 2` 이상 `Title / List Group`의 **padding-top 24px (`spacing/3xl`)** 적용
-  - Divider(10px) 포함 Container 내부 Auto Layout **`gap: 0px`** 적용
+- **서브 메인 링크 리스트 간격**: 제6절 최종 기준을 적용합니다. 첫 Container 상단16px·BODY/Container gap0·내부 콘텐츠 좌우20, 제목↔목록16px, 모든 목록의1px Divider 전후8px, 구획10px Divider 전24px·후32px입니다. 마지막 내부 하단0·Container 하단32를 구분하며 과거 목록 gap4/0·후속 상단24는 폐기합니다.
 - **반복 Card / Surface 간 간격**: 내부 Auto Layout **`gap: 12px` (`lg`)** 적용
 - **선택형 바텀시트 List 간 간격**: `Container 1` 내부 Auto Layout **`gap: 8px` (`md`)** 적용 (List 자체 좌우 패딩: 0px)
 - **셀렉트 바텀시트 List 높이·체크**: **세로Hug**, `hasSuffix: false`·checkMark 비노출입니다. 두 번째 항목 기본 선택 규칙은 삭제했습니다(2026-11-18).
@@ -1653,7 +1683,7 @@ Container 2 (Vertical, gap12)
      - **동작 판정**: 액션 유무와 관계없이 데이터 박스는 Card / Surface다. 기획에 없는 버튼·선택·이동을 추가하지 않는다.
      - **설명·안내형**: 종전 Text Box는 실제 Infobox / Card(medium/info)의 Slot-Contents에 구성한다. 제목·본문·각주·버튼은 최신 전환 절에 따른다.
      - **스타일**: 정보 표시형 Card의 outline/basic과 설명형 Infobox / Card의 회색 무테 원형을 유지한다. 종전 수동 프레임의 외형 선택 재량은 적용하지 않는다.
-   - **링크 리스트 패턴**: 래퍼 이름은 `Title / List Group`이며 실제 `List` 컴포넌트 이름과 구분합니다. 단일 원형은 padding 20px 20px 16px / 목록 gap 4px, 누적형 첫 번째는 padding 0px 20px 16px / 목록 gap 4px입니다. Container 2 이상은 10px Divider 아래 래퍼 padding-top 24px, 내부 List Group gap 0px를 적용합니다(중간 padding 24px 20px 16px / 마지막 24px 20px 0px). Title↔목록 gap 16px는 유지합니다.
+   - **링크 리스트 패턴**: 제6절의 서브 메인 최종 규칙을 따릅니다. 첫 Container 상16·외곽 좌우0, 내부 좌우20·제목↔목록16, 모든 구획의 List/1px Divider 전후8,10px 구획선 전24·후32, 마지막 Container 하32입니다. 종전 목록 gap4/0·구획 뒤 상24·중간 하16을 적용하지 않습니다.
    - `TextList` 적용 시 위치에 따라 Property `size: 14` 또는 `size: 16`을 분기 적용합니다.
    - `List` 컴포넌트가 `Container` 내부로 들어갈 때 자체 좌우 패딩을 `0px`로 조정합니다.
    - **약관 UI (v0.95)**: §4의 ConsentGroup과 Item / Consent(1d·2d·3d-group·3d·4d-group·4d·description·textList), 각 Slot·GridContainer 및 TextList 확인형의 ConsentFinal을 실제 원형으로 적용합니다. 구형 Consent/Depth 프레임·수동 Outline Container로 재구성하지 않습니다.
