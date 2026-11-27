@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-27.1",
+  "version": "2026-11-27.2",
   "nativeStatusBarFontException": {
     "componentKey": "92e535778a9a168cb544987a2c071b053940aff4",
     "fontFamily": "SF Pro Text",
@@ -133,6 +133,19 @@
       "style": "Medium",
       "size": 14,
       "lineHeight": 20
+    }
+  },
+  "additionalAuthSheet": {
+    "gap": 8,
+    "listPadding": 12,
+    "inset": 20,
+    "slotBottom": 20,
+    "divider": {
+      "thickness": "1px",
+      "variant": "tertiary",
+      "length": "inset",
+      "color": "54deeee507553e66e8c4673c11290d5eda8c5600",
+      "componentKey": "0b8158939dbf84047087d8336da266b779be2ae6"
     }
   }
 }

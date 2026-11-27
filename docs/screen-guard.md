@@ -167,3 +167,7 @@ Checkbox Group과 기존 CheckBox Group 표기는 실제 native CheckBox·동명
 ### 구식 박스 제작 차단 (2026-11-19)
 
 노출된 작성 영역의 Data Block·Data Block Group·Text Box·Text Box Group 이름은 `LEGACY_BOX_FRAME`으로 차단한다. Card / Surface·Infobox / Card라는 이름만 붙인 비인스턴스도 `BOX_COMPONENT`로 차단한다. 숨긴 원형과 편집 불가능한 native 내부 구조는 제외한다. 박스 없는 DataList를 일괄 Card로 강제하지 않으며, 제목·본문·각주·버튼의 기획 적합성 및 시각 결과는 직접 검수한다. 이 검사는 구식 구현 감지이며 외형·모든 옵션의 자동 검증을 의미하지 않는다.
+
+### 추가 본인 인증 바텀시트의 Divider
+
+`sheetListPattern: "additional-auth"` 또는 실제 BottomSheet 헤더의 ‘추가 본인 인증’ 제목으로 식별한다. Slot→단일 Container→List/Divider 교대, N−1개 선·끝선 없음, Container gap8/좌우20·Slot 하단20, List Hug/상하12/좌우0 및 spacing 토큰, 실제 MO Divider1px/tertiary/inset·Fill과 선 색상/노출, 수집된 실제 경계8px를 검사한다. 이 Container만 반복 List Group 검사에서 제외하며 일반 선택 목록의 체크 숨김과 도움말 전용 규칙은 유지한다. Prefix/Suffix 실제 스타일·아이콘·문구·Body 시각 경계는 상세 MD와 직접 대조한다.

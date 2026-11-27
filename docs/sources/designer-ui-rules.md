@@ -347,6 +347,41 @@ Card / Surface
 - **승인 폭·인셋**: 기준390에서 Tab2depth는 자체 PaddingContainer 좌우20으로 내용을 인셋한다. Container2에 추가20을 중복하거나 native 내부 패딩을0으로 덮어쓰지 않는다. 단일 Card / Surface는350px 중앙, Card Group은390px·자체 좌우20, 빈 결과 Feedback 래퍼는390px·자체 좌우20을 보존한다. 이 승인된 혼합/자체 인셋 배치의 Container2 좌우0은 경로별 근거로 명세하며 일반 Container 기본20을 전역 변경하지 않는다. Card 내부20과 바깥 여백을 구분한다.
 - **필수 확인 순서**: 수정 전 Container 이름·개수·직계 자식·순서를 저장 → 허용된 범위만 수정 → 같은 분할·직계 자식·문구·컴포넌트/variant 대조 → 영향 부모명·간격·실제 경계 확인. 이번 복원에서는 BODY 직계 Container1·2, Container1 직계 Tab·Infobox / Card와 사례별 Container2 자식 목록을 계약 검사한다. 병합·불필요 래퍼가 발견되면 복구 후 재검사한다. 링크 삭제 후에도 이 독립 명세를 적용한다.
 
+## 추가 본인 인증 바텀시트의 항목 사이 Divider (2026-11-27 최종 기준)
+
+**적용 범위**: ‘추가 본인 인증(택1)’처럼 ARS 본인인증·해외출국 확인 등의 인증 방법을 고르는 **아이콘·제목·설명·우측 이동 화살표가 있는 List형 바텀시트**입니다. 아래 구조는 이 유형의 이전 Divider 없는 배치 및 gap0 List Group보다 우선합니다. 일반 체크 없는 선택 List, 계좌 선택, 라디오 선택형 Card, 모든 도움말/이동 목록에 일괄 적용하는 규칙은 아닙니다. 실제 항목 개수·문구·순서·아이콘·활성 상태는 기획을 따릅니다.
+
+### 실제 계층과 배치
+
+```text
+화면 (390×844 Fixed / Vertical / 하단 정렬 / gap0 / padding0)
+├─ Dimmed (Absolute / 전체 화면)
+├─ BottomSheet (실제 인스턴스 / AUTO / 세로 Hug)
+│  ├─ Item / BottomSheet (기획 제목·닫기 버튼)
+│  └─ Slot (Vertical / Fill·Hug / AUTO / gap0 / padding0·0·20·0)
+│     └─ Container (Vertical / Fill·Hug / AUTO / gap8 / padding0·20·0·20)
+│        ├─ List (실제 인스턴스 / 세로 Hug / padding12·0·12·0)
+│        ├─ Divider / Horizontal (실제 MO 인스턴스 / tertiary·1px·inset)
+│        ├─ List
+│        ├─ Divider / Horizontal(다음 항목이 있을 때만)
+│        └─ List(마지막 항목 아래 Divider 없음)
+├─ StatusBar (실제 iOS/light / Absolute)
+└─ HomeIndicator (실제 iOS / AUTO / elevated 배경 Fill 노출)
+```
+
+- `Item / BottomSheet`와 `Slot`은 BottomSheet의 **직계 형제**입니다. Slot을 헤더 인스턴스 안에 넣지 않습니다. 헤더는 원형 상하좌우20px padding·제목·닫기 버튼을 보존합니다. BottomSheet는 hasScrollDim true·hasStickyButton false, elevated 배경·상단 radius24를 유지합니다. 계산 높이282px·y528px는 고정하지 않습니다.
+- Slot은 상단·좌우0, **하단20px**, gap0입니다. 단일 `Container`는 상하0·**좌우20px**, gap **8px**입니다. 단일 Container에 순번·불필요한 List Group/Divider 래퍼를 추가하지 않습니다. List와 Divider를 **같은 부모의 직계 형제**로 교대로 배치하며, 이 승인된 조합은 일반 반복 List Group 강제의 예외입니다. 다른 일반 목록까지 그룹을 해체하지 않습니다.
+- **항목 경계는 `List → 8px → Divider(1px) → 8px → List`**입니다. 항목 N개이면 Divider는 N−1개이며 첫 항목 위·마지막 항목 아래에는 넣지 않습니다. 선을 항목 안에 넣거나 카드 테두리·임의 Rectangle·외부 빈 프레임으로 대신하지 않습니다.
+- Divider는 실제 MO **`Divider / Horizontal`**, **thickness:1px / variant:tertiary / length:inset**, 가로 Fill·세로 Hug·AUTO·padding0·gap0입니다. 참조390px 화면에서 Container의 가용 폭350px를 그대로 채우며 선의 실제 폭도350px입니다. `inset`이라는 옵션명만 보고 Divider에 좌우20px를 다시 더하지 않습니다. 선은 **border/neutral/tertiary-muted** 변수로 연결·노출합니다. 확인한 원형 key는 `0b8158939dbf84047087d8336da266b779be2ae6`, 선 색상 key는 `54deeee507553e66e8c4673c11290d5eda8c5600`이며 최신 MO 자산의 연결을 유지합니다. PC Divider로 대체하지 않습니다.
+
+### 항목 내부 여백과 재현 조건
+
+- List 자체 padding은 **상12·우0·하12·좌0px**, 세로 Hug입니다. 가로는 Container의 가용 폭에 맞춥니다(390px 기준350px). 문구 줄 수에 따른 계산 높이90px를 Fixed로 저장하지 않습니다. 외부 gap8px와 List 내부12px를 하나의 값으로 합치거나 중복하지 않습니다.
+- 따라서 승인된 구조에서 **앞 List의 Body 하단→선 상단은12+8=20px**, **선 하단→다음 Body 상단도8+12=20px**입니다. 선 자체1px는 이 간격과 별도입니다. 예시 두 항목 높이가 각각90px이면 부모는90+8+1+8+90=197px지만 이 높이를 고정하지 않습니다. 실제 문구/아이콘이 더 크면 Hug로 늘어납니다.
+- 항목 Body는 원형 Horizontal·gap8px입니다. Prefix는 실제 `Item / Prefix(bgIcon)`의48×48px 아이콘 영역(우측4px 포함 래퍼 폭52px), Middle은 제목/설명의 Vertical gap4px, Suffix는 실제 `Item / Suffix(pageIndicator)`의24px 화살표를 보존합니다. hasPrefix·hasSuffix true, hasHeader·slot-subDepth false이며, List의 fullTouchArea true는 이 원형 옵션을 보존합니다. 이는 Accordion fullTouchArea를 일괄 변경하는 지시가 아닙니다. 체크 표시·두 번째 기본 선택은 적용하지 않습니다.
+- 제목16px Bold·설명14px Light 등 원본 Text Style·색상·서체 변수·줄바꿈을 보존합니다. 확인한 List key는 `4e49c191a8a8b7aa357c533168784411107b1e9d`, Prefix(bgIcon) key는 `79287fcb98e330378785cba4e19e9e83a7475478`, Suffix(pageIndicator) key는 `e53ffc35cc7fc4c362102ceb06618845712183ce`입니다. 참조의 예시 아이콘·문구를 모든 인증 방법에 복사하지 않습니다.
+- **필수 검사**: Slot/Container 실제 부모, List·Divider 교대 순서와 개수, Divider1px·tertiary·inset·Fill, 선 색상 변수/노출, 외부 gap8 토큰, List 상하12·좌우0, Container 좌우20·Slot 하단20 및 토큰, 실제 경계8px와 Body 기준20px, 자연 Hug 높이를 확인합니다. native 내부를 재조립하지 않고 문구·아이콘·화살표·잘림은 최종 화면에서 확인합니다. 검사 계약은 `sheetListPattern: "additional-auth"`이며 이 명세는 참조 화면/링크 없이 적용합니다.
+
 ## 공통 오류·대표전화·자세히보기 Dialog 최종 틀 (2026-11-27 갱신)
 
 **적용 범위**: 공통 오류 안내·대표전화·응답코드 자세히보기를 함께 표시하는 Dialog의 최종 승인 구조입니다. 이전 Item Group·Item / Slot 제목/설명 조합, 분리된 번호용 Pretendard SemiBold16, Dialog Area 및 상단34px 보정은 이 패턴에서 폐기합니다. 일반 단순 Dialog에 전화번호나 응답코드를 임의 추가하지 않습니다. 참조 화면 없이 아래 텍스트만으로 재현하며 실제 문구·번호·응답코드·문장부호는 각 기획을 따릅니다.
@@ -897,7 +932,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 - **도움말·이용 방법 선택 바텀시트 (2026-10-19 사용자 승인, 위 일반 선택형보다 우선)**:
   - [인증번호 입력 도움말 기획](https://www.figma.com/design/CdyCQv4aFslTl7MGoQxmU9/?node-id=4469-44517)과 같은 이용 방법 선택 화면은 [추가 본인 인증 기준 185:14891](https://www.figma.com/design/KFlklMvGmg0MXGfAXvpprn/?node-id=185-14891)처럼 **테두리 카드 없이 `List` 인스턴스**로 구성합니다.
   - `BottomSheet > Slot > Container > List Group > List`를 기본으로 하며, 기획에 본문 안내가 있으면 Container의 `Text > Content` 다음에 `List Group`을 배치하고 둘 사이 gap 16px (`spacing/xl`)을 적용합니다. 단일 Container 이름에는 순번을 붙이지 않습니다.
-  - Slot padding은 `0px 0px 20px`, Container는 `0px 20px`, 내부 `List Group` gap은 **0px**입니다. List는 가로 Fill·세로 Hug, 자체 padding `12px 0`, `hasHeader: false`, `hasPrefix: true`, `hasSuffix: true`입니다.
+  - **추가 본인 인증 방법 선택 유형은 위 「추가 본인 인증 바텀시트의 항목 사이 Divider」를 우선**합니다. Container에 List·Divider를 직계 교대로 두고 선 전후8px·List 상하12px를 적용합니다. 그 밖의 기존 도움말 전용 유형에서 Slot padding은 `0px 0px 20px`, Container는 `0px 20px`, 내부 `List Group` gap은 **0px**입니다. List는 가로 Fill·세로 Hug, 자체 padding `12px 0`, `hasHeader: false`, `hasPrefix: true`, `hasSuffix: true`입니다.
   - `Slot-Prefix`에는 **`Item / Prefix (variant: bgIcon)` 기본 인스턴스**를 둡니다. 원형의 48×48px 아이콘 영역(래퍼 폭 52px)을 유지하며, 최종 아이콘은 작업자가 직접 교체하므로 임의의 전화·챗봇 아이콘으로 매핑하지 않습니다.
   - Middle은 주 문구 16px Bold, 부연 문구가 있으면 14px Light 및 보조 텍스트 색상으로 배치합니다. Suffix는 **`Item / Suffix (variant: pageIndicator)`** 우측 화살표를 사용합니다. 원본 Text Style·색상·서체 변수 연결을 유지하고 기획의 문구와 항목 순서를 보존합니다.
 - **계좌 선택 전용 바텀시트 화면 패턴**:

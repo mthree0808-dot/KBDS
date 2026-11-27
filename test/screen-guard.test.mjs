@@ -918,3 +918,39 @@ test('informational Card supports multiple DataLists in one Group-C Slot',()=>{
  add(s,frames('rows','DataList Group','gcslot',{itemSpacing:12,boundVariables:{itemSpacing:{id:rules.spacing[12]}}}),component('data2','DataList','rows'));s.items.find(n=>n.id==='data').parentId='rows';assert.equal(check(s).errors.length,0);
  s.items.find(n=>n.id==='rows').parentId='cb';assert.ok(codes(s).includes('CARD_DATALIST_GROUP_C'));
 });
+
+function additionalAuthSheet(count=2){
+ const size={layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG'};
+ const bind=value=>({id:rules.spacing[value]});
+ const s=snapshot([frames('root','화면ID_추가 본인 인증',null,{height:844,fills:fill(rules.colors.white)}),frames('dim','Dimmed','root',{layoutPositioning:'ABSOLUTE'}),component('sheet','BottomSheet','root'),component('home','HomeIndicator','root',{fills:fill(rules.colors.elevated)}),component('header','Item / BottomSheet','sheet'),textNode('heading','추가 본인 인증(택1)','header'),frames('slot','Slot','sheet',{type:'SLOT',...size,paddingBottom:20,boundVariables:{paddingBottom:bind(20)}}),frames('container','Container','slot',{...size,itemSpacing:8,paddingLeft:20,paddingRight:20,boundVariables:{itemSpacing:bind(8),paddingLeft:bind(20),paddingRight:bind(20)}})]);
+ let y=0;
+ for(let i=0;i<count;i++){
+   if(i){add(s,component('divider'+i,'Divider / Horizontal','container',{...size,component:{key:rules.additionalAuthSheet.divider.componentKey},width:350,height:1,componentProperties:{thickness:{value:'1px'},variant:{value:'tertiary'},length:{value:'inset'}},absoluteBoundingBox:{x:20,y,width:350,height:1}}),frames('line'+i,'line','divider'+i,{type:'VECTOR',fills:fill(rules.additionalAuthSheet.divider.color)}));y+=9;}
+   add(s,component('auth'+i,'List','container',{width:350,height:90,layoutSizingVertical:'HUG',paddingTop:12,paddingBottom:12,boundVariables:{paddingTop:bind(12),paddingBottom:bind(12)},absoluteBoundingBox:{x:20,y,width:350,height:90},componentProperties:{'hasSuffix#actual':{value:true}}}),component('arrow'+i,'Item / Suffix','auth'+i,{componentProperties:{variant:{value:'pageIndicator'}}}));y+=98;
+ }
+ s.variables.push({id:rules.additionalAuthSheet.divider.color,key:rules.additionalAuthSheet.divider.color});return s;
+}
+test('additional authentication interleaves native Dividers without forcing a List Group',()=>{
+ for(const count of [1,2,3])assert.deepEqual(check(additionalAuthSheet(count)).errors,[]);
+ const s=additionalAuthSheet();s.items.find(n=>n.id==='heading').characters='인증 방법';assert.deepEqual(check(s,{sheetListPattern:'additional-auth'}).errors,[]);
+});
+test('authentication separators are mandatory between items and absent at the ends',()=>{
+ for(const change of [s=>{s.items=s.items.filter(n=>!['divider1','line1'].includes(n.id));s.total=s.items.length;},s=>s.items.find(n=>n.id==='divider1').name='Divider',s=>s.items.find(n=>n.id==='auth1').name='Divider / Horizontal']){
+ const s=additionalAuthSheet();change(s);assert.ok(codes(s).includes('AUTH_SHEET_ORDER'));
+ }
+});
+test('authentication spacing distinguishes outer8 from List padding12 and inset20',()=>{
+ for(const [id,field,value]of [['container','itemSpacing',0],['slot','paddingBottom',32],['container','paddingLeft',0],['auth0','paddingBottom',20],['auth1','paddingLeft',20]]){
+  const s=additionalAuthSheet();s.items.find(n=>n.id===id)[field]=value;assert.ok(check(s).errors.length,id+'/'+field);
+ }
+ const s=additionalAuthSheet();s.items.find(n=>n.id==='divider1').absoluteBoundingBox.y+=4;assert.ok(codes(s).includes('AUTH_SHEET_BOUNDARY'));
+ const t=additionalAuthSheet();delete t.items.find(n=>n.id==='auth0').boundVariables.paddingTop;assert.ok(codes(t).includes('AUTH_SHEET_PADDING'));
+});
+test('authentication Divider preserves native options, Hug, width and visible color token',()=>{
+ for(const mutate of [s=>s.items.find(n=>n.id==='divider1').componentProperties.length.value='full',s=>s.items.find(n=>n.id==='divider1').type='FRAME',s=>s.items.find(n=>n.id==='divider1').component.key='other-library-divider',s=>s.items.find(n=>n.id==='divider1').width=310,s=>s.items.find(n=>n.id==='line1').fills[0].visible=false,s=>s.items.find(n=>n.id==='line1').fills=fill(rules.colors.primary),s=>s.items.find(n=>n.id==='auth1').layoutSizingVertical='FIXED']){
+  const s=additionalAuthSheet();mutate(s);assert.ok(check(s).errors.length);
+ }
+});
+test('additional authentication exception does not loosen unrelated navigation grouping',()=>{
+ const s=additionalAuthSheet();s.items.find(n=>n.id==='heading').characters='도움말';assert.ok(codes(s).includes('REPEAT_GROUP'));
+});
