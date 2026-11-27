@@ -516,8 +516,8 @@ export function auditScreen(snapshot, contract = {}, rules) {
     return true;
   }
   for(const n of items.filter(n=>visible(n)&&authored(n))){
-    if(rules.boxUi.legacyNames.includes(n.name))fail('LEGACY_BOX_FRAME',n,'종전 Data Block은 native Card / Surface, Text Box는 native Infobox / Card로 구성하고 반복 래퍼도 변경합니다');
-    if([rules.boxUi.dataComponent,rules.boxUi.textComponent].includes(n.name)&&n.type!=='INSTANCE')fail('BOX_COMPONENT',n,'박스 이름만 모방하지 않고 최신 MO native 인스턴스를 사용합니다');
+    if(rules.boxUi.nativeComponents.includes(n.name)&&n.type!=='INSTANCE')fail('BOX_COMPONENT',n,'native 컴포넌트 이름만 모방한 프레임은 허용하지 않습니다');
+    if([rules.boxUi.dataFrame,rules.boxUi.textFrame].includes(n.name)&&n.type!=='FRAME')fail('BOX_FRAME',n,'Data Block·Text Box는 독립 Auto Layout 프레임으로 구성합니다');
   }
   for(const n of items.filter(n=>n.type==='FRAME'&&visible(n)&&authored(n)&&n.layoutMode==='HORIZONTAL')){
     const content=kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');
@@ -551,7 +551,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
     preserveCardChildren(slot,baseline.children);checked.push({kind:'card-slot-structure',nodeId:slot.id,includesHidden:true});
   }
   const stem = n => {const name=n.type === 'TEXT' ? 'Text' : n.type === 'INSTANCE' ? n.name.split(' / ')[0] : n.name;return name==='CheckBox'?'Checkbox':name;};
-  const repeatable = new Set(['Text', 'TextList', 'InputField', 'DataList', 'Card', 'Data Block', 'Radio', 'Checkbox', 'List', 'Accordion']);
+  const repeatable = new Set(['Text', 'TextList', 'InputField', 'DataList', 'Card', 'Data Block', 'Text Box', 'Radio', 'Checkbox', 'List', 'Accordion']);
   const boxUi=n=>n?.type==='INSTANCE'&&(/^(Infobox)(?: \/|$)/.test(n.name)||n.name==='Card / Surface')||n?.type==='FRAME'&&['Infobox Group','Data Block','Data Block Group','Text Box','Text Box Group','Card Group'].includes(n.name);
   // Preserve the data group and box group as whole UI units across Container
   // boundaries. Their native/internal spacing is a separate layer.

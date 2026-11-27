@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-27.3",
+  "version": "2026-11-27.4",
   "nativeStatusBarFontException": {
     "componentKey": "92e535778a9a168cb544987a2c071b053940aff4",
     "fontFamily": "SF Pro Text",
@@ -104,13 +104,11 @@
   },
   "feedbackButtonVariant": "secondary",
   "boxUi": {
-    "dataComponent": "Card / Surface",
-    "textComponent": "Infobox / Card",
-    "legacyNames": [
-      "Data Block",
-      "Data Block Group",
-      "Text Box",
-      "Text Box Group"
+    "dataFrame": "Data Block",
+    "textFrame": "Text Box",
+    "nativeComponents": [
+      "Card / Surface",
+      "Infobox / Card"
     ]
   },
   "phoneDetails": {

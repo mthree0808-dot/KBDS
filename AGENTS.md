@@ -14,7 +14,7 @@
 - **기존 화면의 단순 수정 우선**: 문구·데이터·일부 컴포넌트/옵션 조정은 신규 제작 절차로 다시 시작하지 않는다. 기획/대상을 묶어 대조 → 변경 자산의 원형·필요 옵션만 확인 → 변경을 일괄 적용 → 영향 부모의 구조·서체·실측 및 최종 화면 한 번 검수 순서로 처리한다. 변경 없는 헤더·전체 라이브러리·전체 variant 재탐색, 불필요한 재조립·옵션별 분리 호출을 금지한다. 공통 검사와 검증된 스크립트는 재사용하고 실패한 범위만 재검사한다. 준비·대기를 포함해3분을 목표로 하며 상세 원문의 「단순 수정의 속도와 공통 개선 반영」을 따른다.
 - 컴포넌트는 지정 MO 라이브러리의 현재 원형에서 직접 import한다. `knowledge/`는 시점별 캐시이며 원본 확인을 대체하지 않는다. 주변 화면·이전 제작본의 override를 새 컴포넌트 기준으로 복제하지 않는다.
 - 기획의 원문·순서·불릿·번호·강조·링크·선택/비활성 상태를 확인한다. 페이지 ID 필드가 실제로 있을 때만 `실제페이지ID_화면명`, 공란이면 `화면ID_화면명`을 사용한다. 요구사항 ID나 흐름명을 페이지 ID로 추정하지 않는다.
-- detach·새 라이브러리 컴포넌트/토큰·임의 색상/폰트/간격·이미지 평탄화를 금지한다. 종전 Data Block은 실제 Card / Surface, Text Box는 실제 Infobox / Card를 사용하며 수동 박스 프레임 제작을 금지한다. 편집 가능한 더미 Image Area는 상세 MD의 예외대로 적용한다. 공개 옵션과 원형의 Hug/Fill·variant 전환 동작을 보존한다.
+- detach·새 라이브러리 컴포넌트/토큰·임의 색상/폰트/간격·이미지 평탄화를 금지한다. 액션 없는 사실 데이터는 Data Block(아웃라인), 일반 설명 박스는 Text Box를 Auto Layout으로 직접 구성한다. Card는 선택·이동·액션형에 사용하고 기존 Infobox 전용 패턴은 유지한다. 상세 MD의 역할·토큰·구조 규격과 편집 가능한 더미 Image Area 예외를 따른다. 공개 옵션과 원형의 Hug/Fill·variant 전환 동작을 보존한다.
 
 ## 필수: 제작 호출에 공통 검사를 포함
 
@@ -41,7 +41,7 @@
 - Checkbox/Radio 일반 선택 그룹은 Title / Element→그룹8px·항목 세로8px/가로16px(Grid 행8/열16)와 spacing/md·xl을 적용한다. 종전20px 일괄 규칙은 폐기하며 native 내부·ConsentGroup·CheckSub 규칙은 구분한다. 상세는 원문의 「체크박스·라디오 배치 간격」을 따른다.
 - 일반 선택 List형 바텀시트는 높이 Hug(`layoutSizingVertical: HUG`)·체크 미표시로 구성한다(2026-11-18). `hasSuffix: false`로 설정하고 Item / Suffix checkMark는 숨긴다. 두 번째 List 기본 선택·48px Fixed 규칙은 삭제했다. 기획의 문구·순서·부연 문구·비활성 상태·구분선·아이콘과 기존 간격을 보존하고 도움말·이동형 전용 패턴 및 휴대폰 앞자리 GridButton과 구분한다.
 - 추가 본인 인증은 상세 MD의 List–MO Divider(tertiary/1px/inset) 교대 구조를 따른다. Slot 하20·Container 좌우20/gap8·List 상하12/좌우0·Hug, 끝선 생략을 유지한다.
-- Card / Surface의 Slot 구조는 미사용이어도 삭제하지 않고 눈만 끈다. 해당 variant의 편집 전 구조를 숨김 포함 보존·대조한다. Card 내부 DataList는 실제 Card / Body / Group-C(variant: dataList) > Slot 안에 단일 DataList 또는 DataList Group(gap12)으로 배치한다. 액션 없는 데이터 박스도 Card / Surface(outline/basic), 종전 Text Box는 Infobox / Card(medium/info)로 구성한다. 반복은 Card Group·Infobox Group이며 상세 원문의 최신 네이티브 전환 절을 따른다. 상세 원문의 「Card Slot 구조 보존 및 DataList 조합」을 따른다.
+- Card / Surface의 Slot 구조는 미사용이어도 삭제하지 않고 눈만 끈다. 해당 variant의 편집 전 구조를 숨김 포함 보존·대조한다. Card 내부 DataList는 실제 Card / Body / Group-C(variant: dataList) > Slot 안에 단일 DataList 또는 DataList Group(gap12)으로 배치하며 독립 Data Block·Text Box에는 확대하지 않는다. 상세 원문의 「Card Slot 구조 보존 및 DataList 조합」을 따른다.
 - 반복 항목은 실제 `[명칭] Group`으로 묶는다. Text·TextList 혼합은 각각 묶고 `Text / TextList Group`, 그 위 제목은 `Title / Contents`로 재판정한다. 구조 변경 후 영향을 받는 부모도 검사한다. 원형 내부 레이어를 일괄 재명명하지 않는다.
 - 일반 본문 Title / Element·Section 뒤16px(기존 전용 조합 예외 유지), 알려드립니다 내부 Element 뒤8px·Title / TextList Group 간20px, 그 밖의 반복 Title / TextList Group 간24px, Tab→Infobox / Card16px, 일반 Tab 후24px 등 해당 조합의 최신 간격을 구분한다. 숫자 값과 spacing 토큰을 같이 검사한다.
 - Title / DataList Group 다음에 Infobox Group 등 독립 박스 UI가 오면 외부 간격32px·spacing/5xl을 적용한다. 데이터/박스 내부 간격·패딩과 분리하며 참조173:3046 삭제 후에도 상세 MD의 독립 명세를 따른다.
