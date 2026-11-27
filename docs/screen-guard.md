@@ -44,8 +44,8 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 |고정 키패드 뷰포트|`keyboardViewport: "fixed844"` 계약의390×844 Fixed·Popup/Slot/Body Fill·Body clip·키패드 Footer AUTO/Hug. 입력 필드의 실제 노출은 직접 확인|
 |BG|PDF Title Area·body의 light-gray, 문서·화면 white, 실제 변수 key·Paint 노출·opacity·레이어 노출|
 |HomeIndicator|elevated 변수 연결, Dialog만 배경 Paint 숨김, 기타 화면 노출|
-|오버레이|이전 화면 배경 재현 금지, 바텀시트 AUTO/Absolute 구분, Dialog Area의 중앙 정렬·안전영역 보정|
-|대표전화 오류 Dialog|최종320px Dialog·Item Group·16/8/4/20 간격, 번호 SemiBold16/primary/링크 없음, 펼친 자세히보기|
+|오버레이|이전 화면 배경 재현 금지, 바텀시트 AUTO/Absolute 구분, 최종 대표전화 Dialog의 직접 중앙 배치(기존 별도 유형의 Dialog Area 검사와 구분)|
+|대표전화 오류 Dialog|루트 직접 중앙·320px Dialog·두 Title / Text·16/8/4/20 간격, 단일 혼합 전화 Text KBFG Medium14/primary/링크 없음, 펼친 자세히보기|
 |컴포넌트|실제 mainComponent key, 명시한 최신 key·공개 옵션과 일치|
 |더미 Image Area|편집 가능한 더미 라벨이 있는 영역의 native ratio2:1·원본 PNG/hash·CROP·패딩40/0/40/0·서체21/SemiBold/변수·빨강40%·흰색2px OUTSIDE·중앙 배치|
 |CTA|BoxButton/TextButton의 Label 문구 가로 Hug·WIDTH_AND_HEIGHT|
@@ -84,7 +84,9 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 
 ### 대표전화·응답코드 최종 Dialog
 
-공통 오류 최종 틀은 `{"screenType":"dialog","dialogPattern":"phone-details"}`로 명시할 수 있습니다. 실제 alertAccordion Dialog와 대표전화 블록이 있는 경우에도 자동으로 검사합니다. 일반 단순 Dialog에는 이 내용을 강제하지 않습니다. 원형의 자세한 제목/설명 스타일·그림자·아이콘 크기·예시가 아닌 실제 응답코드는 독립 명세와 기획을 함께 직접 대조합니다.
+공통 오류 최종 틀은 `{"screenType":"dialog","dialogPattern":"phone-details"}`로 명시할 수 있습니다. 실제 alertAccordion Dialog와 대표전화 블록이 있으면 자동 검사합니다. 루트 직접 중앙 배치·안전영역 Absolute·Dialog 폭/패딩, Slot의 두 Title / Text와 간격, 상단 제목/본문 및 단일 혼합 전화 Text의 서체·크기·행간·색상, Title / Element 공개 옵션, 펼친 Accordion을 검사합니다. 상단 의미형 Title/Text 한 쌍만 일반 반복 Text Group 검사에서 제외합니다. 일반 단순 Dialog에 이 패턴을 강제하지 않습니다.
+
+원형의 최신 component key·전체 typography 변수·그림자·radius·자세히보기 아이콘/버튼 세부 스타일과 실제 기획 문구·번호·응답코드·렌더는 상세 독립 명세와 직접 대조합니다. 이 항목까지 자동 검사했다고 보고하지 않습니다.
 
 ### BODY 전폭 판정의 범위
 
@@ -160,7 +162,7 @@ Checkbox Group과 기존 CheckBox Group 표기는 실제 native CheckBox·동명
 
 ### 알려드립니다 제목·구획 간격 (2026-11-18)
 
-실제 제목이 ‘알려드립니다’인 Accordion의 조상을 기준으로 Element→본문8px, 반복 Title / TextList Group(단일 목록 조합 포함) 사이20px와 해당 spacing 토큰을 검사한다. 일반 본문 Element→콘텐츠16px·반복 그룹24px와 일반 Accordion에는 알려드립니다 예외를 적용하지 않는다. 기존 선택 그룹8px·대표전화4px 예외는 유지한다.
+실제 제목이 ‘알려드립니다’인 Accordion의 조상을 기준으로 Element→본문8px, 반복 Title / TextList Group(단일 목록 조합 포함) 사이20px와 해당 spacing 토큰을 검사한다. 일반 본문 Element→콘텐츠16px·반복 그룹24px와 일반 Accordion에는 알려드립니다 예외를 적용하지 않는다. 기존 선택 그룹8px·최종 대표전화 하단 래퍼 gap4 설정은 유지한다.
 
 ### 구식 박스 제작 차단 (2026-11-19)
 

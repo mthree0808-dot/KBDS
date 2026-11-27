@@ -277,39 +277,58 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (home && (!near(area.paddingTop,home.height) || ['paddingLeft','paddingRight','paddingBottom'].some(p=>!near(area[p],0)) || !near(area.height,root.height-home.height) || home.layoutPositioning!=='AUTO')) fail('DIALOG_AREA_SAFE_AREA',area,'상단 패딩은 HomeIndicator 높이만큼 보정하며 HomeIndicator는 AUTO 흐름입니다');
     }
   }
-  const isPhoneGroup = n => n.name==='Title / Text' && kids(n).some(c=>c.name==='Title / Element' && items.some(t=>t.type==='TEXT' && t.characters==='대표전화' && within(t,a=>a.id===c.id)));
+  // This approved semantic title/body pair is not a repeated Text Group.
+  const phoneMessageGroups = new Set();
+  const isPhoneGroup = n => n.name==='Title / Text' && kids(n).some(c=>c.name==='Title / Element' && items.some(t=>t.type==='TEXT' && /^대표전화(?:\r?\n|$)/.test(t.characters??'') && within(t,a=>a.id===c.id)));
   for (const dialog of items.filter(n=>n.type==='INSTANCE' && n.name==='Dialog' && visible(n))) {
     const groups=items.filter(n=>isPhoneGroup(n) && within(n,a=>a.id===dialog.id));
     const finalPhone = contract.dialogPattern==='phone-details' || dialog.componentProperties?.variant?.value==='alertAccordion' && groups.length;
     if (!finalPhone) continue;
-    if (dialogAreas.length!==1 || map.get(dialog.parentId)?.name!=='Dialog Area') fail('DIALOG_PHONE_AREA',dialog,'최종 대표전화·응답코드 패턴은 Dialog Area 안에 배치합니다');
-    if (!near(dialog.width,320) || dialog.layoutSizingHorizontal!=='FIXED' || dialog.layoutSizingVertical!=='HUG' || dialog.layoutPositioning!=='AUTO') fail('DIALOG_PHONE_SIZE',dialog,'Dialog는 가로 Fixed320 / 세로 Hug / AUTO입니다');
-    spacing(dialog,20);
+    const spec=rules.phoneDetails;
+    if (dialogAreas.length || dialog.parentId!==root.id) fail('DIALOG_PHONE_AREA',dialog,'최종 대표전화 Dialog는 루트 직계 AUTO이며 Dialog Area·34px 보정을 사용하지 않습니다');
+    if(root.layoutMode!=='VERTICAL'||root.layoutSizingHorizontal!=='FIXED'||root.layoutSizingVertical!=='FIXED'||root.primaryAxisAlignItems!=='CENTER'||root.counterAxisAlignItems!=='CENTER'||!near(root.itemSpacing,0)||['paddingTop','paddingBottom'].some(p=>!near(root[p],0))||['paddingLeft','paddingRight'].some(p=>!near(root[p],20))) fail('DIALOG_PHONE_CENTER',root,'루트는 Fixed·Vertical·양 축 CENTER·gap0·상하0/좌우20px입니다');
+    for(const name of ['Dimmed','HomeIndicator','StatusBar']) {
+      const n=one([name]);
+      if(n&&n.layoutPositioning!=='ABSOLUTE')fail('DIALOG_PHONE_OVERLAY',n,'최종 대표전화 Dialog의 안전영역·Dimmed는 Absolute입니다');
+    }
+    if (!near(dialog.width,spec.width) || dialog.layoutSizingHorizontal!=='FIXED' || dialog.layoutSizingVertical!=='HUG' || dialog.layoutPositioning!=='AUTO') fail('DIALOG_PHONE_SIZE',dialog,'Dialog는 가로 Fixed320 / 세로 Hug / AUTO입니다');
+    spacing(dialog,spec.dialogGap);
     for (const [p,v] of Object.entries({paddingTop:24,paddingRight:20,paddingBottom:20,paddingLeft:20})) if (!near(dialog[p],v)) fail('DIALOG_PHONE_PADDING',dialog,`${p}=${v}px 필요`);
     const slot=one(['Slot'],dialog),accordion=one(['Accordion'],dialog),buttons=one(['ButtonGroup'],dialog);
     if (kids(dialog).filter(visible).map(n=>n.name).join('|')!=='Slot|Accordion|ButtonGroup') fail('DIALOG_PHONE_ORDER',dialog,'Slot → Accordion → ButtonGroup 순서를 유지합니다');
+    function wrapper(n,gap) {
+      if(!n)return;
+      if(n.layoutMode!=='VERTICAL'||n.layoutSizingHorizontal!=='FILL'||n.layoutSizingVertical!=='HUG'||n.layoutPositioning!=='AUTO'||['paddingTop','paddingRight','paddingBottom','paddingLeft'].some(p=>!near(n[p],0)))fail('DIALOG_PHONE_GROUP',n,'래퍼는 Vertical / Fill·Hug / AUTO / padding0입니다');
+      spacing(n,gap);
+    }
+    function textStyle(n,expected,color) {
+      if(!n)return;
+      if(!n.segments?.length||n.segments.some(s=>s.fontName?.family!=='KBFG Text'||s.fontName?.style!==expected.style||!near(s.fontSize,expected.size)||s.lineHeight?.unit!=='PIXELS'||!near(s.lineHeight.value,expected.lineHeight)))fail('DIALOG_PHONE_FONT',n,`KBFG Text ${expected.style}${expected.size} / 행간${expected.lineHeight}px 필요`);
+      paint(n,color);
+    }
     if (slot) {
-      spacing(slot,16);
-      if (kids(slot).filter(visible).map(n=>n.name).join('|')!=='Item Group|Title / Text') fail('DIALOG_PHONE_SLOT',slot,'Slot 내부는 Item Group과 대표전화 Title / Text의 두 형제입니다');
-      const group=one(['Item Group'],slot),phone=one(['Title / Text'],slot);
-      if (group) {
-        if (group.layoutMode!=='VERTICAL' || group.layoutSizingHorizontal!=='FILL' || group.layoutSizingVertical!=='HUG' || !near(group.itemSpacing,8)) fail('DIALOG_ITEM_GROUP',group,'상단 제목·설명은 Vertical / Fill·Hug / gap8인 Item Group으로 묶습니다');
-        if (group.boundVariables?.itemSpacing && token(group.boundVariables.itemSpacing)!==rules.spacing[8]) fail('DIALOG_ITEM_GROUP_TOKEN',group,'Item Group 간격에 변수가 연결돼 있으면 spacing/md여야 합니다');
-        const kinds=kids(group).filter(visible).map(n=>n.type==='INSTANCE'&&n.name==='Item / Slot'?n.componentProperties?.variant?.value:null);
-        if (kinds.join('|')!=='title|description') fail('DIALOG_ITEM_GROUP',group,'실제 Item / Slot(title) → Item / Slot(description)이 필요합니다');
+      wrapper(slot,spec.slotGap);
+      const blocks=kids(slot).filter(visible),[message,phone]=blocks;
+      if(blocks.length!==2||blocks.some(n=>n.type!=='FRAME'||n.name!=='Title / Text'))fail('DIALOG_PHONE_SLOT',slot,'Slot에는 상단·하단 Title / Text 프레임 두 개가 필요합니다');
+      if(message) {
+        wrapper(message,spec.messageGap);
+        const content=kids(message).filter(visible);
+        if(content.length!==2||content.some(n=>n.type!=='TEXT')||content.map(n=>n.name).join('|')!=='Title|Text')fail('DIALOG_PHONE_MESSAGE',message,'상단 Title / Text에는 실제 Title Text와 본문 Text가 필요합니다');
+        else phoneMessageGroups.add(message.id);
+        textStyle(content[0],spec.title,rules.colors.primary);
+        textStyle(content[1],spec.description,rules.colors.tertiary);
       }
-      if (phone) {
-        spacing(phone,4);
-        if (phone.layoutSizingHorizontal!=='FILL' || phone.layoutSizingVertical!=='HUG' || kids(phone).map(n=>n.name).join('|')!=='Title / Element|Text') fail('DIALOG_PHONE_GROUP',phone,'대표전화는 Title / Text > Title / Element, Text로 구성합니다');
-        const label=one(['Title / Element'],phone),textWrap=one(['Text'],phone);
-        if (label) for (const prefix of ['tooltip#','optional#','hasSuffix#']) if (Object.entries(label.componentProperties??{}).find(([k])=>k.startsWith(prefix))?.[1]?.value!==false) fail('DIALOG_PHONE_LABEL',label,'대표전화 제목 optional·tooltip·suffix는 false입니다');
-        if (textWrap) {
-          const texts=kids(textWrap).filter(n=>n.type==='TEXT');
-          if (texts.length!==1 || !near(textWrap.itemSpacing,0)) fail('DIALOG_PHONE_TEXT',textWrap,'Text 래퍼(gap0) 안에 실제 번호 Text 하나를 배치합니다');
-          for (const t of texts) {
-            if (!t.segments?.length || t.segments.some(s=>s.fontName?.family!=='Pretendard'||s.fontName?.style!=='SemiBold'||s.fontSize!==16)) fail('DIALOG_PHONE_FONT',t,'대표전화는 Pretendard SemiBold16 숫자용 원형 스타일입니다');
-            if (t.hyperlink || (t.textDecoration??'NONE')!=='NONE') fail('DIALOG_PHONE_LINK',t,'대표전화에 임의 밑줄·하이퍼링크를 추가하지 않습니다');
-            paint(t,rules.colors.primary);
+      if(phone) {
+        wrapper(phone,spec.phoneGap);
+        const content=kids(phone).filter(visible),label=content[0];
+        if(content.length!==1||label?.type!=='INSTANCE'||label?.name!=='Title / Element')fail('DIALOG_PHONE_GROUP',phone,'하단에는 실제 Title / Element 하나만 배치합니다');
+        if(label) {
+          for(const prefix of ['tooltip#','optional#','hasSuffix#'])if(Object.entries(label.componentProperties??{}).find(([k])=>k.startsWith(prefix))?.[1]?.value!==false)fail('DIALOG_PHONE_LABEL',label,'대표전화 tooltip·optional·hasSuffix는 false입니다');
+          const texts=items.filter(t=>t.type==='TEXT'&&visible(t)&&within(t,a=>a.id===label.id));
+          if(texts.length!==1||!/^대표전화\r?\n[^\p{L}]*\d[^\p{L}]*$/u.test(texts[0]?.characters??''))fail('DIALOG_PHONE_TEXT',label,'대표전화 + 줄바꿈 + 번호 목록을 실제 Text 하나에 구성합니다');
+          for(const t of texts){
+            textStyle(t,spec.phone,rules.colors.primary);
+            if(t.hyperlink||(t.textDecoration??'NONE')!=='NONE'||t.segments?.some(s=>s.hyperlink||(s.textDecoration??'NONE')!=='NONE'))fail('DIALOG_PHONE_LINK',t,'대표전화에 임의 밑줄·하이퍼링크를 추가하지 않습니다');
           }
         }
       }
@@ -520,7 +539,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
     for (const base of repeatable) {
       // Native Card section instances are parts of one card, not repeated cards.
       const repeated = cs.filter(c => (c.type === 'TEXT' || c.type === 'INSTANCE' || c.type === 'FRAME') && stem(c) === base && !(base === 'Card' && c.type === 'INSTANCE' && /^Card \/ (Body|Header|Footer)(?: \/|$)/.test(c.name)));
-      if (repeated.length > 1 && n.name !== `${base} Group` && !(base==='Checkbox'&&n.name==='CheckBox Group') && !(base==='InputField'&&n.name==='InputField / Contents'&&cs.length===3&&stem(cs[0])==='InputField'&&cs[1].type==='INSTANCE'&&cs[1].name==='Divider / Horizontal'&&stem(cs[2])==='InputField')) fail('REPEAT_GROUP', n, `반복 ${base} ${repeated.length}개를 실제 ${base} Group으로 묶어야 합니다`);
+      if (repeated.length > 1 && !(base==='Text'&&phoneMessageGroups.has(n.id)) && n.name !== `${base} Group` && !(base==='Checkbox'&&n.name==='CheckBox Group') && !(base==='InputField'&&n.name==='InputField / Contents'&&cs.length===3&&stem(cs[0])==='InputField'&&cs[1].type==='INSTANCE'&&cs[1].name==='Divider / Horizontal'&&stem(cs[2])==='InputField')) fail('REPEAT_GROUP', n, `반복 ${base} ${repeated.length}개를 실제 ${base} Group으로 묶어야 합니다`);
     }
     if (cs.some(c => stem(c) === 'Text') && cs.some(c => c.name === 'TextList Group') && n.name !== 'Text / TextList Group') fail('MIXED_GROUP_NAME', n, 'Text와 TextList Group의 부모명은 Text / TextList Group입니다');
     if (n.name === 'Title / TextList Group' && !cs.some(c => c.name === 'TextList Group')) fail('PARENT_NAME', n, '구조 변경 후 부모명을 다시 판정하세요. 복합 콘텐츠는 Title / Contents입니다');

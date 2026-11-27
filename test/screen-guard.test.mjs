@@ -351,34 +351,56 @@ test('default color and gap token keys exist in the shared registry',()=>{
 function finalPhoneDialog() {
   const size={layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG'};
   const g=value=>({itemSpacing:value,boundVariables:{itemSpacing:{id:rules.spacing[value]}}});
+  const text=(id,value,parentId,name,spec,color)=>textNode(id,value,parentId,{name,fills:fill(color),segments:[{characters:value,fontName:{family:'KBFG Text',style:spec.style},fontSize:spec.size,lineHeight:{unit:'PIXELS',value:spec.lineHeight},textStyleId:'style'}]});
   return snapshot([
-    frames('root','화면ID_공통 오류',null,{height:844,fills:fill(rules.colors.white)}),frames('dim','Dimmed','root',{type:'RECTANGLE',layoutPositioning:'ABSOLUTE'}),
-    frames('area','Dialog Area','root',{...size,layoutSizingVertical:'FILL',height:810,paddingTop:34,paddingRight:0,paddingBottom:0,paddingLeft:0,primaryAxisAlignItems:'CENTER',counterAxisAlignItems:'CENTER'}),
-    component('dialog','Dialog','area',{...size,layoutSizingHorizontal:'FIXED',width:320,...g(20),paddingTop:24,paddingRight:20,paddingBottom:20,paddingLeft:20,componentProperties:{variant:{value:'alertAccordion'}}}),
-    frames('slot','Slot','dialog',{type:'SLOT',...size,...g(16)}),frames('item-group','Item Group','slot',{...size,...g(8)}),
-    component('title-slot','Item / Slot','item-group',{componentProperties:{variant:{value:'title'}}}),textNode('title','인증시간이 만료되었습니다.','title-slot',{name:'Title'}),
-    component('desc-slot','Item / Slot','item-group',{componentProperties:{variant:{value:'description'}}}),textNode('description','다시 시도해주세요.','desc-slot'),
+    frames('root','화면ID_공통 오류',null,{height:844,layoutSizingHorizontal:'FIXED',layoutSizingVertical:'FIXED',primaryAxisAlignItems:'CENTER',counterAxisAlignItems:'CENTER',paddingLeft:20,paddingRight:20,fills:fill(rules.colors.white)}),
+    frames('dim','Dimmed','root',{type:'RECTANGLE',layoutPositioning:'ABSOLUTE'}),
+    component('home','HomeIndicator','root',{height:34,layoutPositioning:'ABSOLUTE',fills:fill(rules.colors.elevated).map(p=>({...p,visible:false}))}),
+    component('status','StatusBar','root',{layoutPositioning:'ABSOLUTE'}),
+    component('dialog','Dialog','root',{...size,layoutSizingHorizontal:'FIXED',width:320,...g(20),paddingTop:24,paddingRight:20,paddingBottom:20,paddingLeft:20,componentProperties:{variant:{value:'alertAccordion'}}}),
+    frames('slot','Slot','dialog',{type:'SLOT',...size,...g(16)}),frames('message','Title / Text','slot',{...size,...g(8)}),
+    text('title','고객님 죄송합니다','message','Title',rules.phoneDetails.title,rules.colors.primary),
+    text('description','추가인증을 선택 후 이용해주세요.','message','Text',rules.phoneDetails.description,rules.colors.tertiary),
     frames('phone','Title / Text','slot',{...size,...g(4)}),component('phone-label','Title / Element','phone',{componentProperties:{'tooltip#1':{value:false},'optional#1':{value:false},'hasSuffix#1':{value:false}}}),
-    textNode('label-text','대표전화','phone-label',{name:'Title'}),frames('numbers','Text','phone',{...size,itemSpacing:0}),
-    textNode('phone-text','1588-9999, 1599-9999, 1644-9999','numbers',{fills:fill(rules.colors.primary),textDecoration:'NONE',hyperlink:null,segments:[{fontName:{family:'Pretendard',style:'SemiBold'},fontSize:16,textStyleId:'numeric-bold'}]}),
+    text('phone-text','대표전화\n1588-9999, 1599-9999, 1644-9999','phone-label','Text',rules.phoneDetails.phone,rules.colors.primary),
     component('accordion','Accordion','dialog',{componentProperties:{type:{value:'solid'},variant:{value:'standard'},size:{value:'small'},expanded:{value:'true'}}}),
-    component('buttons','ButtonGroup','dialog'),component('home','HomeIndicator','root',{height:34,fills:fill(rules.colors.elevated).map(p=>({...p,visible:false}))})
+    component('buttons','ButtonGroup','dialog')
   ]);
 }
-test('final phone-details Dialog Area and 8/16/4/20 hierarchy pass together',()=>assert.equal(check(finalPhoneDialog()).errors.length,0));
-test('Dialog Area cannot conceal a reconstructed background screen',()=>{
-  const s=finalPhoneDialog();add(s,frames('back','Previous screen','area'));assert.ok(codes(s).includes('DIALOG_AREA_CONTENT'));
+test('final phone dialog uses direct centering and a single KBFG mixed phone Text',()=>assert.deepEqual(check(finalPhoneDialog()).errors,[]));
+test('legacy Dialog Area remains checked on unrelated dialogs but is rejected for the final phone pattern',()=>{
+  const s=finalPhoneDialog();
+  add(s,frames('area','Dialog Area','root',{layoutSizingHorizontal:'FILL',layoutSizingVertical:'FILL',height:810,paddingTop:34,primaryAxisAlignItems:'CENTER',counterAxisAlignItems:'CENTER'}));
+  s.items.find(n=>n.id==='dialog').parentId='area';
+  assert.ok(codes(s).includes('DIALOG_PHONE_AREA'));
+  add(s,frames('back','Previous screen','area'));assert.ok(codes(s).includes('DIALOG_AREA_CONTENT'));
 });
-test('final dialog centering compensates HomeIndicator height instead of fixed y',()=>{
-  for(const mutate of [s=>s.items.find(n=>n.id==='area').paddingTop=0,s=>s.items.find(n=>n.id==='home').layoutPositioning='ABSOLUTE',s=>s.items.find(n=>n.id==='area').height=844]){
-    const s=finalPhoneDialog();mutate(s);assert.ok(codes(s).includes('DIALOG_AREA_SAFE_AREA'));
+test('final dialog centers without a HomeIndicator flow offset',()=>{
+  for(const mutate of [s=>s.items.find(n=>n.id==='root').paddingTop=34,s=>s.items.find(n=>n.id==='root').primaryAxisAlignItems='MIN',s=>s.items.find(n=>n.id==='home').layoutPositioning='AUTO']){
+    const s=finalPhoneDialog();mutate(s);assert.ok(check(s).errors.length);
   }
 });
-test('old flattened title-description layout is blocked in the final phone pattern',()=>{
-  const s=finalPhoneDialog();s.items.find(n=>n.id==='item-group').name='Title / Text';assert.ok(codes(s).includes('DIALOG_PHONE_SLOT'));
+test('the old Item Group title layout and separated phone Text are rejected',()=>{
+  const s=finalPhoneDialog();s.items.find(n=>n.id==='message').name='Item Group';assert.ok(codes(s).includes('DIALOG_PHONE_SLOT'));
+  const t=finalPhoneDialog();t.items.find(n=>n.id==='phone-text').characters='代表電話';
+  assert.ok(codes(t,{dialogPattern:'phone-details'}).includes('DIALOG_PHONE_TEXT'));
+  const u=finalPhoneDialog();u.items.find(n=>n.id==='phone-text').characters='대표전화';
+  add(u,textNode('number','1588-9999','phone'));assert.ok(codes(u).includes('DIALOG_PHONE_GROUP'));
 });
-test('phone block keeps SemiBold16 primary and no invented link',()=>{
-  for(const mutate of [n=>n.segments[0].fontName.style='Regular',n=>n.fills=fill(rules.colors.tertiary),n=>n.hyperlink={type:'URL',value:'tel:1588-9999'},n=>n.textDecoration='UNDERLINE']){
+test('all four phone pattern gaps and their tokens are checked',()=>{
+  for(const id of ['dialog','slot','message','phone']){
+    const s=finalPhoneDialog();s.items.find(n=>n.id===id).itemSpacing=12;assert.ok(codes(s).includes('GAP'),id);
+    const t=finalPhoneDialog();t.items.find(n=>n.id===id).boundVariables.itemSpacing.id=rules.spacing[12];assert.ok(codes(t).includes('GAP_TOKEN'),id);
+  }
+});
+test('message title and description keep different roles, font styles and colors',()=>{
+  for(const [id,change] of [['title',n=>n.segments[0].fontSize=14],['description',n=>n.fills=fill(rules.colors.primary)],['title',n=>n.segments[0].lineHeight.value=20]]){
+    const s=finalPhoneDialog();change(s.items.find(n=>n.id===id));assert.ok(check(s).errors.length,id);
+  }
+  const s=finalPhoneDialog();s.items.find(n=>n.id==='title').name='Text';assert.ok(codes(s).includes('DIALOG_PHONE_MESSAGE'));
+});
+test('mixed phone Text keeps KBFG Medium14 primary with no invented link',()=>{
+  for(const mutate of [n=>n.segments[0].fontName.style='Regular',n=>n.segments[0].fontName.family='Pretendard',n=>n.segments[0].fontSize=16,n=>n.fills=fill(rules.colors.tertiary),n=>n.hyperlink={type:'URL',value:'tel:1588-9999'},n=>n.segments[0].textDecoration='UNDERLINE']){
     const s=finalPhoneDialog();mutate(s.items.find(n=>n.id==='phone-text'));assert.ok(check(s).errors.length);
   }
 });
@@ -386,10 +408,13 @@ test('details accordion stays expanded and separate from Slot',()=>{
   const s=finalPhoneDialog();s.items.find(n=>n.id==='accordion').componentProperties.expanded.value='false';assert.ok(codes(s).includes('DIALOG_PHONE_ACCORDION'));
   const t=finalPhoneDialog();t.items.find(n=>n.id==='accordion').parentId='slot';assert.ok(codes(t).includes('DIALOG_PHONE_ORDER'));
 });
+test('phone title-body exception does not exempt unrelated repeated text',()=>{
+  const s=add(page(),frames('pair','Title / Text','body'),textNode('a','문구 하나','pair',{name:'Text'}),textNode('b','문구 둘','pair',{name:'Text'}));
+  assert.ok(codes(s).includes('REPEAT_GROUP'));
+});
 test('the final pattern is not forced onto unrelated simple dialogs',()=>{
-  const s=finalPhoneDialog();s.items.find(n=>n.id==='dialog').componentProperties.variant.value='alert';
-  s.items.find(n=>n.id==='dialog').width=350;s.items.find(n=>n.id==='phone-text').segments[0].fontName.style='Regular';
-  assert.equal(check(s).errors.length,0);
+  const s=snapshot([frames('root','화면ID_안내',null,{fills:fill(rules.colors.white)}),frames('dim','Dimmed','root'),component('dialog','Dialog','root',{width:350,componentProperties:{variant:{value:'alert'}}}),component('home','HomeIndicator','root',{fills:fill(rules.colors.elevated).map(p=>({...p,visible:false}))})]);
+  assert.deepEqual(check(s).errors,[]);
 });
 test('an explicit dialog pattern cannot pass when Dialog itself is absent',()=>{
   const s=snapshot([frames('root','화면',null,{fills:fill(rules.colors.white)}),frames('dim','Dimmed','root'),component('home','HomeIndicator','root',{fills:fill(rules.colors.elevated).map(p=>({...p,visible:false}))})]);

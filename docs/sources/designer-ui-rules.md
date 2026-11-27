@@ -78,7 +78,7 @@ Infobox / Card
 
 - 알려드립니다는 실제 `Accordion`의 제목이 ‘알려드립니다’인 영역으로 식별한다. 일반 본문 안에 있다는 이유로 그 내부 제목·본문에16px, 구획 사이에24px를 상속하지 않는다. 일반 Accordion 전체에 이 예외를 확대하지 않는다.
 - 예: `Title / Contents`(gap20) 아래에 각 `Title / TextList Group`(gap8)을 배치하고, 각 그룹은 실제 `Title / Element`와 `TextList Group`(목록 항목 간gap8)을 포함한다. 부모 이름이 `Title / Contents`여도20px 규칙을 적용한다. 목록 한 항목만 있는 `Title / TextList`가 섞여도 구획 사이20px·Element 뒤8px를 유지한다. 실제 반복 여부에 따른 Group 명명 규칙을 보존한다.
-- **우선순위**: 알려드립니다 내부의 Element 뒤8px·구획 사이20px는 이전 해당 영역의16px·24px 지시보다 우선한다. 알려드립니다 밖의 반복 `Title / TextList Group` 사이 기본24px는 유지한다. Checkbox/Radio 선택 그룹의 제목8px, 대표전화 제목4px 등 이미 명시된 전용 조합은 각각의 예외를 유지한다.
+- **우선순위**: 알려드립니다 내부의 Element 뒤8px·구획 사이20px는 이전 해당 영역의16px·24px 지시보다 우선한다. 알려드립니다 밖의 반복 `Title / TextList Group` 사이 기본24px는 유지한다. Checkbox/Radio 선택 그룹의 제목8px, 최종 대표전화 하단 래퍼 gap4 설정 등 이미 명시된 전용 조합은 각각의 예외를 유지한다.
 - 알려드립니다 외부 상단 콘텐츠와의24px, TextList 목록 항목 사이8px, 목록과 Button Area 사이12px, TextButton secondary/xsmall 등은 별도 계층이다. 이 변경을 이유로 외부 간격이나 native 컴포넌트 내부 간격을 일괄 변경하지 않는다.
 - 검수 시 실제 알려드립니다 조상·직계 자식·부모 itemSpacing과 변수 연결을 확인한다. padding·빈 프레임으로 gap을 대신하지 않는다.
 
@@ -347,61 +347,58 @@ Card / Surface
 - **승인 폭·인셋**: 기준390에서 Tab2depth는 자체 PaddingContainer 좌우20으로 내용을 인셋한다. Container2에 추가20을 중복하거나 native 내부 패딩을0으로 덮어쓰지 않는다. 단일 Card / Surface는350px 중앙, Card Group은390px·자체 좌우20, 빈 결과 Feedback 래퍼는390px·자체 좌우20을 보존한다. 이 승인된 혼합/자체 인셋 배치의 Container2 좌우0은 경로별 근거로 명세하며 일반 Container 기본20을 전역 변경하지 않는다. Card 내부20과 바깥 여백을 구분한다.
 - **필수 확인 순서**: 수정 전 Container 이름·개수·직계 자식·순서를 저장 → 허용된 범위만 수정 → 같은 분할·직계 자식·문구·컴포넌트/variant 대조 → 영향 부모명·간격·실제 경계 확인. 이번 복원에서는 BODY 직계 Container1·2, Container1 직계 Tab·Infobox / Card와 사례별 Container2 자식 목록을 계약 검사한다. 병합·불필요 래퍼가 발견되면 복구 후 재검사한다. 링크 삭제 후에도 이 독립 명세를 적용한다.
 
-## 공통 오류·대표전화·자세히보기 Dialog 최종 틀 (2026-11-03 독립 보존)
+## 공통 오류·대표전화·자세히보기 Dialog 최종 틀 (2026-11-27 갱신)
 
-**적용 조건과 우선순위**: [최종 승인 4029:1355](https://www.figma.com/design/9JLh1f258U8Ig06Y9DzKCk/?node-id=4029-1355)의 공통 오류 안내 + 대표전화 + 응답코드 자세히보기 유형입니다. 이 절은 아래의 이전 대표전화 Dialog 규칙에서 **상단 그룹명·320px 폭·Dialog Area 배치·번호 굵기**를 갱신합니다. 참조 화면은 추후 삭제될 수 있으므로 아래 독립 명세로 제작하며, 삭제된 노드를 다시 찾거나 주변 화면으로 추정 대체하지 않습니다. 일반 단순 Dialog에 대표전화·응답코드를 무조건 추가하라는 뜻은 아닙니다. 컴포넌트는 계속 지정 최신 MO 라이브러리에서 직접 import합니다.
+**적용 범위**: 공통 오류 안내·대표전화·응답코드 자세히보기를 함께 표시하는 Dialog의 최종 승인 구조입니다. 이전 Item Group·Item / Slot 제목/설명 조합, 분리된 번호용 Pretendard SemiBold16, Dialog Area 및 상단34px 보정은 이 패턴에서 폐기합니다. 일반 단순 Dialog에 전화번호나 응답코드를 임의 추가하지 않습니다. 참조 화면 없이 아래 텍스트만으로 재현하며 실제 문구·번호·응답코드·문장부호는 각 기획을 따릅니다.
 
 ### 실제 계층
 
 ```text
-화면ID_기획 화면명 (390×844 / Vertical / gap0 / padding0 / white)
-├─ Dimmed (Absolute / 화면 전체)
-├─ Dialog Area (Vertical / Fill·Fill / AUTO / gap0 / 양 축 CENTER)
-│  └─ Dialog (실제 인스턴스 / alertAccordion / 가로 Fixed320·세로 Hug / AUTO)
-│     ├─ Slot (Fill·Hug / Vertical / gap16 / padding0)
-│     │  ├─ Item Group (Vertical / Fill·Hug / gap8 / padding0)
-│     │  │  ├─ Item / Slot (variant: title) > Title
-│     │  │  └─ Item / Slot (variant: description) > Description
-│     │  └─ Title / Text (Vertical / Fill·Hug / gap4 / padding0)
-│     │     ├─ Title / Element > 대표전화
-│     │     └─ Text (Vertical / Fill·Hug / gap0 / padding0) > 번호 Text
-│     ├─ Accordion (solid / standard / small / expanded:true)
-│     │  ├─ Title Area > 자세히보기 + 원형 펼침 아이콘
-│     │  └─ Expand Area > Slot-contents > 응답코드 Text
-│     └─ ButtonGroup (count:1 / orientation:vertical / ratio:full)
-│        └─ BoxButton (primary / medium) > Label > 버튼명 (Hug)
-├─ HomeIndicator (실제 iOS 인스턴스 / Fill·Fixed34 / AUTO / 배경 Fill 숨김)
-└─ StatusBar (실제 iOS/light 인스턴스 / Absolute / 상단0)
+화면ID_기획 화면명 (390×844 Fixed / Vertical / 양 축 CENTER / gap0 / padding0·20·0·20)
+├─ Dimmed (Absolute / 전체 화면)
+├─ HomeIndicator (실제 iOS / Absolute / 하단 / 배경 Fill만 숨김)
+├─ StatusBar (실제 iOS/light / Absolute / 상단)
+└─ Dialog (실제 인스턴스 / alertAccordion / Fixed320·Hug / AUTO)
+   ├─ Slot (Vertical / Fill·Hug / gap16 / padding0)
+   │  ├─ Title / Text (Vertical / Fill·Hug / gap8 / padding0)
+   │  │  ├─ Title (실제 Text / KBFG Text Bold16 / 행간22 / primary)
+   │  │  └─ Text (실제 Text / KBFG Text Light14 / 행간20 / tertiary)
+   │  └─ Title / Text (Vertical / Fill·Hug / gap4 / padding0)
+   │     └─ Title / Element (실제 인스턴스 / 아래 두 줄을 하나의 Text로 표시)
+   │        └─ Text: 대표전화 + 줄바꿈 + 기획의 번호 목록
+   ├─ Accordion (solid / standard / small / expanded:true)
+   │  ├─ Title Area > 자세히보기 + 원형 펼침 아이콘
+   │  └─ Expand Area > Slot-contents > 응답코드 Text
+   └─ ButtonGroup (count:1 / orientation:vertical / ratio:full)
+      └─ BoxButton (primary / medium) > Label > 기획 버튼명
 ```
 
-### 화면·안전영역·Dialog 외곽
+### 화면·Dialog 외곽
 
-- 루트는390×844, Vertical, 가로·세로 Fixed, gap·padding0, `background/neutral/white`(key `f90471c40d02473a064c0edcaa006d4f8d251b9d`)입니다. Dimmed는 전체 영역 Absolute·양 축 Stretch이며 `background/overlay/dimmed`(key `5b0afe68fd2b090238f21dd738144bc98626bde1`), 승인 실측 검정 Paint opacity0.2를 유지합니다. 이전 화면·Popup·이미지를 Dimmed 밑에 재현하지 않습니다.
-- `Dialog Area`와 `HomeIndicator`는 루트의 연속된 AUTO 자식입니다. Dialog Area는 가로·세로 Fill, 양 축 CENTER, gap0, padding **34px 0 0 0**, Fill 없음, clipsContent true입니다. 34px는 현재 iOS HomeIndicator 높이를 보정하는 승인값이며 임의 spacing 토큰을 만들지 않습니다. 높이는 루트844−HomeIndicator34=810px입니다. 이렇게 상단 보정을 주면 Dialog 중심이 전체 화면의 중앙에 오므로 Dialog를 Absolute로 띄워 y256px를 고정 복제하지 않습니다. 원형 높이나 화면 크기가 달라지면 같은 관계를 재계산합니다.
-- Dialog는 원형 `variant: alertAccordion`, `hasCancelButton: false`, 가로 **Fixed320px**·세로 Hug·AUTO입니다. 좌우 여백은390 기준 각각35px, 내용 폭은280px입니다. 내부 세 형제 `Slot → Accordion → ButtonGroup`의 간격은 **20px(`spacing/2xl`)**, padding은 **24px 20px 20px**, radius **24px(`radius/3xl`, key `641774e5cc4a6ba633a2a20a26caaa8901774f94`)**, Fill은 `background/neutral/elevated`입니다. 그림자와 변수·효과는 원형을 상속합니다. 실측 높이332px는 이 예문에서 계산된 결과이며 고정 높이가 아닙니다.
-- HomeIndicator는 `os:iOS`, AUTO·가로 Fill·높이34px를 유지합니다. **elevated 변수 연결과 레이어·막대는 보존하고 배경 Paint만 visible:false**입니다. StatusBar는 Absolute·x0/y0, iOS/light 원형44px이며 시스템 서체를 제품 서체로 덮어쓰지 않습니다.
+- 루트는 흰색 `background/neutral/white`, Vertical, 가로·세로 Fixed, 양 축 CENTER, gap0, 상하 padding0·좌우20px입니다. Dialog는 루트 직계 AUTO 자식으로 중앙에 배치합니다. **Dialog Area 래퍼·34px 보정·Absolute 고정 y를 추가하지 않습니다.** Dimmed·HomeIndicator·StatusBar는 Absolute입니다. 이 규칙은 바텀시트의 HomeIndicator AUTO 규칙과 구분합니다.
+- Dimmed는 전체 영역 Stretch, `background/overlay/dimmed`, 검정 Paint opacity0.2·레이어 opacity1입니다. 이전 화면·Popup·이미지를 밑에 재현하지 않습니다. HomeIndicator는 iOS 원형 하단34px이고 `background/neutral/elevated` Fill의 연결은 보존하면서 Paint 눈만 끕니다. 인디케이터 막대는 노출합니다. StatusBar는 원형 iOS/light를 보존하며 시스템 폰트 누락 때문에 AOS로 대체하지 않습니다.
+- 실제 Dialog는 가로 Fixed320px·세로 Hug, Vertical·AUTO, padding **상24·우20·하20·좌20px**, 직계 형제 gap **20px**, 좌측 정렬입니다. 가용 콘텐츠 폭은280px입니다. 배경은 `background/neutral/elevated`, 모서리는 `radius/3xl` 24px, 원형 그림자는 offset(0,4)·blur16·spread0·`opacity/gray/950/gray950-a10`입니다. 예시 실측 높이346px를 고정하지 않습니다.
 
-### Slot·문구·대표전화
+### Slot·제목·대표전화
 
-- Slot은 Vertical·Fill/Hug·padding0·**gap16px(`spacing/xl`)**입니다. 두 형제는 반드시 **상단 `Item Group`과 하단 `Title / Text`**입니다. 예전의 상단 `Title / Text` 명명은 이 최종 패턴에서 `Item Group`으로 변경합니다. Title·Description·전화번호를 Slot에 평탄하게 나열하지 않습니다.
-- Item Group은 실제 두 `Item / Slot`을 title → description 순서로 묶고, 내부 **gap8px**입니다. 참조의 이8px에는 변수 연결이 없었던 사실을 기록합니다. 신규 제작 래퍼에는 확인한 최신 `spacing/md`를 연결하되 원형 내부를 일괄 수정하지 않습니다. Title은 **KBFG Text Bold16 / 행간22 / primary**, Description은 **KBFG Text Light14 / 행간20 / tertiary**입니다. 예문은 ‘인증 가능시간이 만료되었습니다.’와 ‘처음부터 다시 시도해주세요.’이며 실제 기획 원문·문장부호를 그대로 적용합니다. Title의 마침표 자동 추가·삭제 규칙은 되살리지 않습니다.
-- 대표전화 블록은 `Title / Text > Title / Element, Text > 번호 Text`이며 **제목→번호 gap4px(`spacing/xs`, key `7e1948ea051a28967a1dccd47be5e3349f810380`)**입니다. Title / Element 뒤 일반16px 규칙보다 이 전화 블록의4px 예외가 우선합니다. 각 래퍼는 가로 Fill·세로 Hug·padding0이고, Text 래퍼 내부 gap0입니다.
-- ‘대표전화’ 제목은 실제 Title / Element의 **KBFG Text Medium14 / 행간20 / primary**, tooltip·optional·hasSuffix는 false입니다. 번호는 **Pretendard SemiBold16 / 행간22 / primary**, 숫자용 Text Style **`Dynamic/Body/Numeric/2️⃣ md∙16∙Bold`(key `4f0d344ab0612acddd8acedee57db7177f112f8b`)**를 적용합니다. 스타일 이름의 Bold를 KBFG Bold나 다른 숫자 굵기로 해석하지 말고 실제 Pretendard SemiBold를 확인합니다. 밑줄·하이퍼링크는 추가하지 않습니다. 번호는 한 Text의 Fill 폭·내용 높이를 유지하고 원문 길이에 따라 자연스럽게 줄바꿈합니다.
-- 예시 번호 ‘1588-9999, 1599-9999, 1644-9999’는 해당 기획에 있는 경우에만 사용합니다. 숫자와 쉼표·하이픈·공백은 Pretendard 판정을 바꾸지 않습니다. Description에 합치거나, 번호 줄 수·높이를 고정하거나, 이 예시를 모든 오류 화면의 번호로 복사하지 않습니다.
+- Slot의 두 직계 형제는 **동일한 이름의 `Title / Text`**이며 Slot gap16px입니다. 상단은 gap8px, 하단은 gap4px이고 모두 Vertical·Fill/Hug·AUTO·padding0입니다. 이름이 같다고 둘을 합치거나 Item Group으로 바꾸지 않습니다.
+- 상단은 편집 가능한 실제 Text `Title`과 실제 Text `Text`를 순서대로 묶습니다. Title은 **KBFG Text Bold16·행간22·primary**, 본문은 **KBFG Text Light14·행간20·tertiary**, 좌측 정렬·가로 Fill·내용 높이 Hug입니다. 의미가 다른 제목/설명 한 쌍이므로 이 패턴의 상단을 일반 반복 Text Group으로 변경하지 않습니다. 이 예외를 일반 복수 Text에 확대하지 않습니다.
+- 하단 `Title / Text`에는 **실제 `Title / Element` 하나만** 둡니다. tooltip·optional·hasSuffix는 false입니다. 내부의 실제 Text 하나에 **‘대표전화’ + 줄바꿈 + 번호 목록**을 넣고, 전체에 **KBFG Text Medium14·행간20·primary**를 적용합니다. 번호용 별도 Text/래퍼, Pretendard SemiBold16 override, 부분별 숫자 스타일·밑줄·하이퍼링크를 추가하지 않습니다. 하단 gap4는 한 자식인 래퍼의 설정값이며 시각적4px 간격을 만들려고 제목과 번호를 분리하지 않습니다.
+- 서체 판정은 실제 Text 단위입니다. 위 조합은 문자가 포함된 단일 Text이므로 전체 KBFG입니다. **다른 구조에서 번호만 독립 Text이면 하이픈·쉼표·공백을 포함해 여전히 Pretendard**입니다. 일반 숫자 규칙을 폐기하는 예외가 아닙니다. 번호·줄 수·내부 Text의 계산 폭/높이를 고정하지 않고 원형의 자연 줄바꿈·Hug를 보존합니다.
 
 ### 자세히보기·버튼
 
-- Accordion은 Slot 밖, ButtonGroup 앞의 Dialog 직계 형제입니다. **type:solid / variant:standard / size:small / expanded:true**, hasContentDetail true·hasDivider true·hasTooltip false·hasNum false·hasContentEnd false·hasPrefix false를 기준으로 합니다. ‘자세히보기’는 원형 KBFG Bold14입니다. 회색 면은 `surface/neutral/tertiary-muted`(key `59093c4bcca6ee8f9e5f9af90d27f568edcef5b5`), 원형 radius/sm을 유지합니다. hasDivider가 true라는 이유로 별도 수동 선을 추가하지 않습니다.
-- Title Area padding16px·gap8px, Expand Area padding8px 0 16px, Slot-contents padding0 16px·gap8px·Fill/Hug입니다. 응답코드 Text는 **KBFG Text Light14 / 행간20 / tertiary**, 가로 Fill·세로 Hug입니다. 대표전화 블록→Accordion, Accordion→ButtonGroup은 각각 Dialog의20px gap으로 결정하며 여백을 중복하지 않습니다.
-- 접힘 아이콘은 참조에서 IconButton 공개 size24·원형 연결을 유지하면서 표시 영역20×20px인 override가 관찰됐습니다. 이를 size20 variant라고 추정하거나 아이콘을 직접 그리지 않습니다. 이 표시 차이는 승인 사례의 관찰값이며 최신 라이브러리의 실제 공개 옵션·표시 크기와 대조합니다.
-- `응답코드(???)`는 문서화를 위한 자리 표시자입니다. Text 레이어명에 남은 `UCWB1114`도 실제 기획 코드로 해석하지 않습니다. 실제 기획의 응답코드를 넣고, 기획에 응답코드·전화번호가 없는 유형에 이 블록을 임의 추가하지 않습니다.
-- ButtonGroup은 기본1개·vertical·full, 실제 BoxButton은 primary·medium·활성·prefix/suffix false입니다. 예시 문구 ‘확인’은 기획에 맞추며 Label과 문구의 Hug를 보존합니다. 버튼40px·Dialog332px 등의 실측값을 원형 sizing과 무관하게 고정하지 않습니다. 다른 버튼 수·행동은 해당 기획의 별도 사례로 확인합니다.
+- Accordion은 Dialog 직계에서 Slot 다음·ButtonGroup 앞에 둡니다. **type:solid / variant:standard / size:small / expanded:true**, hasContentDetail·hasDivider true, hasSubtitle·hasPrefix·hasContentEnd·hasNum·hasTooltip false입니다. fullTouchArea를 일괄 true로 설정하는 규칙은 없습니다. 배경은 `surface/neutral/tertiary-muted`, radius/sm 10px, Fill/Hug입니다. hasDivider true를 근거로 외부 수동 선을 추가하지 않습니다.
+- Title Area는 padding16px·gap8px, contentStart gap4px입니다. ‘자세히보기’는 **KBFG Text Bold14·행간20·secondary**입니다. 원형 펼침 IconButton/아이콘 연결과 실제20×20 표시 영역, `icon/neutral/tertiary`를 보존합니다. 표시 크기를 임의의 공개 variant로 추정하거나 아이콘을 직접 그리지 않습니다.
+- Expand Area는 padding **상8·우0·하16·좌0px**, Slot-contents는 padding **상0·우16·하0·좌16px**, gap8px·Fill/Hug입니다. 응답코드 Text는 **KBFG Text Light14·행간20·tertiary**, Fill/Hug입니다. 레이어명에 남은 오래된 코드가 아니라 **실제 characters와 기획 코드**를 대조합니다. 예시 번호·코드를 전역 기본값으로 복사하지 않습니다.
+- ButtonGroup은 count1·vertical·full, 실제 BoxButton은 **primary·medium**, disabled·pressed·loading·hasPrefix·hasSuffix false입니다. 원형40px 높이·radius/sm 10px·Label/문구의 가로 Hug·WIDTH_AND_HEIGHT를 보존합니다. 이 variant의 배경은 **surface/neutral/secondary**, 글자는 **KBFG Text Bold14·행간20·inverse/white**입니다. primary라는 옵션명만 보고 노란 배경으로 덮어쓰지 않습니다. 실제 버튼명·행동은 기획을 따릅니다.
 
-### 삭제 후에도 사용할 근거와 완료 조건
+### 재현에 필요한 자산·검수
 
-현재 확인한 원형 key는 Dialog(alertAccordion) `68b7371d2d3bf9d3fdcf2f52bfdcb1963ff5e8ad`, Item / Slot title `d086d26c587defca35a72bf9df269c9bd251fdec`, description `077e30767c65a0d9c494a39bf3e241a97066f759`, Title / Element `4fa94105877b4e3dad3e36f52b5be749deb2ce68`, Accordion(solid/standard/small/expanded) `b75540953d639bbf5cdc9004c703491241f405a9`, ButtonGroup `85c65e15331a78e6822055885794dd4fcc7bc1fe`, BoxButton(primary/medium) `0dc246bbb828b7b9f7eb6fddd20ed0ddfd5c8f16`입니다. 이 key들은 역할·variant 식별용 보존 근거이며 이후 최신 라이브러리 확인을 대체하지 않습니다. primary key는 `5d5ef4d44a87fb3a3a0f52b834b06f9243fc5232`, tertiary key는 `514c08e032007fe4475e6bbbd19a5617f562079f`입니다.
-
-제작·검수에서는 Dialog Area의 Fill·중앙 정렬·34px 안전영역 보정과 HomeIndicator AUTO, 실제 320px Dialog, Slot의 Item Group·대표전화 형제 구조, 8/16/4/20px 적용 계층, Pretendard SemiBold16·primary·밑줄/링크 없음, 펼친 Accordion과 응답코드 원문, CTA Hug를 함께 확인합니다. 공통 검사기는 이 Dialog Area와 전화·자세히보기 패턴을 식별하며 필요하면 `screenContract: {screenType:"dialog", dialogPattern:"phone-details"}`로 명시합니다. 원형 스타일·그림자·아이콘의 표시 차이·기획 원문·실제 렌더는 직접 확인합니다. 참조 삭제는 이 명세의 효력을 없애지 않으며 이번 작업은 문서·검사 갱신이지 화면 수정·삭제 작업이 아닙니다.
+- 확인한 원형 key: Dialog `68b7371d2d3bf9d3fdcf2f52bfdcb1963ff5e8ad`, Title / Element `4fa94105877b4e3dad3e36f52b5be749deb2ce68`, Accordion `b75540953d639bbf5cdc9004c703491241f405a9`, ButtonGroup `85c65e15331a78e6822055885794dd4fcc7bc1fe`, BoxButton `0dc246bbb828b7b9f7eb6fddd20ed0ddfd5c8f16`입니다. 이는 역할 식별 근거이며 실제 생성 시 최신 MO 원형을 확인하고 연결을 유지합니다.
+- Text Style key: 제목 Bold16 `c0b7c927f31310c8297f679419d5a38377fc74db`, 본문/응답코드 Light14 `b9f5d92dffa67d9779e50c32f2c9f732a727fe8a`, 대표전화 혼합 Text Medium14 `87439f01ad7a7fbf6b1556036328a19d5f0ef75c`, 자세히보기 Bold14 `b0999af182e5ce7eb9ea259cac7dfb02a47f9920`입니다. 실제 Text Style과 typography 변수 연결을 보존하고 적용 뒤 fontName·굵기를 따로 덮어쓰지 않습니다.
+- 래퍼 gap4/8/16/20px와 외곽 padding24/20px에는 대응하는 최신 spacing 토큰을 연결합니다. 원형 내부 설정·Fill·radius·effect 토큰은 원형에서 유지합니다.
+- 필수 확인: 직접 중앙 배치·Absolute 안전영역, 실제320px Dialog, 두 Title / Text의 실제 계층과8/16/4/20 간격, 혼합 단일 전화 Text의 KBFG Medium14·primary, 원형 컴포넌트/옵션, 펼친 Accordion·실제 응답코드, CTA Hug와 실제 렌더입니다. 공통 검사 계약은 `dialogPattern: "phone-details"`이며 기계 검사 범위는 검사 사용 문서를 따릅니다. 참조 화면 삭제 후에도 이 텍스트 명세가 기준입니다.
 
 ## 하단 고정 약관과 CTA의 복합 그룹 (2026-11-03 사용자 확정)
 
@@ -506,13 +503,11 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 - Infobox 다음 탭의 외부 간격과 Tab 다음 일반 콘텐츠 간격은 각각 기존 **24px(`spacing/3xl`)**를 유지합니다. Tab은 가로 Fill이며 2depth 원형의 내부 패딩·간격·서체·선택/비선택 스타일을 사용합니다. 1depth의 밑줄이나 색상·내부 레이아웃을 override로 남기지 않습니다.
 - 완료 검수에서 실제 앞선 형제가 Infobox인지, 외곽 Tab과 하위 Item / Tab의 variant가 모두 2depth인지, 항목·선택 상태·24px 간격과 부모 레이어명이 실제 구조에 맞는지 확인합니다. 이 규칙은 Infobox 뒤에 오는 탭의 판정 기준이며 다른 화면의 탭 유형은 해당 기획과 별도 사용자 규칙을 따릅니다.
 
-## 숫자 전용 대표전화의 Pretendard 필수 적용 (2026-10-29 사용자 교정)
+## 숫자 전용 대표전화의 Pretendard 필수 적용 (2026-10-29, 2026-11-27 범위 명확화)
 
-- **대표전화·전화번호가 숫자와 번호 구분 기호만으로 이루어진 독립 Text이면 반드시 `Pretendard`를 적용합니다.** 예: `1588-9999`, `1588-9999, 1599-9999, 1644-9999`. 하이픈(`-`)·쉼표(`,`)·공백·전화번호 표기용 괄호·국가번호의 `+`는 숫자 서식의 일부이며 문자·숫자 혼용으로 판정하는 근거가 아닙니다.
-- 종전 **‘Dialog 대표전화는 KBFG Text를 우선한다’는 예외는 삭제**합니다. 참고 화면의 KBFG 서체를 복제하거나 대표전화라는 역할을 근거로 이 숫자 규칙을 우회하지 않습니다. 대표전화 제목은 별도 문자 Text이므로 KBFG Text를 유지하며, 숫자만 있는 번호 Text는 Pretendard로 각각 판정합니다.
-- `대표전화 1588-9999`처럼 문자와 숫자가 실제 하나의 Text에 섞인 경우는 기존 원칙대로 전체 KBFG Text입니다. Pretendard 적용을 위해 혼용 Text를 임의로 분할하지 않습니다. 이미 제목·번호가 분리된 구조를 하나의 혼용 Text로 합쳐 숫자 서체 적용을 피하지 않습니다.
-- 최신 라이브러리에서 해당 숫자 역할·크기·굵기에 대응하는 Text Style·fontFamily 변수를 사용합니다. **대표전화 번호 Text의 색상은 `text/neutral/primary` 변수를 연결합니다.** 종전 secondary 지시는 이 최신 기준으로 변경합니다. 번호의 크기·행간·자간·밑줄·원문·자연 줄바꿈·Hug/Fill과 `Title / Text` 구조, 8px/16px/4px/20px 간격 및 컴포넌트 연결은 보존합니다. Pretendard Variable이나 다른 서체로 임의 대체하지 않습니다.
-- 완료 검수에서 실제 번호 Text의 **font family가 `Pretendard`인지**, 숫자용 스타일·변수 연결과 하이픈·쉼표가 있는 번호 전체에 동일하게 적용됐는지 확인합니다. KBFG로 남아 있으면 실패입니다. 이 MD 갱신만으로 기존 Figma 화면을 수정했다고 보고하지 않습니다.
+- 번호만 독립 Text이면 반드시 Pretendard입니다. 하이픈·쉼표·공백·괄호·국가번호 +는 숫자 서식이며 KBFG 판정의 근거가 아닙니다. 색상은 text/neutral/primary 변수입니다. 해당 크기·굵기의 원본 숫자 Text Style과 typography 변수 연결을 유지합니다.
+- 문자와 숫자가 실제 하나의 Text이면 전체 KBFG Text입니다. 서체 적용을 피하려고 임의로 합치거나 나누지 않습니다. 단, **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」은 사용자가 승인한 단일 혼합 Text 구조로 변경된 경우**이므로 ‘대표전화 + 줄바꿈 + 번호 목록’을 Title / Element 안의 하나의 Text로 구성하고 KBFG Text Medium14·행간20·primary를 적용합니다. 이 패턴에 이전 분리 구조나 Pretendard SemiBold16을 강제하지 않습니다.
+- 완료 시 실제 Text 경계·characters를 먼저 확인한 뒤 혼합/숫자 전용에 맞는 서체·원본 스타일·색상·변수 연결을 판정합니다. 역할명이나 레이어명만으로 서체를 결정하지 않습니다.
 
 ## 더보기 간격·Dialog 문장부호 최종 기준 (2026-10-29 사용자 변경)
 
@@ -570,9 +565,9 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 - 적용 범위는 위 조합의 두 구간입니다. Feedback 뒤 후속 콘텐츠의 외부 gap40px, 알려드립니다의 외부 Divider 없는 Accordion(hasDivider:false) 구조, 원형 내부 간격·서체·아이콘 및 사용자 편집 상태는 유지합니다. 이 사례를 모든 Infobox나 모든 Feedback 앞뒤 간격의 일괄24px 변경으로 확대하지 않습니다.
 - 완료 검수에서 부모 itemSpacing과 `spacing/3xl` 연결, StepIndicator→후속 블록24px 및 Infobox→Feedback(해당 래퍼)24px를 실측하고, 외부 gap과 Empty State 내부 패딩을 구분합니다. 기존 사용자 수정 구조가 이미24px이면 유지하고 관련 없는 레이어를 재구성하지 않습니다.
 
-## 대표전화가 포함된 Dialog의 구조·서체·간격 (2026-10-28, 2026-11-03 갱신)
+## 대표전화가 포함된 Dialog의 구조·서체·간격 (2026-11-27 통합)
 
-이전 승인3138:28871의 대표전화 분리 원칙은 유지하며, 공통 오류·응답코드 자세히보기 조합은 문서 상단 **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」**을 우선합니다. 상단은 두 Item / Slot을 묶은 **Item Group(gap8)**, 아래 대표전화는 **Title / Text(gap4)**이고 두 블록의 Slot gap은16px입니다. 번호는 **Pretendard SemiBold16 / primary**, Dialog는 **Dialog Area 안 Fixed320·Hug**로 적용합니다. 종전 상단 Title / Text 명명·일반 루트 직접 중앙 배치를 이 최종 패턴에 재사용하지 않습니다. 코드·번호·문장부호는 실제 기획을 따르고 HomeIndicator 배경 숨김은 유지합니다.
+공통 오류·대표전화·응답코드 조합은 위 **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」**을 따릅니다. 상단 Title / Text gap8, 하단 Title / Text gap4 안의 단일 Title / Element·혼합 KBFG Medium14, Slot gap16, Dialog 직계 gap20, 루트 직접 중앙 배치를 적용합니다. 종전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 해당 최종 패턴에 적용하지 않습니다. 숫자만 독립 Text인 다른 패턴의 Pretendard 원칙과 Dialog HomeIndicator 배경 숨김은 유지합니다.
 
 ## 긴 문장 선택의 sentence SelectButton·링크 primary/medium (2026-10-28 사용자 확정)
 

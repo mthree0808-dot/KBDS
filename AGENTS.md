@@ -45,13 +45,14 @@
 - 일반 본문 Title / Element·Section 뒤16px(기존 전용 조합 예외 유지), 알려드립니다 내부 Element 뒤8px·Title / TextList Group 간20px, 그 밖의 반복 Title / TextList Group 간24px, Tab→Infobox / Card16px, 일반 Tab 후24px 등 해당 조합의 최신 간격을 구분한다. 숫자 값과 spacing 토큰을 같이 검사한다.
 - Title / DataList Group 다음에 Infobox Group 등 독립 박스 UI가 오면 외부 간격32px·spacing/5xl을 적용한다. 데이터/박스 내부 간격·패딩과 분리하며 참조173:3046 삭제 후에도 상세 MD의 독립 명세를 따른다.
 - Popup 내부는 Header/Body/Footer다. 일반 화면은 직계 ## HEADER/## BODY/## FOOTER를 기본으로 하며 사용자 승인 Footer 예외를 따른다. 하단 약관은 `Footer > ConsentFinal / StickyButton` 안에 `ConsentFinal` 래퍼(좌우20px) > 실제 ConsentFinal 인스턴스, 실제 StickyButton을 순서대로 배치한다. 그룹은 Vertical·Fill/Hug·AUTO·padding0·gap24이며 원문 「하단 고정 약관과 CTA의 복합 그룹」을 따른다. 참조4023:518에서는 이 그룹만 기준으로 삼고 다른 영역·문구·선택/버튼 상태는 기획대로 적용한다.
-- 공통 오류·대표전화·응답코드 Dialog는 원문 「공통 오류·대표전화·자세히보기 Dialog 최종 틀」을 따른다. Dialog Area Fill/Fill·중앙 정렬·상단 HomeIndicator 높이 보정, 실제 Dialog Fixed320/Hug, Item Group(8)과 대표전화 Title / Text(4)의 Slot 간격16, Dialog 형제 간격20, 번호 Pretendard SemiBold16/primary, 펼친 solid/small Accordion을 적용한다. 승인 화면4029:1355 삭제 후에도 독립 명세를 쓰며 예시 문구·코드를 전역 복사하지 않는다.
+- 공통 오류·대표전화·응답코드 Dialog는 상세 원문의 최종 틀을 따른다. 루트 직접 중앙 배치·Dialog Fixed320/Hug·안전영역 Absolute, Slot 안 두 Title / Text(상단 gap8 / 하단 gap4)·Slot16·Dialog20을 적용한다. 대표전화와 번호는 단일 Title / Element Text의 KBFG Medium14/primary이며 이전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 폐기한다. 펼친 solid/small Accordion·원형 버튼·실제 기획 문구를 보존한다.
 - HomeIndicator elevated Fill은 Dialog에서만 숨기고 다른 화면에서는 노출한다. 바텀시트는 Dimmed·StatusBar만 Absolute, BottomSheet·HomeIndicator는 AUTO다. 오버레이 뒤의 이전 화면을 재현하지 않는다.
 - 알려드립니다는 외부 Divider 없이 항상 펼치고 상단 콘텐츠와24px를 둔다. 중간 데이터가 없는 완료·Feedback 화면도 알려드립니다 앞24px를 적용하며 일반 후속 데이터 간격40px와 구분한다. Feedback hasButton true일 때 내부 BoxButton은 secondary다. solid-info-circle은 icon/neutral/secondary, TextList Group 내부8px·하단 Button Area까지12px, 우측 TextButton secondary/xsmall을 적용한다. 긴 약관 전체 노출과 고정 PDF 뷰어는 별도 유형으로 구분하고 상세 MD의 높이·Pagination·Footer 규칙을 따른다.
 - 긴 약관 PDF의 마지막 콘텐츠와 Footer는 실제 간격0px로 붙인다. PDF Document 하단 패딩은 Footer 높이−body 하단 패딩으로 계산하며 레이아웃에 포함된 내부 하단 테두리도 차감한다(테두리 없음114px, INSIDE1px 포함113px). 이전146px·추가32px 공백을 복제하지 않고 마지막 문구의 비가림도 확인한다.
 
 ## 규칙 변경 시 유지보수
 
+- 이 공유 프로젝트에서 “MD 업데이트”는 연결된 GitHub 저장소의 공유 브랜치 반영까지 포함한다. 로컬 편집·검증 후 해당 변경만 커밋해 업로드하고 원격 파일을 재조회해 반영을 확인한 뒤 완료를 보고한다. 업로드 실패 시 로컬 반영을 완료로 보고하지 않는다. 관련 없는 미업로드 커밋이나 다른 작업자의 변경은 함께 밀어 넣거나 덮어쓰지 않는다.
 - 사용자가 합의한 공통 제작·검수 개선은 별도의 “MD에 반영” 요청 없이 이 저장소의 상세 MD와 실행 지침에 반영한다. 화면별 문구·일회성 예외를 전역 규칙으로 확대하지 않으며, 문서 반영과 실제 스크립트 구현·검증 여부를 구분해 보고한다.
 - 공유 작업자는 작업 시작 전에 최신 저장소 변경을 반영하고 이 AGENTS.md와 상세 원문을 적용한다. 다른 작업자의 대화 기억·개인화 설정에만 의존하거나 사용자에게 같은 공통 지시를 반복 입력하도록 요구하지 않는다.
 - 새 사용자 규칙을 상세 MD에 반영하고, 기계적으로 판정 가능한 항목은 `knowledge/screen-rules.json` / `src/screen-guard.mjs`와 재발 방지 테스트를 함께 갱신한다. 문서만 바꾸고 자동 검사까지 구현했다고 보고하지 않는다.

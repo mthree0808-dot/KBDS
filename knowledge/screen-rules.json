@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-19.1",
+  "version": "2026-11-27.1",
   "nativeStatusBarFontException": {
     "componentKey": "92e535778a9a168cb544987a2c071b053940aff4",
     "fontFamily": "SF Pro Text",
@@ -112,5 +112,27 @@
       "Text Box",
       "Text Box Group"
     ]
+  },
+  "phoneDetails": {
+    "width": 320,
+    "dialogGap": 20,
+    "slotGap": 16,
+    "messageGap": 8,
+    "phoneGap": 4,
+    "title": {
+      "style": "Bold",
+      "size": 16,
+      "lineHeight": 22
+    },
+    "description": {
+      "style": "Light",
+      "size": 14,
+      "lineHeight": 20
+    },
+    "phone": {
+      "style": "Medium",
+      "size": 14,
+      "lineHeight": 20
+    }
   }
 }
