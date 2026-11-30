@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-27.4",
+  "version": "2026-11-30.1",
   "nativeStatusBarFontException": {
     "componentKey": "92e535778a9a168cb544987a2c071b053940aff4",
     "fontFamily": "SF Pro Text",
@@ -163,5 +163,14 @@
     "dividerColor": "54deeee507553e66e8c4673c11290d5eda8c5600",
     "itemDividerKey": "e8a92bfa2e742978443a0b4956de1ab62cdea21f",
     "sectionDividerKey": "d1a200f3e40be0db71dc5873437dedd977d1b3e7"
+  },
+  "dialogBulletList": {
+    "slotGap": 8,
+    "groupGap": 4,
+    "variant": "bullet",
+    "size": "14",
+    "depth": "1",
+    "fontSize": 14,
+    "lineHeight": 20
   }
 }

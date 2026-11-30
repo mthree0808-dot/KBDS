@@ -364,6 +364,33 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (home && (!near(area.paddingTop,home.height) || ['paddingLeft','paddingRight','paddingBottom'].some(p=>!near(area[p],0)) || !near(area.height,root.height-home.height) || home.layoutPositioning!=='AUTO')) fail('DIALOG_AREA_SAFE_AREA',area,'상단 패딩은 HomeIndicator 높이만큼 보정하며 HomeIndicator는 AUTO 흐름입니다');
     }
   }
+  // Item / Slot and a distinct bullet list share the native Dialog Slot.
+  for(const slot of items.filter(n=>n.type==='SLOT'&&visible(n)&&map.get(n.parentId)?.type==='INSTANCE'&&map.get(n.parentId)?.name==='Dialog')){
+    const flow=n=>kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');
+    const content=flow(slot),groups=content.filter(n=>n.name==='TextList Group'),lists=content.filter(n=>n.name==='TextList / Unordered');
+    if(!groups.length&&!lists.length)continue;
+    const spec=rules.dialogBulletList;
+    const layout=n=>{if(n.layoutMode!=='VERTICAL'||n.layoutSizingHorizontal!=='FILL'||n.layoutSizingVertical!=='HUG'||n.layoutPositioning!=='AUTO'||['paddingTop','paddingRight','paddingBottom','paddingLeft'].some(k=>!near(n[k],0)))fail('DIALOG_BULLET_LAYOUT',n,'Dialog 불릿 영역은 Vertical / Fill·Hug / AUTO / padding0입니다');};
+    layout(slot);spacing(slot,spec.slotGap);
+    if(!content.some(n=>n.type==='INSTANCE'&&n.name==='Item / Slot'))fail('DIALOG_BULLET_STRUCTURE',slot,'Item / Slot과 불릿 목록은 native Slot 안 형제입니다');
+    for(const group of groups){
+      if(group.type!=='FRAME')fail('DIALOG_BULLET_STRUCTURE',group,'TextList Group은 실제 Auto Layout 프레임입니다');
+      layout(group);spacing(group,spec.groupGap);
+      const rows=flow(group);if(rows.length<2||rows.some(n=>n.type!=='INSTANCE'||n.name!=='TextList / Unordered'))fail('DIALOG_BULLET_STRUCTURE',group,'복수 실제 TextList / Unordered만 TextList Group으로 묶습니다');
+      lists.push(...rows);
+    }
+    if(content.filter(n=>n.name==='TextList / Unordered').length>1)fail('DIALOG_BULLET_STRUCTURE',slot,'복수 불릿 항목은 TextList Group으로 묶습니다');
+    for(const list of lists){
+      if(list.type!=='INSTANCE'||list.layoutSizingHorizontal!=='FILL'||list.layoutSizingVertical!=='HUG'||list.layoutPositioning!=='AUTO')fail('DIALOG_BULLET_INSTANCE',list,'실제 TextList / Unordered는 Fill·Hug / AUTO입니다');
+      for(const key of ['variant','size','depth'])if(list.componentProperties?.[key]?.value!==spec[key])fail('DIALOG_BULLET_VARIANT',list,`TextList ${key}=${spec[key]} 필요`);
+      for(const text of items.filter(n=>n.type==='TEXT'&&n.name==='Text'&&visible(n)&&within(n,a=>a.id===list.id))){
+        if(!text.segments?.length)fail('DIALOG_BULLET_TEXT',text,'본문의 실제 스타일 segment 확인 필요');
+        for(const segment of text.segments??[])if(!near(segment.fontSize,spec.fontSize)||segment.lineHeight?.unit!=='PIXELS'||!near(segment.lineHeight.value,spec.lineHeight))fail('DIALOG_BULLET_TEXT',text,'본문14px / 행간20px 필요');
+        paint(text,rules.colors.primary);
+      }
+    }
+    checked.push({kind:'dialog-bullet-list',nodeId:slot.id,groupGap:spec.groupGap,slotGap:spec.slotGap});
+  }
   // This approved semantic title/body pair is not a repeated Text Group.
   const phoneMessageGroups = new Set();
   const isPhoneGroup = n => n.name==='Title / Text' && kids(n).some(c=>c.name==='Title / Element' && items.some(t=>t.type==='TEXT' && /^대표전화(?:\r?\n|$)/.test(t.characters??'') && within(t,a=>a.id===c.id)));

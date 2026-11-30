@@ -175,3 +175,7 @@ Data Block·Data Block Group·Text Box·Text Box Group은 허용된 작성 프�
 ### 서브 메인 링크 목록
 
 `pagePattern: "submain-list"`를 명시하거나, BODY의 모든 Container가 이 목록 전용 구조일 때 식별한다. 전용 첫 상단16·외곽 좌우0·BODY/Container gap0·마지막 하단32, 내부 좌우20·첫 상단0/후속32·중간 하단24/마지막0, 제목 뒤16·List Group gap8,1px/10px MO Divider 역할·옵션·폭·색상, List Hug·상하12/좌우1 및 spacing 토큰을 검사한다. List/Divider 교대형 List Group만 일반 동종 Group 검사에서 제외한다. 항목 문구·서체·화살표·아이콘·줄바꿈·실제 렌더는 상세 명세와 직접 대조한다. 다른 유형의 첫 Container24와 바텀시트 Divider inset 규칙은 유지한다.
+
+### Dialog의 Item / Slot 외 불릿 목록 (2026-11-30)
+
+실제 Dialog 직계 Slot에 TextList Group 또는 TextList / Unordered가 있을 때만 적용한다. Slot의 Item / Slot 형제 구조·gap8 토큰, 복수 그룹의 Vertical·Fill/Hug·AUTO·padding0·gap4 토큰과 실제 TextList 인스턴스·bullet/14/depth1, 본문 segment14px/행간20px·primary 색상 연결을 검사한다. 숫자 서체는 기존 검사를 유지한다. 원형 Marker·들여쓰기·강조·문구·상세 타이포그래피 변수와 긴 문장 시각 검수는 상세 MD 및 실제 경로 계약으로 확인한다. 대표전화 Slot16·일반 본문 및 알려드립니다 목록 규칙에 이 예외를 확대하지 않는다.

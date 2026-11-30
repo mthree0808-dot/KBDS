@@ -927,6 +927,17 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
      - 속성: **Position 설정(Absolute Position)하여 최상단에 띄움**
   4. **`HomeIndicator`**: Property **`os: iOS`** 적용, 최하단 배치
 
+### E-1. Dialog의 Item / Slot 외 불릿 목록 (2026-11-30 사용자 확정)
+
+- **적용 조건**: Dialog의 제목·일반 설명용 `Item / Slot` 외에 불릿으로 된 안내 목록이 필요한 경우다. 불릿 내용을 Item / Slot의 일반 설명에 합치거나 불릿 문자만 입력한 수동 Text로 대신하지 않는다. 실제 MO `TextList / Unordered`를 사용한다.
+- **직계 구조**: `Dialog > Slot > Item / Slot(variant: title)` 다음 형제로 목록을 배치한다. 복수 항목은 `TextList Group > TextList / Unordered`로 묶고 각 자식은 원형 명칭을 유지한다. 단일 항목은 불필요한 Group 없이 `TextList / Unordered`를 직접 배치한다. 추가 Container·Card·Text Box로 감싸지 않는다. 일반 설명이 함께 필요하면 해당 Item / Slot을 보존하고 목록을 별도 형제로 둔다.
+- **제목·설명과 목록의 경계**: Slot은 Vertical / 가로 Fill·세로 Hug / AUTO / padding0 / 좌측 정렬이며, `Item / Slot`과 목록 사이 gap은 **8px(`spacing/md`)**다. 기본 Dialog 안에서 이 불릿 조합에는8px를 사용하며 대표전화·응답코드 Dialog의 Slot16px 전용 패턴을 그대로 가져오지 않는다.
+- **목록 그룹**: `TextList Group`은 Vertical / Fill·Hug / AUTO / padding0 / 좌측 정렬, 항목 사이 **4px(`spacing/xs`)**다. 이 Dialog 전용4px는 일반 본문12px·알려드립니다8px 규칙과 구분한다.
+- **목록 원형**: 실제 `TextList / Unordered`의 `variant: bullet`, `size: 14`, `depth: 1`, 가로 Fill·세로 Hug·AUTO를 적용한다. 원형 Container의 Horizontal 구조·Marker Wrapper·불릿 들여쓰기와 내부 gap4px를 유지한다. 바깥 목록 항목 간4px와 원형 컴포넌트 자체의 gap8px를 혼동하거나 전체 하위 레이어에 같은 gap을 덮어쓰지 않는다. 하위 불릿이 기획된 경우에만 원형 Slot/depth를 사용한다.
+- **본문 타이포그래피**: 기본은 `KBFG Text Light`,14px/행간20px, `Dynamic/Body`의14px Light 스타일과 `text/neutral/primary`다. 스타일 표시명이 xs/sm으로 바뀌어도 실제14px와 원형 변수 연결을 확인한다. 강조·숫자 전용 Text·하위 항목은 기획 및 기존 서체 규칙을 적용한다. 불릿·문구·순서·줄바꿈을 보존하며 안내 본문을 tertiary 색상으로 임의 낮추지 않는다.
+- **Dialog 외곽과 버튼**: Dialog는 Fixed320px·세로 Hug, padding 상24/좌우20/하20px, 콘텐츠 Slot↔ButtonGroup20px의 원형을 유지한다. 제목은 Item / Slot title의16px Bold 원형, 버튼 문구·개수·variant는 기획을 따른다. 목록 행 수·예시 문구·특정 버튼을 모든 Dialog에 복제하지 않는다. HomeIndicator Fill 숨김과 iOS 안전영역 규칙은 유지한다.
+- **필수 확인**: Item / Slot과 목록이 Slot 안 형제인지, 복수 실제 그룹과4px 토큰·제목 경계8px 토큰, native bullet/14/1depth,14px 본문 primary 색상·서체 연결, 긴 문장 Hug·잘림을 확인한다. 이 규칙은 텍스트 명세로 유지하며 특정 참조 화면의 링크나 삭제 여부에 의존하지 않는다.
+
 ### F. 풀팝업(Full Popup) 화면 규격 및 구조
 기획의 페이지 형태 또는 사용자의 명시 지시에서 **풀팝업으로 확인된 화면과 2026-10-23 사용자가 지정한 키패드·패턴 입력 화면에** 적용하는 레이어 및 오토레이아웃 계층 구조입니다. 일반 화면에는 §2-B·C의 최상위 3단 구조를 적용하며, 이 절을 기본 템플릿으로 확대 적용하지 않습니다.
 - **아트보드 Background**: **`background/neutral/white`**

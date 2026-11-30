@@ -1006,3 +1006,25 @@ test('restored box frames support direct single DataList and repeated groups wit
  const s=page();add(s,frames('block','Data Block','body'),component('data','DataList','block'));assert.deepEqual(check(s).errors,[]);
  for(const name of ['Data Block','Text Box']){const t=page();add(t,frames('group',name+' Group','body'),frames('a',name,'group'),frames('b',name,'group'));assert.deepEqual(check(t).errors,[]);t.items.find(n=>n.id==='b').name='Contents';assert.ok(codes(t).includes('GROUP_CONTENTS')||codes(t).includes('COMPLEX_PARENT_NAME'));}
 });
+
+function dialogBulletFixture(count=2){
+ const size={layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG'},gap=n=>({itemSpacing:n,boundVariables:{itemSpacing:{id:rules.spacing[n]}}});
+ const s=snapshot([frames('root','Contents',null),component('dialog','Dialog','root'),frames('slot','Slot','dialog',{type:'SLOT',...size,...gap(8)}),component('title','Item / Slot','slot',{componentProperties:{variant:{value:'title'}}})]);
+ if(count>1)add(s,frames('bullets','TextList Group','slot',{...size,...gap(4)}));
+ for(let i=0;i<count;i++)add(s,component('bullet'+i,'TextList / Unordered',count>1?'bullets':'slot',{...size,componentProperties:{variant:{value:'bullet'},size:{value:'14'},depth:{value:'1'}}}),textNode('bullet-text'+i,'불릿 안내 문구','bullet'+i,{name:'Text',fills:fill(rules.colors.primary),segments:[{characters:'불릿 안내 문구',fontName:{family:'KBFG Text',style:'Light'},fontSize:14,lineHeight:{unit:'PIXELS',value:20},textStyleId:'style'}]}));
+ return s;
+}
+test('Dialog bullet lists use8 after Item Slot and4 between grouped native14px bullets',()=>{
+ for(const count of [1,2,3])assert.deepEqual(check(dialogBulletFixture(count),{screenType:'layout'}).errors,[]);
+});
+test('Dialog bullet group and Slot gaps require their distinct spacing tokens',()=>{
+ for(const [id,field,value] of [['slot','itemSpacing',16],['bullets','itemSpacing',8],['bullets','paddingTop',4],['bullets','layoutSizingVertical','FIXED']]){const s=dialogBulletFixture();s.items.find(n=>n.id===id)[field]=value;assert.ok(check(s,{screenType:'layout'}).errors.length);}
+ const s=dialogBulletFixture();s.items.find(n=>n.id==='bullets').boundVariables.itemSpacing.id=rules.spacing[8];assert.ok(codes(s,{screenType:'layout'}).includes('GAP_TOKEN'));
+});
+test('Dialog bullets reject manual lists, wrong native props and tertiary body color',()=>{
+ for(const mutate of [s=>s.items.find(n=>n.id==='bullet0').type='FRAME',s=>s.items.find(n=>n.id==='bullet0').componentProperties.size.value='16',s=>s.items.find(n=>n.id==='bullet0').componentProperties.variant.value='none',s=>s.items.find(n=>n.id==='bullet-text0').fills=fill(rules.colors.tertiary)]){const s=dialogBulletFixture();mutate(s);assert.ok(check(s,{screenType:'layout'}).errors.length);}
+ const s=dialogBulletFixture();s.items.find(n=>n.id==='bullet1').parentId='slot';assert.ok(codes(s,{screenType:'layout'}).includes('DIALOG_BULLET_STRUCTURE'));
+});
+test('Dialog4px bullet exception does not activate for other native Slots',()=>{
+ const s=dialogBulletFixture();s.items.find(n=>n.id==='dialog').name='Other';s.items.find(n=>n.id==='bullets').itemSpacing=8;assert.ok(!check(s,{screenType:'layout'}).checked.some(n=>n.kind==='dialog-bullet-list'));
+});
