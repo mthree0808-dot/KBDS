@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {collect} from '../src/collect.mjs';
 import {applyInputNumericText} from '../src/input-numeric.mjs';
 import {execFileSync, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -35,6 +36,25 @@ function textNode(id,value,parentId,extra={}) {
 const add = (s,...items) => {s.items.push(...items);s.total=s.items.length;return s;};
 const check = (s,c={}) => auditScreen(s,c,rules);
 const codes = (s,c={}) => check(s,c).errors.map(e=>e.code);
+test('detached frames are rejected after renaming and when hidden or nested',()=>{
+ for(const name of ['Data Block','Text Box','Text','Container']){
+  const s=add(page(),frames('box',name,'body',{detachedInfo:{type:'library',componentKey:'original-card'}}));
+  assert.ok(codes(s).includes('DETACHED_COMPONENT'),name);
+  s.items.find(n=>n.id==='box').visible=false;assert.ok(codes(s).includes('DETACHED_COMPONENT'),'hidden '+name);
+ }
+ const s=add(page(),frames('box','Data Block','body',{detachedInfo:null}),frames('inner','Text','box',{detachedInfo:{type:'library',componentKey:'original-group'}}));
+ assert.ok(codes(s).includes('DETACHED_COMPONENT'));
+ s.items.find(n=>n.id==='inner').detachedInfo=null;assert.ok(!codes(s).includes('DETACHED_COMPONENT'));
+});
+test('collector retains detachedInfo for root and hidden frames',async()=>{
+ const pageNode={id:'page',type:'PAGE'};
+ const hidden={id:'inner',name:'Text',type:'FRAME',visible:false,detachedInfo:{type:'library',componentKey:'original-card'},children:[]};
+ const root={id:'root',name:'Data Block',type:'FRAME',visible:true,parent:pageNode,detachedInfo:null,children:[hidden]};
+ const figma={fileKey:'Target',currentPage:pageNode,getNodeByIdAsync:async id=>id==='page'?pageNode:root};
+ const result=await collect(figma,{fileKey:'Target',pageId:'page',rootId:'root',skipPageSwitch:true,limit:100});
+ assert.equal(result.complete,true);assert.equal(result.items[0].detachedInfo,null);
+ assert.deepEqual(result.items[1].detachedInfo,hidden.detachedInfo);assert.equal(result.items[1].visible,false);
+});
 test('native iOS SF Pro Text Semibold warning is accepted without replacing the component',()=>{
  const spec=rules.nativeStatusBarFontException,s=add(page(),component('status','StatusBar','head',{component:{key:spec.componentKey}}),textNode('clock','9:41','status',{hasMissingFont:true,segments:[{characters:'9:41',fontName:{family:spec.fontFamily,style:spec.fontStyle},textStyleId:''}]}));
  assert.equal(check(s).errors.length,0);assert.ok(check(s).checked.some(x=>x.kind==='accepted-native-status-font'&&x.nodeId==='clock'));

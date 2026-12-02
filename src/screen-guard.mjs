@@ -475,6 +475,9 @@ export function auditScreen(snapshot, contract = {}, rules) {
   for (const footer of items.filter(n => n.type === 'SLOT' && n.name === 'FooterArea' && visible(n) && within(n,a=>a.type==='INSTANCE'&&a.name==='InputField'))) {
     if (items.some(n => n.type === 'INSTANCE' && /^TextList(?: \/|$)/.test(n.name) && visible(n) && within(n,a=>a.id===footer.id) && !within(n,a=>a.type==='INSTANCE'&&a.name==='Item / Footer'&&a.componentProperties?.variant?.value==='error'))) fail('INPUT_HINT_FOOTER',footer,'별도 설명 TextList는 InputField FooterArea 밖에서12px로 묶습니다');
   }
+  if (rules.detachedComponents?.allowed === false) {
+    for (const n of items) if (n.type === 'FRAME' && n.detachedInfo != null) fail('DETACHED_COMPONENT', n, 'detach 프레임 재사용 금지: 새 일반 Auto Layout 프레임으로 교체하고 하위 인스턴스·내용·토큰을 보존합니다');
+  }
   for (const n of items) {
     if (!visible(n)) continue;
     if (n.type === 'INSTANCE' && !n.component?.key) fail('INSTANCE_KEY', n, '실제 원본 mainComponent key가 없습니다');

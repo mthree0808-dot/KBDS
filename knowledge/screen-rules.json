@@ -1,5 +1,9 @@
 {
-  "version": "2026-11-30.1",
+  "version": "2026-12-02.1",
+  "detachedComponents": {
+    "allowed": false,
+    "includeHidden": true
+  },
   "nativeStatusBarFontException": {
     "componentKey": "92e535778a9a168cb544987a2c071b053940aff4",
     "fontFamily": "SF Pro Text",

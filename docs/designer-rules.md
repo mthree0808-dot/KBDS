@@ -1,5 +1,9 @@
 # 디자이너 규칙의 적용과 검수
 
+## Card detach 프레임 재사용 금지 (2026-12-02)
+
+Card / Surface를 detach하거나 그 결과를 복제해 Data Block·Text Box로 이름만 바꾸지 않는다. 새 일반 Auto Layout 프레임으로 구성하고 실제 하위 인스턴스·문구·서체·토큰·위치·크기를 보존한다. 상위 Feedback·내부 Group의 추가 detach도 금지한다. 루트와 숨김 포함 하위 프레임의 `detachedInfo === null`을 필수 검수하며, 공통 검사에서 분리 이력이 있으면 `DETACHED_COMPONENT`로 차단한다. 상세 기준은 [원문](sources/designer-ui-rules.md#card-detach-프레임-재사용-금지-2026-12-02-사용자-확정)을 따른다.
+
 ## Card Slot 보존·Group-C DataList (2026-11-09)
 
 Card / Surface의 Slot 원형 구조(Header·Body·Footer·Logo·Groups·Group·Affix 등)는 미사용이어도 삭제하지 않고 visible=false로 숨긴다. 실제 variant의 편집 전 구조·동명 Group 개수·순서·부모를 기록하고 숨김 포함 비교한다. Card 내부 DataList는 반드시 실제 Card / Body / Group-C(variant:dataList) > Slot > DataList로 구성하며 복수 행은 Group-C를 행별 열거한다. 독립 Data Block·Text Box의 구조는 변경하지 않는다. 상세 원문: `docs/sources/designer-ui-rules.md`의 동일 절.

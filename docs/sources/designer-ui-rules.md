@@ -1,5 +1,13 @@
 # UI Design & Code Generation Rules
 
+## Card detach 프레임 재사용 금지 (2026-12-02 사용자 확정)
+
+- **`Card / Surface`를 detach한 뒤 `Data Block`·`Text Box` 등으로 이름이나 구조만 바꿔 재사용하지 않는다.** 빈 Card를 detach하는 경우뿐 아니라 내용이 있는 기존 Card의 변환도 금지한다. detach한 프레임의 clone도 새 일반 프레임으로 간주하지 않는다.
+- `detachedInfo`에는 원래 컴포넌트의 분리 이력이 남으며, 이름·외형·토큰을 바꿔도 Check designs의 **Detached component** 경고 원인이 된다. `detachedInfo`는 읽기 전용이므로 값을 덮어써 경고를 숨기려 하지 않는다.
+- Data Block·Text Box는 **분리 이력이 없는 새 일반 Auto Layout 프레임**으로 직접 만든다. 필요한 기존 DataList·Divider·버튼 등 실제 하위 인스턴스와 편집 가능한 Text를 유지하고, DS 토큰을 연결한다. 전환을 편하게 하려고 상위 Feedback·Card나 내부 Group-A·Group-C를 추가로 detach하지 않는다. 중첩 인스턴스의 구조 편집이 필요하면 필요한 부분을 새 일반 프레임과 실제 라이브러리 인스턴스로 조립한다.
+- 기존 오류를 고칠 때는 새 일반 프레임으로 교체하고, 하위 내용·실제 인스턴스 연결·서체·스타일·변수·부모·순서·위치·크기를 보존한다. `strokesIncludedInLayout`까지 대조해 테두리로 2px 크기나 인셋이 달라지는 것을 막는다. 오류 프레임은 정상 내용이 보존된 뒤 제거한다.
+- **완료 조건**: 루트와 모든 하위 프레임(숨김 포함)의 `detachedInfo === null`, 실제 하위 인스턴스의 원본 연결, 문구·서체·토큰·실측·렌더를 확인한다. 기존 snapshot에 `detachedInfo`가 없으면 다시 수집한다. Check designs를 실제로 실행하지 않았다면 실행·통과했다고 보고하지 않고 API로 확인한 범위만 보고한다.
+
 ## Data Block·Text Box 복원 및 역할 구분 (2026-11-27 사용자 확정)
 
 Data Block과 Text Box를 독립 Auto Layout 프레임으로 다시 사용한다. 2026-11-19의 모든 데이터 박스를 Card / Surface, 모든 설명 박스를 Infobox / Card로 전환하던 지시는 철회한다. 아래 규칙과 본문 「Card / Surface / Data Block / Text Box」의 상세 규격을 현재 기준으로 적용하며, 예시 화면의 존속이나 이전 대화에 의존하지 않는다.

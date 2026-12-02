@@ -2,6 +2,10 @@
 
 `src/screen-guard.mjs`와 `knowledge/screen-rules.json`이 실제 실행 코드다. MD를 읽었다는 사실만으로 검수 완료 처리하지 않는다. Node.js 외 추가 설치나 API 키는 필요 없다. Figma 접속·실행은 기존 Codex Figma MCP를 사용한다.
 
+## 분리 이력 검사 (2026-12-02)
+
+수집기는 프레임의 `detachedInfo`를 snapshot에 포함한다. 공통 검사는 루트·하위·숨김 프레임의 분리 이력을 `DETACHED_COMPONENT` 오류로 차단한다. Card를 detach한 프레임의 재명명·복제로 우회하지 않고 새 일반 Auto Layout 프레임으로 교체한다. 이 필드가 없는 과거 snapshot은 다시 수집한다. API 검사는 Check designs UI를 실제 실행한 것과 구분한다.
+
 ## 제작할 때
 
 일반 `build` 명령은 공통 검사까지 포함한 스크립트를 생성한다. Slot·Grid·중첩 컴포넌트 등을 다루는 전용 제작 스크립트는 다음처럼 감싼다.
