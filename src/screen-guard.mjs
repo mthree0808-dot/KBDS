@@ -78,14 +78,14 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (!vectors.length) fail('NOTICE_ICON',icon,'알려드립니다 아이콘 Fill 필요');
       for (const vector of vectors) paint(vector,rules.notice.iconColor);
     }
-    for (const area of items.filter(n=>n.name==='Button Area'&&visible(n)&&within(n,a=>a.id===ac.id))) {
+    for (const area of items.filter(n=>n.type==='FRAME'&&['TextButton','Button Area'].includes(n.name)&&kids(n).some(c=>c.type==='INSTANCE'&&c.name==='TextButton')&&visible(n)&&within(n,a=>a.id===ac.id))) {
       const parent=map.get(area.parentId), siblings=kids(parent).filter(visible), at=siblings.indexOf(area), before=siblings[at-1];
       if (before) {
         spacing(parent,rules.notice.buttonGap);
         if (before.name==='TextList Group') spacing(before,rules.notice.listGap);
         else if (/^TextList/.test(before.name)&&siblings.filter(n=>/^TextList/.test(n.name)).length>1) fail('NOTICE_LIST_GROUP',parent,'복수 TextList는 TextList Group으로 묶습니다');
       }
-      for (const button of items.filter(n=>n.name==='TextButton'&&visible(n)&&within(n,a=>a.id===area.id))) if(button.componentProperties?.size?.value!==rules.notice.buttonSize) fail('NOTICE_BUTTON_SIZE',button,'알려드립니다 TextButton size xsmall 필요');
+      for (const button of items.filter(n=>n.type==='INSTANCE'&&n.name==='TextButton'&&visible(n)&&within(n,a=>a.id===area.id))) if(button.componentProperties?.size?.value!==rules.notice.buttonSize) fail('NOTICE_BUTTON_SIZE',button,'알려드립니다 TextButton size xsmall 필요');
     }
   }
   for(const f of items.filter(n=>n.type==='INSTANCE'&&n.name==='Feedback'&&visible(n))){
@@ -545,6 +545,17 @@ export function auditScreen(snapshot, contract = {}, rules) {
     }
     return true;
   }
+  // Only authored placement wrappers are renamed; published native internals stay intact.
+  const buttonWrapperNames = new Set(rules.buttonWrappers.components);
+  for (const n of items.filter(n => n.type === 'FRAME' && visible(n) && authored(n))) {
+    if (n.name.includes(rules.buttonWrappers.deprecatedName)) fail('BUTTON_WRAPPER_NAME', n, '버튼 래퍼와 상위 조합명은 실제 컴포넌트명으로 판정합니다');
+    const cs = kids(n).filter(c => visible(c) && c.layoutPositioning !== 'ABSOLUTE');
+    if (buttonWrapperNames.has(n.name) && cs.length === 1 && cs[0].type === 'INSTANCE' && buttonWrapperNames.has(cs[0].name)) {
+      if (n.name !== cs[0].name) fail('BUTTON_WRAPPER_NAME', n, '단일 버튼 래퍼는 실제 컴포넌트와 동일명이어야 합니다');
+      if (!['VERTICAL', 'HORIZONTAL'].includes(n.layoutMode)) fail('BUTTON_WRAPPER_LAYOUT', n, '단일 버튼 래퍼는 Auto Layout이어야 합니다');
+      checked.push({kind:'button-wrapper',nodeId:n.id,componentName:cs[0].name});
+    }
+  }
   for(const n of items.filter(n=>visible(n)&&authored(n))){
     if(rules.boxUi.nativeComponents.includes(n.name)&&n.type!=='INSTANCE')fail('BOX_COMPONENT',n,'native 컴포넌트 이름만 모방한 프레임은 허용하지 않습니다');
     if([rules.boxUi.dataFrame,rules.boxUi.textFrame].includes(n.name)&&n.type!=='FRAME')fail('BOX_FRAME',n,'Data Block·Text Box는 독립 Auto Layout 프레임으로 구성합니다');
@@ -752,3 +763,4 @@ export function guardBuildScript(code, config, contract = {}) {
     `audits.push((${auditScreen.toString()})(snapshot, ${JSON.stringify(contract)}, ${JSON.stringify(screenRules)}));\n}\n` +
     `return {status:audits.some(a => a.errors.length) ? 'BLOCKED_REQUIRES_FIX' : 'BUILT_REQUIRES_REVIEW', receipt, audits};`;
 }
+

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-02.1",
+  "version": "2026-12-08.1",
   "detachedComponents": {
     "allowed": false,
     "includeHidden": true
@@ -176,5 +176,19 @@
     "depth": "1",
     "fontSize": 14,
     "lineHeight": 20
+  },
+  "buttonWrappers": {
+    "deprecatedName": "Button Area",
+    "components": [
+      "BoxButton",
+      "TextButton",
+      "IconButton",
+      "SelectButton",
+      "GridButton",
+      "ButtonGroup",
+      "Pagination / Basic"
+    ],
+    "naming": "same-as-component",
+    "preserveNativeInternals": true
   }
 }

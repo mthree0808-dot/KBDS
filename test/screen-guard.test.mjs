@@ -835,7 +835,7 @@ test('Card baseline counts repeated same-name Groups including hidden unused one
  s.items=s.items.filter(n=>n.id!=='g2');s.total=s.items.length;assert.ok(codes(s,c).includes('CARD_SLOT_STRUCTURE'));
 });
 test('notice uses secondary icon and 12px button boundary with xsmall TextButton',()=>{
- const s=add(page(),component('ac','Accordion','body'),textNode('heading','알려드립니다','ac'),component('icon','solid-info-circle','ac'),frames('vector','Vector','icon',{type:'VECTOR',fills:fill(rules.notice.iconColor)}),frames('slot','Slot-contents','ac',{itemSpacing:12,boundVariables:{itemSpacing:{id:rules.spacing[12]}}}),frames('list','TextList Group','slot',{itemSpacing:8,boundVariables:{itemSpacing:{id:rules.spacing[8]}}}),frames('ba','Button Area','slot'),component('tb','TextButton','ba',{componentProperties:{size:{value:'xsmall'}}}));
+ const s=add(page(),component('ac','Accordion','body'),textNode('heading','알려드립니다','ac'),component('icon','solid-info-circle','ac'),frames('vector','Vector','icon',{type:'VECTOR',fills:fill(rules.notice.iconColor)}),frames('slot','Slot-contents','ac',{itemSpacing:12,boundVariables:{itemSpacing:{id:rules.spacing[12]}}}),frames('list','TextList Group','slot',{itemSpacing:8,boundVariables:{itemSpacing:{id:rules.spacing[8]}}}),frames('ba','TextButton','slot'),component('tb','TextButton','ba',{componentProperties:{size:{value:'xsmall'}}}));
  s.variables.push({id:rules.notice.iconColor,key:rules.notice.iconColor});
  assert.equal(codes(s).includes('NOTICE_BUTTON_SIZE'),false);assert.equal(codes(s).includes('BG_TOKEN'),false);assert.equal(codes(s).includes('GAP'),false);
  s.items.find(n=>n.id==='vector').fills=fill(rules.colors.primary);assert.ok(codes(s).includes('BG_TOKEN'));
@@ -1047,4 +1047,28 @@ test('Dialog bullets reject manual lists, wrong native props and tertiary body c
 });
 test('Dialog4px bullet exception does not activate for other native Slots',()=>{
  const s=dialogBulletFixture();s.items.find(n=>n.id==='dialog').name='Other';s.items.find(n=>n.id==='bullets').itemSpacing=8;assert.ok(!check(s,{screenType:'layout'}).checked.some(n=>n.kind==='dialog-bullet-list'));
+});
+
+
+test('single button placement wrappers use exact component names and auto layout',()=>{
+ for(const name of rules.buttonWrappers.components){
+  const s=add(page(),frames('wrap',name,'body'),component('button',name,'wrap'));
+  assert.ok(!codes(s).includes('BUTTON_WRAPPER_NAME'),name);
+  s.items.find(n=>n.id==='wrap').layoutMode='NONE';
+  assert.ok(codes(s).includes('BUTTON_WRAPPER_LAYOUT'),name);
+ }
+ const wrong=add(page(),frames('wrap','TextButton','body'),component('button','BoxButton','wrap'));
+ assert.ok(codes(wrong).includes('BUTTON_WRAPPER_NAME'));
+});
+test('legacy authored Button Area names fail while native internals and containers are preserved',()=>{
+ for(const name of ['Button Area','InputField / Button Area']){
+  const s=add(page(),frames('wrap',name,'body'),component('button','BoxButton','wrap'));
+  assert.ok(codes(s).includes('BUTTON_WRAPPER_NAME'),name);
+ }
+ const native=add(page(),component('info','Infobox / Card','body'),frames('native-area','Button Area','info'),component('button','TextButton','native-area'));
+ assert.ok(!codes(native).includes('BUTTON_WRAPPER_NAME'));
+ add(native,frames('slot','Slot','info',{type:'SLOT'}),frames('authored','Button Area','slot'),component('custom','BoxButton','authored'));
+ assert.ok(codes(native).includes('BUTTON_WRAPPER_NAME'));
+ const container=add(page(),frames('c','Container','body',{paddingTop:24,paddingBottom:32,paddingLeft:20,paddingRight:20,boundVariables:{paddingTop:{id:rules.spacing[24]},paddingBottom:{id:rules.spacing[32]},paddingLeft:{id:rules.spacing[20]},paddingRight:{id:rules.spacing[20]}}}),component('button','BoxButton','c'));
+ assert.ok(!codes(container).includes('BUTTON_WRAPPER_NAME'));
 });

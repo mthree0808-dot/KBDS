@@ -6,7 +6,7 @@
 
 디자이너 규칙도 기본으로 적용합니다. 각 노드의 reason에 관련 D01~D32를 기록하고 제작 호출의 반환값과 검수 결과에 적용값·근거·결과 노드를 연결합니다. 별도 `designer-review.md`는 요청한 경우에만 작성합니다. 화면 주변의 페이지 ID 영역을 확인하여 ID가 있으면 `실제페이지ID_화면명`(예: `F730_화면명`), 공란이면 기존 `화면ID_화면명`으로 계획합니다. ID 미확인 상태를 공란으로 단정하거나 임의 ID를 만들지 않습니다. 현재 일반 생성기의 root 이름 `MO/runId`와는 차이가 있으므로 그대로 완료 처리하지 않습니다. 전용 경로 및 미지원 규칙 처리 기준은 `docs/designer-rules.md`를 참조합니다.
 
-박스의 reason에는 D28~D32에 따라 역할(`Card / Surface` / `Data Block` / `Text Box`), 동작이 박스 내부/전체에 있는지 또는 외부 형제 `Button Area`에만 있는지, 아웃라인/회색 무테 선택 이유, 참조 노드와 실제 토큰 key를 기록합니다. 회색 무테는 `surface/neutral/tertiary-muted` + 외곽 `strokes: []`를 명시합니다. 안내 박스는 기존 Infobox 적용 여부를 먼저 확인합니다. 기존 `kind: layout`으로 직접 구성한 Data Block/Text Box의 참조·토큰을 연결하며, 새 kind나 신규 컴포넌트를 추가한다는 의미는 아닙니다. CLI만으로 역할·스타일 판단이 검증된 것으로 처리하지 않습니다.
+박스의 reason에는 D28~D32에 따라 역할(`Card / Surface` / `Data Block` / `Text Box`), 동작이 박스 내부/전체에 있는지 또는 외부 형제의 동일명 버튼 래퍼에만 있는지, 아웃라인/회색 무테 선택 이유, 참조 노드와 실제 토큰 key를 기록합니다. 회색 무테는 `surface/neutral/tertiary-muted` + 외곽 `strokes: []`를 명시합니다. 안내 박스는 기존 Infobox 적용 여부를 먼저 확인합니다. 기존 `kind: layout`으로 직접 구성한 Data Block/Text Box의 참조·토큰을 연결하며, 새 kind나 신규 컴포넌트를 추가한다는 의미는 아닙니다. CLI만으로 역할·스타일 판단이 검증된 것으로 처리하지 않습니다.
 
 ```json
 {
@@ -47,3 +47,4 @@ receipt는 최소한 status, planHash, fileKey, pageId, rootId, 계획 id→실�
 ## 공통 검사 명세
 
 계획의 `screenContract`는 [공통 검사 형식](screen-guard.md)을 사용합니다. 기본 `screenType: auto`와 작업별 `checks`를 지정합니다. 일반 build와 verify는 같은 검사를 기본 실행하며, 복잡한 전용 스크립트도 guard-build로 연결합니다. component key가 같다는 이유만으로 내용·공개 옵션을 통과시키지 말고 필요한 text/instance/property 검사 경로를 기획과 대응시킵니다. 자동 구조 검사를 통과해도 현재 스크린샷의 시각 검수는 별도입니다.
+

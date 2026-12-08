@@ -8,7 +8,7 @@
 
 ## 제작과 속도
 
-- 일반 화면은 기획·배치 범위 확인 → 필요한 variant만 조회 → 검증된 같은 유형 코드에 데이터 적용·기본 문구/아이콘 정리 → 공통 검사·시각 대조 순으로 진행한다. 전체 variant 열거·불필요한 재조립·변경 없는 재검사를 줄여 준비부터 검수까지3분 이내를 목표로 한다. AppBar는 최신 라이브러리 원형을 import한다. 원형 iOS StatusBar의 SF Pro Text Semibold 누락만 완료 차단에서 제외하며 재로딩·업로드·대체를 시도하지 않는다. 다른 서체 검사는 유지한다. 상세 원문의 「단일 화면 제작 절차 단축과 시스템 폰트 예외」를 따른다.
+- 일반 화면은 기획·범위 확인 → 필요 variant 조회 → 검증 코드에 데이터 적용·기본 문구/아이콘 정리 → 공통 검사·시각 대조 순으로 진행한다. 전체 variant 열거·불필요한 재조립·중복 검사를 줄여3분을 목표로 한다. AppBar는 최신 라이브러리 원형을 import한다. 원형 iOS StatusBar의 SF Pro Text Semibold 누락만 완료 차단에서 제외하며 재로딩·업로드·대체를 시도하지 않는다. 다른 서체 검사는 유지한다. 상세 원문의 「단일 화면 제작 절차 단축과 시스템 폰트 예외」를 따른다.
 - 임시 우회 코드는 검증된 템플릿으로 재사용하지 않는다. 방향 변경 뒤 최종 Hug/Fill·실측 경계를 확인한다. StatusBar iOS/light·HomeIndicator iOS를 유지하며 폰트 오류로 OS를 바꾸지 않는다. 어노테이션·알려드립니다 승인 규격과 자동검사의 미지원 범위까지 대조한 뒤 완료한다. 상세 원문의 「제작 코드 재사용과 완료 판정 교정」을 따른다.
 - 단일 화면은 3분 내 완료를 목표로 한다. 독립 조회·import는 묶고, 같은 작업에서 확인한 최신 자산과 제작 절차를 재사용한다. 통과 후 변경 없는 항목을 반복 조회·캡처하지 않는다. 3분을 넘으면 원인과 남은 작업을 짧게 알린다.
 - **기존 화면의 단순 수정 우선**: 문구·데이터·일부 컴포넌트/옵션 조정은 신규 제작 절차로 다시 시작하지 않는다. 기획/대상을 묶어 대조 → 변경 자산의 원형·필요 옵션만 확인 → 변경을 일괄 적용 → 영향 부모의 구조·서체·실측 및 최종 화면 한 번 검수 순서로 처리한다. 변경 없는 헤더·전체 라이브러리·전체 variant 재탐색, 불필요한 재조립·옵션별 분리 호출을 금지한다. 공통 검사와 검증된 스크립트는 재사용하고 실패한 범위만 재검사한다. 준비·대기를 포함해3분을 목표로 하며 상세 원문의 「단순 수정의 속도와 공통 개선 반영」을 따른다.
@@ -33,7 +33,7 @@
 - Tab(1depth·2depth)과 후속 콘텐츠의 필수 그룹핑·특정 복합 부모명·상하위 탭의 동일 Container 강제는 삭제했다. 기존 그룹은 유지할 수 있으며 화면을 자동으로 해제하지 않는다. Tab 간격·Container 패딩 규칙은 유지한다.
 - Segment·Chip은 후속 콘텐츠와 실제 Vertical·Fill/Hug·AUTO 복합 그룹으로 묶고 실제 구성으로 명명한다. Tab은 이 그룹핑 의무에서 제외한다. 기존 조합별 간격과 전폭 외부0px·본문 래퍼20px는 유지한다.
 - PDF: `Body > Title Area`와 `Body > body`는 각각 `background/neutral/light-gray` Fill을 연결·노출한다. 흰색 아트보드·PDF Document와 구분한다. BG 변수 key, Paint visible/opacity, 레이어 노출과 렌더까지 확인한다.
-- CTA: Label 문구는 원형 가로 Hug / WIDTH_AND_HEIGHT를 유지한다. 고정폭 49px 등으로 덮어쓰지 않는다.
+- 버튼 단일 래퍼는 실제 컴포넌트와 동일명이다(`BoxButton > BoxButton`). Button Area 명명은 폐기하되 원형 내부명은 유지한다. CTA Label은 가로 Hug / WIDTH_AND_HEIGHT를 유지한다.
 - 더미 Image Area는 삭제 예정152:2214 링크 대신 `knowledge/dummy-image.json`과 `knowledge/assets/dummy-service-illustration.png`로 재현한다. 실제 native ImageContainer·저장 그래픽/CROP, 상하40, 편집 가능한 Pretendard SemiBold21 라벨·빨강40% Fill·흰색2px OUTSIDE·중앙 배치를 보존한다. 라벨을 이미지로 합치거나 빈 기본 이미지로 대체하지 않는다.
 - 서체: 판정 단위는 실제 Text다. 숫자·숫자 서식만 있으면 Pretendard, 문자와 섞인 한 Text는 KBFG Text다. 하이픈이 있는 전화번호도 숫자다. 더미 라벨은 편집 가능한 Pretendard SemiBold를 보존한다.
 - 기본844 화면의 키패드 노출 상태는 루트390×844 Fixed를 유지하고 Popup·Slot·Body Fill, 키패드 Footer AUTO로 배치한다. 키패드 때문에879 Hug 등으로 늘리지 않는다. 해당 계약은 `keyboardViewport: "fixed844"`이며 긴 약관/PDF 전체 노출과 구분한다.
@@ -49,7 +49,7 @@
 - 공통 오류·대표전화·응답코드 Dialog는 상세 원문의 최종 틀을 따른다. 루트 직접 중앙 배치·Dialog Fixed320/Hug·안전영역 Absolute, Slot 안 두 Title / Text(상단 gap8 / 하단 gap4)·Slot16·Dialog20을 적용한다. 대표전화와 번호는 단일 Title / Element Text의 KBFG Medium14/primary이며 이전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 폐기한다. 펼친 solid/small Accordion·원형 버튼·실제 기획 문구를 보존한다.
 - Dialog의 Item / Slot 외 불릿 목록은 MD E-1(경계8px·목록4px·본문14px/primary)을 따른다.
 - HomeIndicator elevated Fill은 Dialog에서만 숨기고 다른 화면에서는 노출한다. 바텀시트는 Dimmed·StatusBar만 Absolute, BottomSheet·HomeIndicator는 AUTO다. 오버레이 뒤의 이전 화면을 재현하지 않는다.
-- 알려드립니다는 외부 Divider 없이 항상 펼치고 상단 콘텐츠와24px를 둔다. 중간 데이터가 없는 완료·Feedback 화면도 알려드립니다 앞24px를 적용하며 일반 후속 데이터 간격40px와 구분한다. Feedback hasButton true일 때 내부 BoxButton은 secondary다. solid-info-circle은 icon/neutral/secondary, TextList Group 내부8px·하단 Button Area까지12px, 우측 TextButton secondary/xsmall을 적용한다. 긴 약관 전체 노출과 고정 PDF 뷰어는 별도 유형으로 구분하고 상세 MD의 높이·Pagination·Footer 규칙을 따른다.
+- 알려드립니다는 외부 Divider 없이 항상 펼치고 상단 콘텐츠와24px를 둔다. 중간 데이터가 없는 완료·Feedback 화면도 알려드립니다 앞24px를 적용하며 일반 후속 데이터 간격40px와 구분한다. Feedback hasButton true일 때 내부 BoxButton은 secondary다. solid-info-circle은 icon/neutral/secondary, TextList Group 내부8px·하단 TextButton 래퍼까지12px, 우측 TextButton secondary/xsmall을 적용한다. 긴 약관 전체 노출과 고정 PDF 뷰어는 별도 유형으로 구분하고 상세 MD의 높이·Pagination·Footer 규칙을 따른다.
 - 긴 약관 PDF의 마지막 콘텐츠와 Footer는 실제 간격0px로 붙인다. PDF Document 하단 패딩은 Footer 높이−body 하단 패딩으로 계산하며 레이아웃에 포함된 내부 하단 테두리도 차감한다(테두리 없음114px, INSIDE1px 포함113px). 이전146px·추가32px 공백을 복제하지 않고 마지막 문구의 비가림도 확인한다.
 
 ## 규칙 변경 시 유지보수
@@ -63,3 +63,4 @@
 - 전화번호 앞자리 선택은 상세 MD의 GridButton 전용 명세를 따르며 List 기본 선택을 적용하지 않는다.
 
 - 서브 메인 링크 목록은 상세 MD 제6절을 따른다. 첫 Container 상16·외곽 좌우0, 내부 좌우20·제목뒤16, 항목선 전후8, 구획10px선 전24/후32·마지막 Container 하32를 적용한다. 과거 목록gap4/0·후속상24는 폐기한다.
+

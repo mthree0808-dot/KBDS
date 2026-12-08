@@ -6,6 +6,10 @@
 
 수집기는 프레임의 `detachedInfo`를 snapshot에 포함한다. 공통 검사는 루트·하위·숨김 프레임의 분리 이력을 `DETACHED_COMPONENT` 오류로 차단한다. Card를 detach한 프레임의 재명명·복제로 우회하지 않고 새 일반 Auto Layout 프레임으로 교체한다. 이 필드가 없는 과거 snapshot은 다시 수집한다. API 검사는 Check designs UI를 실제 실행한 것과 구분한다.
 
+## 버튼 래퍼 명명 정정 (2026-12-08)
+
+단일 버튼의 배치용 Auto Layout은 실제 컴포넌트와 동일명입니다(`BoxButton > BoxButton`, `TextButton > TextButton`, `Pagination / Basic > Pagination / Basic`). 공통 검사는 작성한 프레임의 구형 `Button Area` 명칭·이를 포함한 복합명, 확인 가능한 동일명 단일 래퍼의 자식 불일치·Auto Layout 누락을 차단합니다. DS 원형 내부의 `Button Area`는 보존하며, Slot 안에서 직접 작성한 래퍼는 검사합니다. 알려드립니다의 TextButton 래퍼도 기존12px 경계·xsmall 검사를 유지합니다. 일반 Container나 모든 프레임의 의미를 자동 추정해 버튼 래퍼로 간주하지 않습니다.
+
 ## 제작할 때
 
 일반 `build` 명령은 공통 검사까지 포함한 스크립트를 생성한다. Slot·Grid·중첩 컴포넌트 등을 다루는 전용 제작 스크립트는 다음처럼 감싼다.
@@ -183,3 +187,4 @@ Data Block·Data Block Group·Text Box·Text Box Group은 허용된 작성 프�
 ### Dialog의 Item / Slot 외 불릿 목록 (2026-11-30)
 
 실제 Dialog 직계 Slot에 TextList Group 또는 TextList / Unordered가 있을 때만 적용한다. Slot의 Item / Slot 형제 구조·gap8 토큰, 복수 그룹의 Vertical·Fill/Hug·AUTO·padding0·gap4 토큰과 실제 TextList 인스턴스·bullet/14/depth1, 본문 segment14px/행간20px·primary 색상 연결을 검사한다. 숫자 서체는 기존 검사를 유지한다. 원형 Marker·들여쓰기·강조·문구·상세 타이포그래피 변수와 긴 문장 시각 검수는 상세 MD 및 실제 경로 계약으로 확인한다. 대표전화 Slot16·일반 본문 및 알려드립니다 목록 규칙에 이 예외를 확대하지 않는다.
+

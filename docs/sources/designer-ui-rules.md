@@ -1,5 +1,11 @@
 # UI Design & Code Generation Rules
 
+## 버튼 래퍼는 실제 컴포넌트와 동일명 사용 (2026-12-08 사용자 정정)
+
+- 단일 버튼을 정렬·배치용 Auto Layout으로 감쌀 때 `Button Area`라는 공통 이름을 사용하지 않고 **실제 컴포넌트명과 동일하게** 명명한다. 예: `BoxButton` 프레임 > `BoxButton` 인스턴스, `TextButton` 프레임 > `TextButton` 인스턴스, `Pagination / Basic` 프레임 > `Pagination / Basic` 인스턴스.
+- 기존 단수 래핑 규칙을 버튼에도 그대로 적용한다. 단일 래퍼에 `Group`을 붙이지 않으며, 복수 반복·혼합 구성과 상위 조합명은 기존 네이밍 규칙으로 실제 자식에 맞춰 판정한다. 외부 간격·정렬·패딩·Hug/Fill·컴포넌트 옵션은 이 명명 정정으로 바꾸지 않는다.
+- 새로 구성하는 래퍼와 기존 화면 수정 범위에 적용한다. DS 원형 인스턴스 내부에 원래 존재하는 `Button Area` 등은 재명명·detach하지 않는다. 현재 문서의 과거 참조 노드명과 관측 기록은 당시 명칭이며 새 제작 이름의 기준이 아니다.
+
 ## Card detach 프레임 재사용 금지 (2026-12-02 사용자 확정)
 
 - **`Card / Surface`를 detach한 뒤 `Data Block`·`Text Box` 등으로 이름이나 구조만 바꿔 재사용하지 않는다.** 빈 Card를 detach하는 경우뿐 아니라 내용이 있는 기존 Card의 변환도 금지한다. detach한 프레임의 clone도 새 일반 프레임으로 간주하지 않는다.
@@ -36,7 +42,7 @@ Data Block과 Text Box를 독립 Auto Layout 프레임으로 다시 사용한다
 
 - 기존 Infobox / Basic·Solid·Card·FullWidth, 알려드립니다, 박스 없는 완료 데이터, 선택형·링크형 Card, Feedback 내부 Card 등 전용 패턴은 일괄 대체하지 않는다.
 - 실제 Card 내부에서 DataList를 사용할 때만 `Card / Body / Group-C(dataList) > Slot`을 경유하고 미사용 원형은 삭제하지 않고 숨긴다. 독립 Data Block·Text Box와 구분한다.
-- 박스 외부의 형제 Button Area만 있거나 상태 Label만 있다는 이유로 Data Block을 Card로 바꾸지 않는다. 반복 박스 간12px, 더보기 Button Area 앞20px, Title / DataList Group 뒤 독립 박스32px 등 기존 외부 간격은 유지한다.
+- 박스 외부의 형제 버튼 래퍼만 있거나 상태 Label만 있다는 이유로 Data Block을 Card로 바꾸지 않는다. 반복 박스 간12px, 더보기 `Pagination / Basic` 래퍼 앞20px, Title / DataList Group 뒤 독립 박스32px 등 기존 외부 간격은 유지한다.
 - 페이지 Container·BODY 패딩, 최신 알려드립니다24px·Divider 없음, Tab 그룹핑 의무 삭제 등 다른 최신 규칙은 이번 복원으로 되돌리지 않는다. 기존 화면의 일괄 변환은 별도 화면 수정 요청 범위에서 수행한다.
 
 ## 본문과 알려드립니다의 제목·목록 간격 구분 (2026-11-18 사용자 확정)
@@ -52,7 +58,7 @@ Data Block과 Text Box를 독립 Auto Layout 프레임으로 다시 사용한다
 - 알려드립니다는 실제 `Accordion`의 제목이 ‘알려드립니다’인 영역으로 식별한다. 일반 본문 안에 있다는 이유로 그 내부 제목·본문에16px, 구획 사이에24px를 상속하지 않는다. 일반 Accordion 전체에 이 예외를 확대하지 않는다.
 - 예: `Title / Contents`(gap20) 아래에 각 `Title / TextList Group`(gap8)을 배치하고, 각 그룹은 실제 `Title / Element`와 `TextList Group`(목록 항목 간gap8)을 포함한다. 부모 이름이 `Title / Contents`여도20px 규칙을 적용한다. 목록 한 항목만 있는 `Title / TextList`가 섞여도 구획 사이20px·Element 뒤8px를 유지한다. 실제 반복 여부에 따른 Group 명명 규칙을 보존한다.
 - **우선순위**: 알려드립니다 내부의 Element 뒤8px·구획 사이20px는 이전 해당 영역의16px·24px 지시보다 우선한다. 알려드립니다 밖의 반복 `Title / TextList Group` 사이 기본24px는 유지한다. Checkbox/Radio 선택 그룹의 제목8px, 최종 대표전화 하단 래퍼 gap4 설정 등 이미 명시된 전용 조합은 각각의 예외를 유지한다.
-- 알려드립니다 외부 상단 콘텐츠와의24px, TextList 목록 항목 사이8px, 목록과 Button Area 사이12px, TextButton secondary/xsmall 등은 별도 계층이다. 이 변경을 이유로 외부 간격이나 native 컴포넌트 내부 간격을 일괄 변경하지 않는다.
+- 알려드립니다 외부 상단 콘텐츠와의24px, TextList 목록 항목 사이8px, 목록과 TextButton 사이12px, TextButton secondary/xsmall 등은 별도 계층이다. 이 변경을 이유로 외부 간격이나 native 컴포넌트 내부 간격을 일괄 변경하지 않는다.
 - 검수 시 실제 알려드립니다 조상·직계 자식·부모 itemSpacing과 변수 연결을 확인한다. padding·빈 프레임으로 gap을 대신하지 않는다.
 
 ## 알려드립니다·Accordion·Feedback 버튼 최신 규칙 (2026-11-17)
@@ -481,8 +487,8 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 
 - **승인 근거·적용 범위**: [고객확인 등록 승인 화면 3478:41680](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=3478-41680)을 해당 유형의 기준으로 사용합니다. [오류 제작본 3521:2924](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=3521-2924)의 일반 Text 변환·임의 Container 분할·제목 및 버튼 옵션·StickyButton 기본값을 재사용하지 않습니다. 아래 수치는 이 승인 패턴의 명시적 예외이며, 다른 화면의 일반 TextList 간격·Title 원형·서비스 바로가기 secondary/small 규칙을 전역 변경하지 않습니다. 해당 고객확인 등록 패턴에서는 이 최신 교정을 우선합니다.
 - **기획의 표현도 요구사항**: 문구만 추출하여 맞추면 완료가 아닙니다. 기획의 불릿·번호·항목 경계·순서·강조·링크 여부와 각 문장의 역할을 함께 매핑합니다. “고객님의 안전한 금융거래를 위해 고객님의 정보를 1년 또는 3년마다 재확인하고 있어요.”와 “영업점 방문 전 간편하게 등록해주세요.”는 각각 최신 라이브러리의 실제 `TextList / Unordered(size: 16)` 인스턴스로 배치합니다. 일반 Text나 문자열 앞에 직접 입력한 불릿으로 대신하지 않습니다. 기존 인포박스 단일 항목의 불릿 생략 예외를 인포박스 밖 일반 본문에 적용하지 않습니다.
-- **실제 복합 계층**: `## BODY > Container 1` 안에 `StepIndicator`와 `Title / Contents`를 함께 배치합니다. `Title / Contents`의 자식은 `Title / Page`와 `TextList Group / Button Area`이며, 후자의 자식은 실제 복수 TextList를 묶은 `TextList Group`과 `Button Area`입니다. 알려드립니다는 BODY의 형제 `Container 2`로 분리합니다. 불릿 두 개를 Text Group으로 만들거나, Step·제목/본문을 임의로 독립 Container들로 분할하지 않습니다. 자식 구성을 바꾼 뒤 영향을 받는 부모 명칭도 재판정합니다.
-- **계층별 간격·폭**: BODY는 padding0/0/32/0, gap32px(`spacing/5xl`)입니다. Container 1은 전폭·padding0·gap24px(`spacing/3xl`)이며, StepIndicator → Title / Contents 사이24px를 적용합니다. Title / Contents는 좌우padding20px·gap24px이고 내부 콘텐츠 폭은350px입니다. 이 패턴의 TextList Group 내부 두 항목 사이는12px(`spacing/lg`), TextList Group → Button Area 사이는12px입니다. Container 1 → 알려드립니다 Container 2 사이는 최신 규칙에 따라24px입니다. 각 부모의 실제 itemSpacing·padding과 실질 경계를 대조합니다.
+- **실제 복합 계층**: `## BODY > Container 1` 안에 `StepIndicator`와 `Title / Contents`를 함께 배치합니다. `Title / Contents`의 자식은 `Title / Page`와 `TextList Group / TextButton`이며, 후자의 자식은 실제 복수 TextList를 묶은 `TextList Group`과 `TextButton`입니다. 알려드립니다는 BODY의 형제 `Container 2`로 분리합니다. 불릿 두 개를 Text Group으로 만들거나, Step·제목/본문을 임의로 독립 Container들로 분할하지 않습니다. 자식 구성을 바꾼 뒤 영향을 받는 부모 명칭도 재판정합니다.
+- **계층별 간격·폭**: BODY는 padding0/0/32/0, gap32px(`spacing/5xl`)입니다. Container 1은 전폭·padding0·gap24px(`spacing/3xl`)이며, StepIndicator → Title / Contents 사이24px를 적용합니다. Title / Contents는 좌우padding20px·gap24px이고 내부 콘텐츠 폭은350px입니다. 이 패턴의 TextList Group 내부 두 항목 사이는12px(`spacing/lg`), TextList Group → TextButton 사이는12px입니다. Container 1 → 알려드립니다 Container 2 사이는 최신 규칙에 따라24px입니다. 각 부모의 실제 itemSpacing·padding과 실질 경계를 대조합니다.
 - **제목의 실제 스타일·줄바꿈**: Title / Page라는 이름이나 component key 일치만으로 통과하지 않습니다. 이 승인 화면의 제목은 KBFG Text Medium22px·행간31px, 원본 Text Style key `a4d970f16ce5404c28e6e948667b88b96aa5cbec` 기준입니다. “부모님의 고객확인(CDD/EDD)정보를” 뒤에서 줄바꿈하여 “등록해주세요”를 두 번째 줄에 배치합니다. 최신 라이브러리의 대응 Text Style·변수 연결로 매핑하고 fontSize/fontWeight 직접 덮어쓰기로 외형만 맞추지 않습니다. 승인본의 제목을 임의24px로 바꾸거나 “정보를” 앞에서 개행하지 않습니다. 이22px 지정을 모든 Title / Page에 일괄 적용하지 않습니다.
 - **바로가기 공개 옵션**: 이 패턴의 “고객확인제도(CDD/EDD) 바로가기”는 우측 정렬의 실제 `TextButton(variant: secondary, size: xsmall, underline: false, hasPrefix: false, hasSuffix: true)`와 우측 chevron을 사용합니다. 컬러는 secondary로 적용하며 종전 primary 지정은 폐기합니다(2026-10-30 사용자 재교정). 크기 xsmall·밑줄 비노출 등 이 패턴의 지정 옵션은 유지하며, 본문 독립 서비스 버튼의 일반 secondary/small 규칙보다 이 사용자 지정 예외가 우선합니다. 승인본 텍스트는12px Medium이며 버튼과 Label 문구는 Hug를 유지합니다. size 이름이나 화면상 색상만 추정하지 않고 실제 componentProperties와 텍스트 스타일을 확인합니다.
 - **알려드립니다·푸터 옵션**: 알려드립니다는 외부 Divider 없이 Accordion(hasDivider:false, expanded:true), TextList14·항목gap8px 구조를 유지합니다. 승인본의 정보 Prefix는20px이며 임의24px로 확대하지 않습니다. 하단은 `StickyButton(variant: elevated, hasScrollDim: false)` + HomeIndicator로 구성합니다. white 원형의 기본 ScrollDim28px를 남겨 푸터 높이126px로 만들지 않습니다. 이 패턴의 StickyButton64px + HomeIndicator34px = FOOTER98px를 대조하고 HomeIndicator의 배경 Fill 노출·원형 높이·AUTO 및 CTA Label Hug를 보존합니다.
@@ -500,10 +506,10 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 
 ## 본문 서비스 바로가기 TextButton의 우측 배치 (2026-10-29 사용자 교정)
 
-- **‘KB스타클럽 서비스 바로가기’처럼 본문 안내·설명 아래 별도 `Button Area`에 배치하는 서비스 바로가기·보조 TextButton은 우측 정렬, `variant: secondary`, `size: small`을 적용합니다.** 기획서가 좌측 정렬로 표현되어 있어도 이 사용자 확정 배치 기준을 우선합니다. 승인 적용 화면은 [KB스타클럽 등급 3411:3607](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=3411-3607)입니다.
-- `Button Area`는 가로 Fill·세로 Hug·gap0으로 만들고 실제 오른쪽 끝에 버튼을 배치합니다. Vertical Auto Layout이면 `counterAxisAlignItems: MAX`, Horizontal이면 `primaryAxisAlignItems: MAX`로 가로 우측 정렬하며 교차 축은 가운데 정렬합니다. 버튼은 가로·세로 Hug, Label 안 버튼명은 WIDTH_AND_HEIGHT·가로 Hug를 유지하고 좌표·고정 폭·빈 프레임으로 우측 정렬을 대신하지 않습니다.
+- **‘KB스타클럽 서비스 바로가기’처럼 본문 안내·설명 아래 별도 `TextButton`에 배치하는 서비스 바로가기·보조 TextButton은 우측 정렬, `variant: secondary`, `size: small`을 적용합니다.** 기획서가 좌측 정렬로 표현되어 있어도 이 사용자 확정 배치 기준을 우선합니다. 승인 적용 화면은 [KB스타클럽 등급 3411:3607](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=3411-3607)입니다.
+- `TextButton`는 가로 Fill·세로 Hug·gap0으로 만들고 실제 오른쪽 끝에 버튼을 배치합니다. Vertical Auto Layout이면 `counterAxisAlignItems: MAX`, Horizontal이면 `primaryAxisAlignItems: MAX`로 가로 우측 정렬하며 교차 축은 가운데 정렬합니다. 버튼은 가로·세로 Hug, Label 안 버튼명은 WIDTH_AND_HEIGHT·가로 Hug를 유지하고 좌표·고정 폭·빈 프레임으로 우측 정렬을 대신하지 않습니다.
 - 최신 라이브러리의 실제 TextButton 인스턴스와 공개 variant/size를 사용합니다. 문구·이동 목적과 기획에 있는 우측 화살표는 보존하고, Prefix·Suffix·밑줄·아이콘은 해당 기획과 원형 용도에 맞춥니다. 별도 사용자 지정 예외가 없는 이 유형의 이전 xsmall 지정은 small로 변경하며 버튼 크기 변경만을 이유로 기존 외부 간격을 바꾸지 않습니다. 단, 고객확인 등록 승인 화면 `3478:41680`은 최신 교정 절의 secondary/xsmall·밑줄 비노출 예외를 우선합니다. Infobox / Card 등 다른 컴포넌트에 내장된 전용 버튼 영역과 독립 CTA·AppBar·인라인 링크에는 이 본문 독립 버튼 규칙을 일괄 적용하지 않습니다.
-- 완료 검수에서 실제 variant가 secondary·size가 small인지, Button Area 오른쪽 경계와 버튼 오른쪽 경계가 일치하는지, 부모 명칭·문구·화살표·Hug·자연 너비 및 원본 연결을 확인합니다.
+- 완료 검수에서 실제 variant가 secondary·size가 small인지, TextButton 오른쪽 경계와 버튼 오른쪽 경계가 일치하는지, 부모 명칭·문구·화살표·Hug·자연 너비 및 원본 연결을 확인합니다.
 
 ## Infobox 후속 Tab은 2depth (2026-10-29 사용자 교정)
 
@@ -520,7 +526,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 
 ## 더보기 간격·Dialog 문장부호 최종 기준 (2026-10-29 사용자 변경)
 
-- **상위 목록 그룹 → 더보기 `Button Area` 간격은 항상 20px(`spacing/2xl`)**입니다. `Card Group / Button Area`, `Data Block Group / Button Area` 및 같은 역할의 목록·더보기 조합에 적용하며, 실제 두 형제 블록을 감싸는 Auto Layout의 gap에 연결합니다. 더보기는 `Button Area > Pagination / Basic` 등 원형 구조를 유지하고, 목록 내부 항목 간격이나 더보기 컴포넌트 자체의 패딩으로 20px를 대체·중복 가산하지 않습니다. 지정 화면 `2484:33969`의 `Card Group / Button Area`(`2484:33982`)도 이 기준을 적용합니다.
+- **상위 목록 그룹 → 더보기 간격은 항상 20px(`spacing/2xl`)**입니다. 실제 `Pagination / Basic` 인스턴스를 같은 이름의 Auto Layout 프레임으로 감싸고, `Card Group`·`Data Block Group` 등 상위 목록과의 실제 경계에 적용합니다. 기존 목록·버튼 옵션과 원형 내부 패딩은 유지하고 상위 조합명은 실제 자식으로 재판정합니다. 과거 참조의 Button Area 명칭을 새 래퍼에 재사용하지 않습니다.
 - **Dialog Title의 마침표는 기획 원문 그대로 유지합니다.** Title 단독인지 Title·Description 조합인지에 따라 마침표를 자동 추가하거나 제거하던 종전 공통 규정은 삭제합니다. 기획에 마침표가 있으면 유지하고 없으면 추가하지 않으며, Description 노출을 바꾸어도 제목의 문장부호를 별도로 정규화하지 않습니다. 문구·숫자의 소수점·기타 문장부호도 원문과 대조합니다.
 - 완료 검수에서는 목록 하단 → 더보기 영역 상단의 실제 20px 및 토큰 연결, 실제 자식 구성에 맞는 부모 명칭, Dialog 원문과 마침표 일치를 확인합니다. 원형 컴포넌트·서체 변수·공개 옵션·HomeIndicator의 Dialog Fill 숨김 규칙은 유지합니다.
 
@@ -825,8 +831,8 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
     - `InputField`의 Property **`hasFooter: True`** 설정
     - 하위 계층인 **`Item / Footer / hint`**에 해당 안내 텍스트를 적용
 - **InputField 및 박스 아래 보조 TextButton (2026-10-20 최종 교정)**:
-  - [휴대폰 인증 기준 2025:6834](https://www.figma.com/design/zNwpdAWcBMOM5ExkiBUoGn/?node-id=2025-6834)처럼 입력 필드 다음에 해결방법·도움말 등의 보조 버튼이 오는 경우, **`InputField / Button Area`** Vertical Auto Layout 안에 **`InputField` → `Button Area`** 순서로 배치합니다. 조합은 가로 Fill·세로 Hug, **gap 12px (`spacing/lg`)**입니다.
-  - `Button Area`는 가로 Fill·세로 Hug, gap 0, 가로 우측 정렬(`counterAxisAlignItems: MAX`), 세로 가운데 정렬입니다. 내부는 실제 **`TextButton` (`variant: secondary`, `size: small`, `hasPrefix: false`, `hasSuffix: true`, `underline: false`)** 인스턴스와 우측 이동 화살표를 사용하며 버튼 자체는 Hug·Hug입니다.
+  - [휴대폰 인증 기준 2025:6834](https://www.figma.com/design/zNwpdAWcBMOM5ExkiBUoGn/?node-id=2025-6834)처럼 입력 필드 다음에 해결방법·도움말 등의 보조 버튼이 오는 경우, **`InputField / TextButton`** Vertical Auto Layout 안에 **`InputField` → `TextButton`** 순서로 배치합니다. 조합은 가로 Fill·세로 Hug, **gap 12px (`spacing/lg`)**입니다.
+  - `TextButton` 래퍼는 가로 Fill·세로 Hug, gap 0, 가로 우측 정렬(`counterAxisAlignItems: MAX`), 세로 가운데 정렬입니다. 내부는 실제 **`TextButton` (`variant: secondary`, `size: small`, `hasPrefix: false`, `hasSuffix: true`, `underline: false`)** 인스턴스와 우측 이동 화살표를 사용하며 버튼 자체는 Hug·Hug입니다.
   - **최종 variant 기준**: [휴대폰 인증 2025:7407](https://www.figma.com/design/zNwpdAWcBMOM5ExkiBUoGn/?node-id=2025-7407)의 하단 TextButton `2025:7417`처럼 **인풋 조합 및 박스 아래에 별도 배치하는 TextButton은 `variant: secondary`**를 사용합니다. 앞서 이 패턴에 기록한 `primary`는 `secondary`로 교정합니다. 박스의 기존 간격·정렬은 유지하며 버튼 크기는 최신 small 기준을 적용하고, 박스 아래에도 InputField 조합의 간격·크기를 일괄 복제하지 않습니다. InputField 내부의 버튼과 독립 CTA에는 이 규칙을 일괄 적용하지 않습니다.
   - 상위 Container에서 `Title / Page`와 이 조합 사이 간격은 24px (`spacing/3xl`)입니다. InputField 내부 타이머·다시받기 등의 기존 속성과 기획 문구는 유지합니다. 입력 필드 뒤의 보조 이동 버튼 패턴이며, 독립 CTA나 InputField 내부 버튼까지 일괄 변경하지 않습니다.
 
@@ -1028,11 +1034,9 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
   - 예시: 단일 InputField를 감쌀 경우 -> **`InputField`**, 단일 Accordion을 감쌀 경우 -> **`Accordion`**
   - [여권만료일 입력 2141:10091](https://www.figma.com/design/zNwpdAWcBMOM5ExkiBUoGn/?node-id=2141-10091)처럼 단일 InputField를 감싸는 오토레이아웃은 **`InputField > InputField`**(바깥 Auto Layout / 안쪽 원본 컴포넌트)로 명명합니다. 이 경우 `InputField Group`은 잘못된 이름이며, 이름 교정 시 기존 계층·패딩·크기·컴포넌트 속성은 유지합니다.
 
-#### 3. 버튼 영역 오토레이아웃 규칙 (`Button Area`)
-- `## BODY` 영역 내에서 `BoxButton`, `Pagination / Basic` (더보기) 또는 기타 일반 버튼 컴포넌트가 배치될 경우:
-  - 오토레이아웃 프레임명: **`Button Area`**
-  - 간격: Auto Layout **`gap: 0px`** 지정
-  - 정렬: 기획서 와이어프레임에 따라 **`align center`** 또는 **`align right`**로 정렬 속성 설정
+#### 3. 버튼 컴포넌트와 동일명으로 Auto Layout 래핑
+- 본문에 배치하는 단일 버튼은 실제 컴포넌트와 같은 이름으로 감쌉니다. `BoxButton` 프레임 > 실제 `BoxButton`, `TextButton` 프레임 > 실제 `TextButton`, `Pagination / Basic` 프레임 > 실제 `Pagination / Basic`을 사용합니다.
+- 단일 래퍼 gap0과 기존 center/right 정렬·패딩·Hug/Fill을 보존합니다. 복수 반복과 상위 복합 조합명은 기존 일반 규칙을 적용합니다. DS 원형 내부의 전용 레이어는 재명명하지 않습니다.
 
 #### 4. 체크박스 및 라디오 컴포넌트 규칙
 - **CheckBox**: 항상 오토레이아웃 프레임 **`CheckBox`** (Auto Layout **`gap: 0px`**)로 감쌉니다. (종속 하위 항목은 **`CheckSub`** 유지)
@@ -1062,7 +1066,7 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
   - **InputField, SelectButton 등 밑에 Infobox / Card가 위치할 때**: 두 요소 사이 간격은 Auto Layout **`gap: 20px` (`2xl` 토큰)**을 적용합니다.
   - **Infobox / Card 내부 단일 항목 텍스트 규칙 (2026-10-21 재확정)**: 항목이 단 1개인 경우, 기획서상 불릿으로 표기되어 있거나 기존 화면에 `TextList / Unordered` 하나로 들어가 있더라도 불릿 없는 일반 `Text > Content`로 구성합니다. 타이포그래피 스타일은 **`Dynamic/Body/xs∙14∙Light`**, 컬러는 **`text/neutral/tertiary`**를 적용합니다. 문구·줄바꿈·변수 연결은 보존합니다. 복수 항목의 불릿 및 인포박스 밖 `Title / Section` 다음 단일 TextList 유지 예외와 혼동하지 않습니다.
 - **입력 폼 항목 추가 버튼 패턴**:
-  - 입력 폼 형태에서 사용자가 항목을 추가할 수 있는 구조인 경우, 마지막 입력 항목 바로 아래에 `Button Area` 또는 **`BoxButton (variant: tertiary, size: medium)`**을 배치하고, 위 항목과의 간격은 Auto Layout **`gap: 24px` (`3xl` 토큰)**을 적용합니다.
+  - 입력 폼 형태에서 사용자가 항목을 추가할 수 있는 구조인 경우, 마지막 입력 항목 바로 아래에 동일명 Auto Layout으로 감싼 **`BoxButton (variant: tertiary, size: medium)`**을 배치하고, 위 항목과의 간격은 Auto Layout **`gap: 24px` (`3xl` 토큰)**을 적용합니다.
 - **체크박스 아이템 및 서브 항목 패턴 (CheckBox & CheckSub)**:
   - `CheckBox`는 항상 **`CheckBox`** (Auto Layout **`gap: 0px`**) 프레임으로 감쌉니다.
   - 체크박스 선택 시 펼쳐지는 하위 종속 항목들은 **`CheckSub`** 오토레이아웃으로 감싸고:
@@ -1115,7 +1119,7 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
 - **기획별 Grid 수정**: **Slot 안의 `Grid` 오토레이아웃**에서 행·열 수, 아이템 수·배치 순서, 열 너비와 간격을 기획에 맞춰 조정합니다. 기준 화면의 1행 2열을 모든 화면에 고정 적용하지 않습니다. 실제 `layoutMode: GRID`를 유지하며, 행 자동 확장(`gridAutoTracks: ROWS`)을 쓰는 경우 열 수와 아이템 수에 따라 행 수가 결정되도록 합니다.
 - **현재 승인 예시**: `GridButton (variant: primary, type: grid)` / Grid **1행 2열**, 동일한 Fill 열 2개, 가로 Fill·세로 Hug, 행·열 gap **8px (`spacing/md`)**, 선택지 순서는 모바일 주민등록증 → 모바일 운전면허증입니다. 이 수치는 현재 기획의 예시이며 다른 기획에서는 Grid 구성을 다시 맞춥니다.
 - **상태·내용**: 기획의 기본 선택 여부, disabled/pressed/selected 상태, 레이블·보조 레이블·아이콘을 원형의 공개 속성으로 매핑합니다. 현재 예시는 `Item / Vertical (variant: primary, selected: false)` 2개이며 기획대로 초기 CTA 비활성을 유지합니다. 서체·변수·아이콘 컴포넌트 연결을 보존합니다.
-- **조합 네이밍**: 하단 별도 Button Area와 묶는 경우 상위 래퍼는 **`GridButton / Button Area`**로 명명합니다. 내부 GridButton과 Slot·Grid·아이템의 원형 이름은 유지합니다.
+- **조합 네이밍**: 하단 별도 버튼은 실제 버튼 컴포넌트와 동일명으로 감싸고, GridButton과의 상위 조합명은 실제 두 자식에 따라 판정합니다. 내부 GridButton·Slot·Grid·아이템의 원형 이름은 유지합니다.
 
 #### 1. 액션 포함형 카드: `Card / Surface`
 
@@ -1128,7 +1132,7 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
   - 참조에서는 Card 원형 직계의 기본 Affix는 숨김 상태로 남고, Slot의 Body 안에 같은 원형의 Affix가 노출됩니다. 새 제작에서도 최신 라이브러리 원형을 가져와 Body에서 사용하고 **카드당 실제 노출되는 Affix는 1개만** 둡니다. 기본 숨김 Affix까지 켜서 두 개를 노출하지 않습니다. 원형을 detach하거나 라디오 도형을 직접 그리지 않습니다.
   - Card의 `select/disabled`와 Body Affix 안 `Item / Radio`의 `checked/disabled/invalid`를 기획 상태에 맞춰 대응시킵니다. 선택·미선택 모두 같은 Body 계층과 Auto 배치를 사용하며 기존 문구·스타일·변수·공개 속성·컴포넌트 연결을 보존합니다. 최종 실제 부모·Position 해제·가시성·노출 수·상태 일치를 검수합니다.
 - **적용 조건**: 위 GridButton 버튼형 선택지에 해당하지 않는 박스에서 **이체·상세 이동 버튼, 체크박스·라디오 등 복합 선택 요소가 있거나 박스 전체가 이동·선택의 동작 대상**인 경우 사용합니다. 푸터 버튼 유무만으로 판단하지 않습니다. 상품 선택, 계좌 선택, 항목 선택 등이 이에 해당합니다.
-- **동작의 경계**: `Data Block` 바깥의 형제 `Button Area`에 수정 버튼 등이 있어도 박스 자체가 동작하지 않으면 `Data Block`을 유지합니다. 데이터 표시만 하는 박스에 임의의 이동·선택 동작을 추가하여 Card로 바꾸지 않습니다.
+- **동작의 경계**: `Data Block` 바깥의 형제 동일명 버튼 래퍼에 수정 버튼 등이 있어도 박스 자체가 동작하지 않으면 `Data Block`을 유지합니다. 데이터 표시만 하는 박스에 임의의 이동·선택 동작을 추가하여 Card로 바꾸지 않습니다.
 - **푸터 버튼형 계층 구조 예시** (선택·상세 이동형은 해당 원본 variant/공개 속성 및 Slot 구조를 따르며 불필요한 Footer를 추가하지 않음):
   1. **`Header`**: 상단에 위치하며, 기획/필요에 따라 **`badge`** 노출
   2. **`Body`**:
@@ -1183,7 +1187,7 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
 
 #### 5. 사용자 승인 Figma 예시 (2026-10-15 확인)
 - [동작형 Card / Surface — 계좌 선택·이체](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=2659-18345): 박스 `2659:18395`, `2661:26306`.
-- [정보 표시형 Data Block — 부모님 기본정보](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=2659-18558): 박스 `2659:18577`; 외부 수정 버튼은 형제 `Button Area`에 위치합니다.
+- [정보 표시형 Data Block — 부모님 기본정보](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=2659-18558): 박스 `2659:18577`; 외부 수정 버튼은 형제 동일명 버튼 래퍼에 위치합니다.
 - [아웃라인형 Text Box — 한국어 상담센터](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=2659-18992): 박스 `2659:19033`.
 - [회색 배경·무테형 Text Box — 아웃라인 Data Block과 함께 배치](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=2659-19168): 박스 `2659:19188`; Fill `surface/neutral/tertiary-muted`, `strokes: []`.
 
@@ -1230,7 +1234,7 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
   - **InputField 연속 배치**: 단일 오토레이아웃 프레임(`InputField Group`)으로 묶고, 내부 간격은 Auto Layout **`gap: 24px` (`3xl` 토큰)**을 적용합니다.
   - **Card / Surface 또는 Data Block 연속 배치**:
     - 카드들이 열거될 경우 각각 **`Card Group`** 또는 **`Data Block Group`**으로 그룹핑하고 내부 간격은 Auto Layout **`gap: 12px` (`lg` 토큰)**을 적용합니다.
-    - **더보기 버튼 연계**: `Card Group` 또는 `Data Block Group` 바로 다음에 더보기 컴포넌트(`Pagination / Basic`)가 위치할 경우, 더보기 컴포넌트를 **`Button Area`**로 감싸고, 그룹과 `Button Area` 사이의 간격은 Auto Layout **`gap: 20px` (`2xl` 토큰)**을 적용합니다.
+    - **더보기 버튼 연계**: `Card Group` 또는 `Data Block Group` 바로 다음에 더보기 컴포넌트(`Pagination / Basic`)가 위치할 경우, 더보기 컴포넌트를 **동일명 `Pagination / Basic` Auto Layout**으로 감싸고, 그룹과 해당 래퍼 사이의 간격은 Auto Layout **`gap: 20px` (`2xl` 토큰)**을 적용합니다.
   - **List 컴포넌트 패딩 예외**:
     - `List` 컴포넌트가 `Container` 내부로 들어올 때, `List` 자체에 기본 설정되어 있는 **좌우 패딩(padding-left, padding-right) 값은 `0px`로 재설정**합니다.
   - **일반 본문 TextList 연속 배치**:
@@ -1532,14 +1536,14 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
 - **`InputField Group`과 일반 `TextList` 사이 간격**: 내부 Auto Layout **`gap: 24px` (`3xl`)** 적용
 - **`InputField`와 부가설명 `TextList` 사이 간격**: 내부 Auto Layout **`gap: 12px` (`lg`)** 적용
 - **`InputField`, `SelectButton` 등과 하단 `Infobox / Card` 사이 간격**: Auto Layout **`gap: 20px` (`2xl`)** 적용
-- **버튼 영역 (`Button Area`) 속성**: Auto Layout **`gap: 0px`**, 필요에 따라 **`align center`**, **`align right`** 적용
-- **입력 폼 하단 항목추가 버튼 (`Button Area` 또는 `BoxButton`)과 상단 항목 간격**: Auto Layout **`gap: 24px` (`3xl`)** 적용
+- **동일명 버튼 래퍼 속성**: Auto Layout **`gap: 0px`**, 필요에 따라 **`align center`**, **`align right`** 적용
+- **입력 폼 하단 항목추가 버튼 (`BoxButton` 래퍼)과 상단 항목 간격**: Auto Layout **`gap: 24px` (`3xl`)** 적용
 - **조회 컨트롤 그룹 (`SegmentedControl / Contents`) 내부 간격**: Auto Layout **`gap: 12px` (`lg`)** 적용
 - **`TextList (size: 14, depth: 1)` + `TextList` 결합 간격**: 내부 Auto Layout **`gap: 8px` (`md`)** 적용
 - **`Table Group` 내부 간격**: Auto Layout **`gap: 1px` (`3xs` 토큰)** 적용
 - **`TextList Group` 내부 간격 (복수 TextList 결합 시)**: 내부 Auto Layout **`gap: 8px` (`md` 토큰)** 적용
 - **정보성 카드 `Data Block` (액션 미포함) 내부 간격**: 프레임 Auto Layout **`gap: 16px` (`xl` 토큰)**, 내부 `DataList`를 묶는 `DataList Group` 간격은 Auto Layout **`gap: 12px` (`lg` 토큰)** 적용
-- **`Card Group` 또는 `Data Block Group`과 하단 더보기(`Pagination / Basic`) 사이 간격**: 더보기 컴포넌트를 `Button Area`로 감싸고 둘 사이 간격은 Auto Layout **`gap: 20px` (`2xl` 토큰)** 적용
+- **`Card Group` 또는 `Data Block Group`과 하단 더보기(`Pagination / Basic`) 사이 간격**: 더보기 컴포넌트를 동일명 Auto Layout으로 감싸고 둘 사이 간격은 Auto Layout **`gap: 20px` (`2xl` 토큰)** 적용
 - **`Title / Element` + CheckBox 그리드 간격**:
   - Grid 적용 시: **`gap between columns: 20px` (`2xl`)**, **`gap between rows: 20px` (`2xl`)** 적용
   - 긴 텍스트 (Vertical) 적용 시: Auto Layout **`gap: 20px` (`2xl`)** 적용
@@ -1635,7 +1639,7 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
   - **Divider 숨김**: Accordion 내부의 divider는 항상 숨김 처리
   - **최종 승인 기준 (2026-10-20)**: `2075:2064` 하단처럼 `hasPrefix: true` + `solid-info-circle`, `expanded: true`, 본문 TextList size14 / 목록 항목 gap8px를 적용합니다. 제목별 구획 사이20px·Element→본문8px는 최신 명세를 따릅니다. 외부 Divider는 제거하고 내부 Divider도 숨깁니다.
   - **아이콘·본문·버튼 최종 기준 (2026-11-11)**: `solid-info-circle`의 Vector Fill은 `icon/neutral/secondary`(key `a4f21a3df17c7c591e78cfe160ccb895c3644489`)를 연결하고 노출합니다. primary 컬러로 덮어쓰지 않습니다. 참조5224:7783 삭제 후에도 이 토큰을 사용합니다.
-  - 본문 TextList가 복수면 `TextList Group`(Vertical / Fill·Hug / AUTO / gap **8px**, `spacing/md`)으로 묶습니다. 그 아래 `Button Area`가 있으면 두 형제 사이 **12px**(`spacing/lg`)을 적용합니다. Slot 전체 gap8로 버튼 경계를 처리하지 않습니다. `Button Area` 내 TextButton은 **variant secondary / size xsmall**, 우측 정렬이며 문구·아이콘·밑줄은 해당 기획을 따릅니다.
+  - 본문 TextList가 복수면 `TextList Group`(Vertical / Fill·Hug / AUTO / gap **8px**, `spacing/md`)으로 묶습니다. 그 아래 `TextButton`가 있으면 두 형제 사이 **12px**(`spacing/lg`)을 적용합니다. Slot 전체 gap8로 버튼 경계를 처리하지 않습니다. `TextButton` 내 TextButton은 **variant secondary / size xsmall**, 우측 정렬이며 문구·아이콘·밑줄은 해당 기획을 따릅니다.
   - 그룹핑 간격: Auto Layout **`gap: 0px`**
 
 ---
@@ -1674,7 +1678,7 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
    - `SelectButton`은 간결한 항목일 경우 `word`, 그렇지 않을 경우 `sentence` 타입을 적용합니다.
    - 안내 문구는 위치에 따라 `Card / Surface` 다음은 `Infobox / Basic`, 입력 폼 내는 `Infobox / Solid (size: medium)`, 인풋 하단 배치는 `gap: 20px`의 `Infobox / Card`로 매핑합니다.
    - `Infobox / Card`의 단일 항목은 불릿을 생략하고 `Dynamic/Body/xs∙14∙Light`, `text/neutral/tertiary`로 적용합니다.
-   - 본문 내 버튼 요소 및 더보기(`Pagination / Basic`)는 **`Button Area` (gap: 0px, align center/right)** 오토레이아웃 프레임으로 배치합니다.
+   - 본문 버튼과 더보기(`Pagination / Basic`)는 실제 컴포넌트와 동일명의 Auto Layout 래퍼로 배치합니다. 예: `BoxButton > BoxButton`, `Pagination / Basic > Pagination / Basic`. gap0과 기존 center/right 정렬을 유지합니다.
    - 조회 컨트롤 그룹은 `SegmentedControl / Contents (gap: 12px)`으로 묶습니다.
    - `CheckBox`는 `CheckBox (gap: 0)` 및 하위 `CheckSub (gap: 20px, padding: 16px 0 12px / 마지막 16px 0 0)`으로 감쌉니다.
    - 단독 컴포넌트(`StepIndicator`, `Tab` 등)라도 반드시 `Container [순번]`으로 감싸며, Figma 기본 10px gap은 0으로 제거합니다.
@@ -1699,7 +1703,7 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
      - **버튼형 선택지**: `GridButton` 실제 인스턴스를 우선 사용하고 Slot 내부 Grid의 행·열·아이템 수와 순서를 기획에 맞게 조정합니다. `2074:1554`의 1행 2열을 전역 고정하지 않습니다.
      - **액션 포함형**: `Card / Surface` 사용 (버튼/액션이 들어갈 때만 한정). 푸터 버튼형의 예시는 `Header (badge)` + `Body` 내 `Groups (gap: 16px)` > `Group (Card / Body / Group-A: titleMedium)` + `Group (vertical, gap: 12px, Card / Body / Group-C: textList)` + `Footer (Card / Footer / Button: buttonGroup)`. 상세 이동·선택형에 이 Footer 구조를 강제하지 않고 원본 variant/공개 속성·Slot을 따릅니다.
      - **액션 미포함형 (정보성 카드)**: **`Data Block`** 오토레이아웃 프레임(`border: stroke/md`, `border-color: border/neutral/secondary-muted`, `radius: 20px`, `padding: 20px`, `gap: 16px`) 구축. 상단에 `Title` 오토레이아웃 프레임 내 타이틀(`font-size/body/md`, `text/neutral/primary`) 배치 + 하단에 `DataList Group` 오토레이아웃 프레임(`gap: 12px`) 내 `DataList (layout: split, size: 14, hasDivider: false)` 배치
-     - **동작 판정**: Footer 버튼 외에 상세 이동·이체·체크·라디오·박스 전체 선택도 Card에 해당합니다. 외부 형제 `Button Area`의 버튼만으로 Data Block을 Card로 바꾸지 않습니다. 상태 Label만 있는 경우도 자동으로 Card에 해당하지 않습니다.
+     - **동작 판정**: Footer 버튼 외에 상세 이동·이체·체크·라디오·박스 전체 선택도 Card에 해당합니다. 외부 형제 동일명 버튼 래퍼의 버튼만으로 Data Block을 Card로 바꾸지 않습니다. 상태 Label만 있는 경우도 자동으로 Card에 해당하지 않습니다.
      - **설명·안내형**: 기존 Infobox로 정의되지 않은 설명·주의·상태 메시지는 **`Text Box`**로 직접 구성합니다. 참조 패딩 20px, 내부 gap 16px, 라운드 14px를 각각 DS 토큰으로 연결합니다.
      - **스타일 선택**: 아웃라인 경계가 반복·중첩되면 `surface/neutral/tertiary-muted` + border 제거 형태를 우선 고려합니다. 역할과 스타일을 혼동하지 않고 주변 위계·밀도·가독성으로 선택합니다. Data Block의 승인된 부모님 기본정보 패턴은 내부 gap 20px를 적용합니다.
    - **링크 리스트 패턴**: 제6절의 서브 메인 최종 규칙을 따릅니다. 첫 Container 상16·외곽 좌우0, 내부 좌우20·제목↔목록16, 모든 구획의 List/1px Divider 전후8,10px 구획선 전24·후32, 마지막 Container 하32입니다. 종전 목록 gap4/0·구획 뒤 상24·중간 하16을 적용하지 않습니다.
@@ -1723,11 +1727,11 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
      - 3개 이상 요소 그룹핑: `[첫 번째 컴포넌트] / Contents` (예: `Title / Contents`)
      - 복수 열거 컴포넌트: `[컴포넌트명] Group` (예: `InputField Group`, `Accordion Group`, `Radio Group`, `TextList Group`, `Table Group`, `Account Group`, `Card Group`, `Data Block Group` 등)
      - 단수 컴포넌트 래핑(패딩 목적 등): `[컴포넌트명]` 단독 (예: `InputField`, `Accordion`)
-     - 버튼 영역: **`Button Area`** (Auto Layout `gap: 0px`, `align center` / `align right`)
+     - 버튼 래퍼: **실제 컴포넌트와 동일명** (Auto Layout `gap: 0px`, `align center` / `align right`)
      - 일반 텍스트 래핑: **`Text`** (Auto Layout `gap: 0px`)
      - 기본 그룹: Title Case 영문 (`Group`, `Groups`, `Container Title`, `Card`, `Data Block`, `CheckBox`, `CheckSub`, `Feedback` 등)
    - 연속된 `InputField`는 `InputField Group`으로 묶고 `gap: 24px` (`3xl`)을 적용하며, 상위 `Title / Section`과 `gap: 16px` (`xl`)으로 묶어 `Title / InputField`를 구성합니다.
-   - `Card / Surface` 및 `Data Block`은 각각 열거 시 `Card Group` / `Data Block Group` (`gap: 12px`, `lg`)으로 묶고, 하단 더보기(`Button Area`)와의 간격은 `gap: 20px` (`2xl`)을 적용합니다.
+   - `Card / Surface` 및 `Data Block`은 각각 열거 시 `Card Group` / `Data Block Group` (`gap: 12px`, `lg`)으로 묶고, 하단 더보기(`Pagination / Basic` 래퍼)와의 간격은 `gap: 20px` (`2xl`)을 적용합니다.
    - 일반 본문 `TextList`는 `gap: 12px` (`lg`), 바텀시트 일반 `List`는 `gap: 8px` (`md`), 계좌 선택 `List`는 `gap: 4px` (`xs`)으로 그룹핑합니다.
    - `Table Group`은 `gap: 1px` (`3xs`), 복수 `TextList / Unordered`는 `TextList Group (gap: 8px)`으로 구조화합니다.
 5. **토큰 기반 간격 검증**: 섹션 7에 정의된 간격 규칙(0px, `3xs`, `md`, `lg`, `xl`, `2xl`, `3xl`, `5xl`, `6xl`, `7xl`, `8xl` 등)이 오토레이아웃의 gap 및 Body padding에 올바르게 매핑되었는지 최종 확인 후 결과물을 출력합니다.
@@ -1739,3 +1743,4 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
 - Item / Vertical은 variant primary, selected는 실제 선택 상태, disabled/pressed false, hasIcon/hasSubLabel false. 숫자 라벨은 `Dynamic/Body/Numeric/2️⃣ xs∙14∙SemiBold`(key `3dac8340ea77d93f17bd05b66ebfd2e45c62ef73`)와 변수 연결을 보존한다.
 - GridButton key `e48a66fa51b31fd8e86b1703a35f07c07e3373e0`, 미선택 Item key `291367f54029e6b11c4ca9550c83816ca72bffe1`, 선택은 공개 selected 옵션을 사용한다. 원본 참조 삭제 시에도 명세를 사용하되 컴포넌트는 최신 라이브러리에서 import한다.
 - BottomSheet는 hasStickyButton false·hasScrollDim false, Header 제목·닫기 노출/handle 비노출. Slot 좌우20px·하단20px, Container padding0. Grid와 Slot·Container·BottomSheet 높이는 Hug로 연결해 모든 항목을 노출한다. 화면390×844 Fixed, Dimmed/StatusBar만 Absolute, BottomSheet/HomeIndicator AUTO, HomeIndicator elevated Fill 노출을 유지한다.
+
