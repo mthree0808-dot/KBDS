@@ -107,6 +107,18 @@ export function auditScreen(snapshot, contract = {}, rules) {
   if (reachable.size !== items.length) fail('SNAPSHOT_TREE', root, '루트와 연결되지 않은 노드 또는 순환 계층이 있습니다');
   if (errors.length) return {status: 'BLOCKED', errors, checked, ruleVersion: rules?.version};
   const roots = kids(root);
+  const noticePaths = contract.screenWideNoticePaths ?? [];
+  if (!Array.isArray(noticePaths)) fail('CONTRACT',root,'screenWideNoticePaths는 실제 경로 배열입니다');
+  for (const path of Array.isArray(noticePaths) ? noticePaths : []) {
+    if (!Array.isArray(path) || !path.length || path.some(p=>typeof p!=='string'||!p)) {fail('CONTRACT',root,'하단 전체 안내의 실제 경로가 필요합니다');continue;}
+    const n=one(path), spec=rules.screenWideNotice;
+    if (!n) continue;
+    if (!spec || n.type!=='INSTANCE' || n.name!==spec.name || n.component?.key!==spec.componentKey) {fail('SCREEN_WIDE_NOTICE_COMPONENT',n,'하단 전체 안내는 native Infobox / Basic medium/info를 사용합니다');continue;}
+    if (!visible(n) || n.componentProperties?.size?.value!==spec.size || n.componentProperties?.status?.value!==spec.status || n.componentProperties?.[spec.prefixProperty]?.value!==true) fail('SCREEN_WIDE_NOTICE_PROPS',n,'하단 전체 안내는 노출·medium/info·hasPrefix true입니다');
+    if (n.layoutSizingHorizontal!=='FILL'||n.layoutSizingVertical!=='HUG') fail('SCREEN_WIDE_NOTICE_SIZING',n,'하단 전체 안내는 가로 Fill / 세로 Hug입니다');
+    if (!items.some(i=>i.type==='INSTANCE'&&i.name===spec.iconName&&visible(i)&&within(i,a=>a.id===n.id))) fail('SCREEN_WIDE_NOTICE_ICON',n,'하단 전체 안내의 정보 아이콘을 노출합니다');
+    checked.push({kind:'screen-wide-notice',nodeId:n.id});
+  }
   if(contract.firstContainerRole!==undefined&&!['feedback','top-icon'].includes(contract.firstContainerRole))fail('CONTRACT',root,'firstContainerRole은 feedback 또는 top-icon입니다');
   const insetOverrides=contract.containerInsetOverrides??[];
   if(!Array.isArray(insetOverrides))fail('CONTRACT',root,'containerInsetOverrides는 승인 경로·값·근거 배열입니다');

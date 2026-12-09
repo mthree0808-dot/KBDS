@@ -1625,6 +1625,12 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
 - **간격 계층 검수**: BODY **40px** → 복수 `Title / DataList Group` 사이 **32px** → `Title`과 `DataList Group` 사이 **16px** → Title 내부 및 DataList 목록 내부 각각 **12px**를 서로 구분합니다. 데이터 영역 전체를 하나의 12px gap으로 평탄화하지 않습니다.
 
 #### 특수 공지 및 상태별 컴포넌트 규칙
+- **하단 화면 전체 안내 (2026-12-09 사용자 교정)**:
+  - 화면 하단에서 모든 입력·내용을 포괄하는 안내 문구는 **`Infobox / Basic`**, **`size: medium`, `status: info`, `hasPrefix: true`**로 배치합니다. 정보 아이콘과 라이브러리 원형의 서체·색상·내부 구조를 유지하며 가로 Fill / 세로 Hug로 사용합니다.
+  - 승인 예시: [2116:20927](https://www.figma.com/design/Ef9xyFrjZuUdaypAmgRS00/?node-id=2116-20927). PIN 변경 화면의 유출 주의 문구가 해당합니다. 기획 문구는 유지하고 줄바꿈만 가독성에 맞게 조정합니다.
+  - 기존 하단 Container의 좌우20px·마지막 하단32px 및 앞 콘텐츠와24px를 유지합니다. 별도의 TextList 불릿으로 재현하지 않습니다.
+  - 안내의 적용 범위가 화면 전체인 경우 이 규칙을 아래의 일반 위치별 안내·공지 카드 규칙보다 우선합니다. 특정 필드에만 속한 설명, 별도 공지 카드, 제목 있는 알려드립니다는 각 전용 규칙을 유지합니다.
+  - 의미 범위는 기획 대조로 직접 판정하고, 해당 노드의 실제 경로를 `contract.screenWideNoticePaths`에 지정하여 컴포넌트 연결·옵션·아이콘·Fill/Hug를 자동 검사합니다. 문구나 하단 위치만으로 자동 분류하지 않습니다.
 - **Title / Page 직후 단일 공지 문구**:
   - `Title / Page` 다음에 공지 성격의 단일 문구가 나오는 경우 `Infobox / Solid` 컴포넌트 사용
   - Property: **`size: medium`**, `status: warning`, `hasSuffix: false`

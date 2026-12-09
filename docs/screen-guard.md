@@ -188,3 +188,7 @@ Data Block·Data Block Group·Text Box·Text Box Group은 허용된 작성 프�
 
 실제 Dialog 직계 Slot에 TextList Group 또는 TextList / Unordered가 있을 때만 적용한다. Slot의 Item / Slot 형제 구조·gap8 토큰, 복수 그룹의 Vertical·Fill/Hug·AUTO·padding0·gap4 토큰과 실제 TextList 인스턴스·bullet/14/depth1, 본문 segment14px/행간20px·primary 색상 연결을 검사한다. 숫자 서체는 기존 검사를 유지한다. 원형 Marker·들여쓰기·강조·문구·상세 타이포그래피 변수와 긴 문장 시각 검수는 상세 MD 및 실제 경로 계약으로 확인한다. 대표전화 Slot16·일반 본문 및 알려드립니다 목록 규칙에 이 예외를 확대하지 않는다.
 
+# 하단 화면 전체 안내 검사
+
+기획상 화면 전체를 포괄하는 하단 안내는 `contract.screenWideNoticePaths`에 실제 경로 배열을 지정합니다. 예: `[["## BODY", "Container 3", "Infobox / Basic"]]`. 해당 경로의 native Infobox / Basic 연결, medium/info, hasPrefix true, 실제 정보 아이콘 노출, Fill/Hug를 검사합니다. 의미 판정과 문구·줄바꿈의 시각 대조는 직접 검수하며 특정 필드 설명과 공지 카드에는 이 계약을 적용하지 않습니다.
+

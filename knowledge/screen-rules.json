@@ -1,5 +1,13 @@
 {
-  "version": "2026-12-08.1",
+  "version": "2026-12-09.1",
+  "screenWideNotice": {
+    "componentKey": "60126f06b58eb3ba97b652fa948bf72cbe2c0438",
+    "name": "Infobox / Basic",
+    "size": "medium",
+    "status": "info",
+    "prefixProperty": "hasPrefix#955:11",
+    "iconName": "solid-info-circle"
+  },
   "detachedComponents": {
     "allowed": false,
     "includeHidden": true

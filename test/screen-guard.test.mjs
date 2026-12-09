@@ -36,6 +36,25 @@ function textNode(id,value,parentId,extra={}) {
 const add = (s,...items) => {s.items.push(...items);s.total=s.items.length;return s;};
 const check = (s,c={}) => auditScreen(s,c,rules);
 const codes = (s,c={}) => check(s,c).errors.map(e=>e.code);
+test('screen-wide bottom advice preserves native information box and rejects old bullet rendering',()=>{
+ const spec=rules.screenWideNotice, contract={screenWideNoticePaths:[['## BODY',spec.name]]};
+ const s=add(page(),component('advice',spec.name,'body',{component:{key:spec.componentKey},layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG',componentProperties:{size:{value:spec.size},status:{value:spec.status},[spec.prefixProperty]:{value:true}}}),component('advice-icon',spec.iconName,'advice'));
+ assert.equal(check(s,contract).errors.length,0);
+ for(const change of [{type:'FRAME'},{component:{key:'wrong-key'}},{name:'TextList / Unordered'}]) {
+  const bad=structuredClone(s);Object.assign(bad.items.find(n=>n.id==='advice'),change);
+  const c=structuredClone(contract);c.screenWideNoticePaths[0][1]=change.name??spec.name;
+  assert.ok(codes(bad,c).includes('SCREEN_WIDE_NOTICE_COMPONENT'));
+ }
+ s.items.find(n=>n.id==='advice').componentProperties[spec.prefixProperty].value=false;assert.ok(codes(s,contract).includes('SCREEN_WIDE_NOTICE_PROPS'));
+ s.items.find(n=>n.id==='advice-icon').visible=false;assert.ok(codes(s,contract).includes('SCREEN_WIDE_NOTICE_ICON'));
+ s.items.find(n=>n.id==='advice').layoutSizingVertical='FIXED';assert.ok(codes(s,contract).includes('SCREEN_WIDE_NOTICE_SIZING'));
+});
+test('screen-wide advice requires explicit semantic classification and valid paths',()=>{
+ const s=add(page(),component('field-note','TextList / Unordered','body'));
+ assert.equal(check(s).errors.length,0);
+ for(const value of ['bad',[[]],[[1]]])assert.ok(codes(s,{screenWideNoticePaths:value}).includes('CONTRACT'));
+ assert.ok(codes(s,{screenWideNoticePaths:[['missing']]}).includes('REQUIRED_PATH'));
+});
 test('detached frames are rejected after renaming and when hidden or nested',()=>{
  for(const name of ['Data Block','Text Box','Text','Container']){
   const s=add(page(),frames('box',name,'body',{detachedInfo:{type:'library',componentKey:'original-card'}}));
