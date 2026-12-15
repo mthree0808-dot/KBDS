@@ -376,6 +376,19 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (home && (!near(area.paddingTop,home.height) || ['paddingLeft','paddingRight','paddingBottom'].some(p=>!near(area[p],0)) || !near(area.height,root.height-home.height) || home.layoutPositioning!=='AUTO')) fail('DIALOG_AREA_SAFE_AREA',area,'상단 패딩은 HomeIndicator 높이만큼 보정하며 HomeIndicator는 AUTO 흐름입니다');
     }
   }
+  // Ordinary message-only Slots: line wrapping does not determine semantic roles.
+  for(const slot of items.filter(n=>n.type==='SLOT'&&visible(n)&&map.get(n.parentId)?.type==='INSTANCE'&&map.get(n.parentId)?.name==='Dialog')){
+    const content=kids(slot).filter(visible);
+    // Bullet lists and phone-details have separate approved content structures.
+    if(!content.length||content.some(n=>n.name!=='Item / Slot'))continue;
+    const expected=content.length===1?rules.dialogMessage.single:rules.dialogMessage.titleDescription;
+    if(content.length!==expected.length)fail('DIALOG_MESSAGE_COUNT',slot,'일반 문구형 Dialog는 description 하나 또는 title→description 두 개입니다');
+    content.forEach((n,i)=>{
+      if(n.type!=='INSTANCE'||!n.component?.key||n.layoutPositioning==='ABSOLUTE')fail('DIALOG_MESSAGE_COMPONENT',n,'실제 Item / Slot 인스턴스를 Slot 안 일반 흐름에 배치합니다');
+      if(n.componentProperties?.variant?.value!==expected[i])fail('DIALOG_MESSAGE_VARIANT',n,`Item / Slot ${i+1}: variant ${expected[i]??'추가 항목 없음'} 필요`);
+    });
+    checked.push({kind:'dialog-message',nodeId:slot.id,variants:expected});
+  }
   // Item / Slot and a distinct bullet list share the native Dialog Slot.
   for(const slot of items.filter(n=>n.type==='SLOT'&&visible(n)&&map.get(n.parentId)?.type==='INSTANCE'&&map.get(n.parentId)?.name==='Dialog')){
     const flow=n=>kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');

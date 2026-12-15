@@ -47,7 +47,7 @@
 - Title / DataList Group 다음에 Infobox Group 등 독립 박스 UI가 오면 외부 간격32px·spacing/5xl을 적용한다. 데이터/박스 내부 간격·패딩과 분리하며 참조173:3046 삭제 후에도 상세 MD의 독립 명세를 따른다.
 - Popup 내부는 Header/Body/Footer다. 일반 화면은 직계 ## HEADER/## BODY/## FOOTER를 기본으로 하며 사용자 승인 Footer 예외를 따른다. 하단 약관은 `Footer > ConsentFinal / StickyButton` 안에 `ConsentFinal` 래퍼(좌우20px) > 실제 ConsentFinal 인스턴스, 실제 StickyButton을 순서대로 배치한다. 그룹은 Vertical·Fill/Hug·AUTO·padding0·gap24이며 원문 「하단 고정 약관과 CTA의 복합 그룹」을 따른다. 참조4023:518에서는 이 그룹만 기준으로 삼고 다른 영역·문구·선택/버튼 상태는 기획대로 적용한다.
 - 공통 오류·대표전화·응답코드 Dialog는 상세 원문의 최종 틀을 따른다. 루트 직접 중앙 배치·Dialog Fixed320/Hug·안전영역 Absolute, Slot 안 두 Title / Text(상단 gap8 / 하단 gap4)·Slot16·Dialog20을 적용한다. 대표전화와 번호는 단일 Title / Element Text의 KBFG Medium14/primary이며 이전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 폐기한다. 펼친 solid/small Accordion·원형 버튼·실제 기획 문구를 보존한다.
-- Dialog의 Item / Slot 외 불릿 목록은 MD E-1(경계8px·목록4px·본문14px/primary)을 따른다.
+- Dialog: Item / Slot 단일 description·제목/설명 title→description(MD E-0), 불릿 추가 E-1.
 - HomeIndicator elevated Fill은 Dialog에서만 숨기고 다른 화면에서는 노출한다. 바텀시트는 Dimmed·StatusBar만 Absolute, BottomSheet·HomeIndicator는 AUTO다. 오버레이 뒤의 이전 화면을 재현하지 않는다.
 - 알려드립니다는 외부 Divider 없이 항상 펼치고 상단 콘텐츠와24px를 둔다. 중간 데이터가 없는 완료·Feedback 화면도 알려드립니다 앞24px를 적용하며 일반 후속 데이터 간격40px와 구분한다. Feedback hasButton true일 때 내부 BoxButton은 secondary다. solid-info-circle은 icon/neutral/secondary, TextList Group 내부8px·하단 TextButton 래퍼까지12px, 우측 TextButton secondary/xsmall을 적용한다. 긴 약관 전체 노출과 고정 PDF 뷰어는 별도 유형으로 구분하고 상세 MD의 높이·Pagination·Footer 규칙을 따른다.
 - 하단 전체 안내는 원문의 Infobox / Basic 규칙과 `screenWideNoticePaths` 계약을 따른다.

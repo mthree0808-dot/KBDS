@@ -1091,3 +1091,25 @@ test('legacy authored Button Area names fail while native internals and containe
  const container=add(page(),frames('c','Container','body',{paddingTop:24,paddingBottom:32,paddingLeft:20,paddingRight:20,boundVariables:{paddingTop:{id:rules.spacing[24]},paddingBottom:{id:rules.spacing[32]},paddingLeft:{id:rules.spacing[20]},paddingRight:{id:rules.spacing[20]}}}),component('button','BoxButton','c'));
  assert.ok(!codes(container).includes('BUTTON_WRAPPER_NAME'));
 });
+
+function messageDialog(variants) {
+ return snapshot([frames('root','Contents',null),component('dialog','Dialog','root'),frames('slot','Slot','dialog',{type:'SLOT'}),...variants.map((value,i)=>component(`message-${i}`,'Item / Slot','slot',{componentProperties:{variant:{value}}}))]);
+}
+test('ordinary Dialog uses description for a single message even with wrapped text',()=>{
+ const s=messageDialog(['description']);add(s,textNode('sentence','서비스를\n중단하시겠어요?','message-0'));
+ assert.deepEqual(check(s,{screenType:'layout'}).errors,[]);
+ s.items.find(n=>n.id==='message-0').componentProperties.variant.value='title';
+ assert.ok(codes(s,{screenType:'layout'}).includes('DIALOG_MESSAGE_VARIANT'));
+});
+test('ordinary title-description Dialog requires ordered native slots and rejects extras',()=>{
+ assert.deepEqual(check(messageDialog(['title','description']),{screenType:'layout'}).errors,[]);
+ for(const variants of [['description','title'],['title','title'],['description','description'],['title','description','description']])assert.ok(codes(messageDialog(variants),{screenType:'layout'}).some(c=>c.startsWith('DIALOG_MESSAGE_')));
+ for(const mutation of [{type:'FRAME'},{component:null},{layoutPositioning:'ABSOLUTE'}]){
+  const s=messageDialog(['description']);Object.assign(s.items.find(n=>n.id==='message-0'),mutation);
+  assert.ok(codes(s,{screenType:'layout'}).includes('DIALOG_MESSAGE_COMPONENT'));
+ }
+});
+test('hidden placeholder Item Slots are excluded from ordinary Dialog message counts',()=>{
+ const s=messageDialog(['description','title']);s.items.find(n=>n.id==='message-1').visible=false;
+ assert.deepEqual(check(s,{screenType:'layout'}).errors,[]);
+});

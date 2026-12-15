@@ -941,6 +941,14 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
      - 속성: **Position 설정(Absolute Position)하여 최상단에 띄움**
   4. **`HomeIndicator`**: Property **`os: iOS`** 적용, 최하단 배치
 
+### E-0. Dialog 문구 구성별 Item / Slot 사용 (2026-12-15 사용자 확정)
+
+- **단일 문구형**: 별도 제목과 설명 구분 없이 한 문구만 전달하는 Dialog는 `Dialog > Slot > Item / Slot` 한 개를 두고 공개 속성을 **`variant: description`**으로 설정한다. 문장이 시각적으로 여러 줄로 줄바꿈되어도 한 문구형이면 동일하게 적용한다. 단일 문구를 title로 쓰거나 빈 title을 추가하지 않는다.
+- **제목·설명형**: `Dialog > Slot` 안에 실제 `Item / Slot` 인스턴스 두 개를 직계 형제로 배치한다. 첫 번째는 **`variant: title`**, 두 번째는 **`variant: description`**이며 제목 → 설명 순서를 유지한다. 한 Item / Slot의 Text에 둘을 합치지 않는다.
+- **컴포넌트 사용**: 레이어명을 Title·Description으로 바꾸는 대신 실제 Item / Slot의 공개 variant를 변경한다. 인스턴스 연결과 각 variant의 원형 Text Style·서체·변수·Hug 및 기존 Dialog 간격을 보존하며, detach·일반 Text 대체·수동 굵기 변경으로 흉내 내지 않는다. 문구·문장부호·의도된 줄바꿈은 기획을 따른다.
+- **적용 범위**: 일반 문구형 Dialog의 콘텐츠 구성 규칙이다. 불릿이 추가되는 경우 E-1의 별도 목록 구조를, 대표전화·응답코드 Dialog는 전용 Title / Text 구조를 유지한다. 예시 화면의 Dialog Area·버튼 개수·문구·외곽 치수를 새로운 공통 규칙으로 복사하지 않는다.
+- **검수**: 숨김 원형 요소를 제외한 실제 노출 Item / Slot의 개수·순서·공개 variant와 제목/설명 역할을 대조한다. 단순 문구형 Slot의 개수·옵션은 공통 검사에서 확인하며 기획상 역할과 실제 텍스트는 직접 대조한다.
+
 ### E-1. Dialog의 Item / Slot 외 불릿 목록 (2026-11-30 사용자 확정)
 
 - **적용 조건**: Dialog의 제목·일반 설명용 `Item / Slot` 외에 불릿으로 된 안내 목록이 필요한 경우다. 불릿 내용을 Item / Slot의 일반 설명에 합치거나 불릿 문자만 입력한 수동 Text로 대신하지 않는다. 실제 MO `TextList / Unordered`를 사용한다.

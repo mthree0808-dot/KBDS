@@ -1,5 +1,9 @@
 {
-  "version": "2026-12-09.1",
+  "version": "2026-12-15.1",
+  "dialogMessage": {
+    "single": ["description"],
+    "titleDescription": ["title", "description"]
+  },
   "screenWideNotice": {
     "componentKey": "60126f06b58eb3ba97b652fa948bf72cbe2c0438",
     "name": "Infobox / Basic",
