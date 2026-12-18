@@ -1,5 +1,10 @@
 # 계획 및 증거 형식
 
+## 화면 ID·화면명 지정과 재검수 (2026-12-18)
+
+최상위 화면 프레임의 ID·화면명은 [화면 명명 규칙](../screen-naming.md)을 먼저 읽고 적용한다. 기획/디자인 URL의 범위 전체를 실제 기획 화면과 대응시키며, 상태·파생 화면·dialog·공통 명칭과 원문 충돌을 구분한다. 이 작업의 상세 기준은 해당 문서에서 관리하며 아래 과거 아트보드 명명 예시보다 우선한다. 명칭만 바꾸는 요청은 신규 제작 절차로 시작하지 않고 기존 본문·서체·배치·컴포넌트·계층을 보존한다.
+
+
 `init`은 빈 계획을 만듭니다. 다음은 형식 예시이며 실제 ID·해시는 원본을 읽어 채워야 합니다. 예시를 그대로 제작에 사용하지 않습니다.
 
 상단 Feedback + 후속 데이터가 있는 완료 화면의 reason에는 D18·D19와 승인 참조 `2668:26353`을 연결합니다. BODY padding `40px 20px 32px`, BODY gap 40px, 반복 `Title / DataList Group` 간 32px, `Title`↔`DataList Group` 간 16px, Title 내부와 DataList 목록 내부 각각 12px를 해당 부모별로 기록합니다. `Title`은 Vertical Auto Layout이며 `Title / Element` + `Divider / Horizontal (thickness:1px,variant:primary,length:full)`을 감쌉니다. Container·하위 그룹 패딩 0, DataList의 `hasDivider:false`와 각 토큰 key도 기록하고, 데이터 영역을 단일 12px gap 구조로 평탄화하지 않습니다.

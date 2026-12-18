@@ -1,5 +1,10 @@
 # 디자이너 규칙의 적용과 검수
 
+## 화면 ID·화면명 지정과 재검수 (2026-12-18)
+
+최상위 화면 프레임의 ID·화면명은 [화면 명명 규칙](../screen-naming.md)을 먼저 읽고 적용한다. 기획/디자인 URL의 범위 전체를 실제 기획 화면과 대응시키며, 상태·파생 화면·dialog·공통 명칭과 원문 충돌을 구분한다. 이 작업의 상세 기준은 해당 문서에서 관리하며 아래 과거 아트보드 명명 예시보다 우선한다. 명칭만 바꾸는 요청은 신규 제작 절차로 시작하지 않고 기존 본문·서체·배치·컴포넌트·계층을 보존한다.
+
+
 ## 버튼 래퍼는 실제 컴포넌트와 동일명 사용 (2026-12-08 사용자 정정)
 
 - 단일 버튼을 정렬·배치용 Auto Layout으로 감쌀 때 `Button Area`라는 공통 이름을 사용하지 않고 **실제 컴포넌트명과 동일하게** 명명한다. 예: `BoxButton` 프레임 > `BoxButton` 인스턴스, `TextButton` 프레임 > `TextButton` 인스턴스, `Pagination / Basic` 프레임 > `Pagination / Basic` 인스턴스.
@@ -375,7 +380,7 @@ Figma의 실제 component key, Component Properties 정의, variable/style key�
 
 |규칙 ID|적용 상황|필수 확인|
 |---|---|---|
-|D01|화면 이름|화면 주변의 페이지 ID 영역까지 읽어 해당 화면과 연결. ID가 있으면 `실제페이지ID_화면명`(예: `F730_화면명`), 공란이면 기존 `화면ID_화면명` 유지. 기획서 `{…}` 명칭을 사용. 요구사항 ID·상위 프레임명·화면명·주석의 숫자/약어를 페이지 ID로 추정하지 않으며 `-`는 공란으로 처리. 미확인은 공란으로 단정하지 않고 명시|
+|D01|화면 이름|[화면 명명 규칙](../screen-naming.md)을 적용. 대응 기획서 원문 ID·공식 화면명을 확인하고 상태·파생·dialog·사용자 지정 공통 명칭을 구분한다. 원문 충돌·공란·미확인을 구분하고 임의 ID를 추정하지 않는다. 임시 접두어 0개와 기획 매핑 정확성을 각각 검증한다.|
 |D02|일반/완료 화면|폭 390, Vertical. 내용이 844 이내이면 화면 높이 Fixed 844 + BODY Fill. 초과하면 화면 높이 Hug + BODY Hug|
 |D03|일반/완료 루트 및 Popup 적용 판별|직계 자식 `## HEADER`, `## BODY`, `## FOOTER`, 모두 Vertical Auto Layout. 일반 화면 전체를 Popup으로 감싸면 FAIL. Popup은 기획 페이지 형태 또는 사용자 명시 지시에서 풀팝업이 확인된 경우만 허용하며 iOS·인증/PIN·X 버튼·기존 템플릿만으로 추정하지 않음. StatusBar는 일반 화면 HEADER 안에 배치|
 |D04|HEADER / FOOTER|HEADER: StatusBar → AppBar. FOOTER: CTA 있으면 StickyButton → HomeIndicator, 없으면 HomeIndicator만|
