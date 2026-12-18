@@ -1048,20 +1048,20 @@ test('restored box frames support direct single DataList and repeated groups wit
 
 function dialogBulletFixture(count=2){
  const size={layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG'},gap=n=>({itemSpacing:n,boundVariables:{itemSpacing:{id:rules.spacing[n]}}});
- const s=snapshot([frames('root','Contents',null),component('dialog','Dialog','root'),frames('slot','Slot','dialog',{type:'SLOT',...size,...gap(8)}),component('title','Item / Slot','slot',{componentProperties:{variant:{value:'title'}}})]);
- if(count>1)add(s,frames('bullets','TextList Group','slot',{...size,...gap(4)}));
- for(let i=0;i<count;i++)add(s,component('bullet'+i,'TextList / Unordered',count>1?'bullets':'slot',{...size,componentProperties:{variant:{value:'bullet'},size:{value:'14'},depth:{value:'1'}}}),textNode('bullet-text'+i,'불릿 안내 문구','bullet'+i,{name:'Text',fills:fill(rules.colors.primary),segments:[{characters:'불릿 안내 문구',fontName:{family:'KBFG Text',style:'Light'},fontSize:14,lineHeight:{unit:'PIXELS',value:20},textStyleId:'style'}]}));
+ const s=snapshot([frames('root','Contents',null),component('dialog','Dialog','root'),frames('slot','Slot','dialog',{type:'SLOT',...size,...gap(20)}),frames('message','Item / TextList Group','slot',{...size,...gap(8)}),component('title','Item / Slot','message',{componentProperties:{variant:{value:'title'}}})]);
+ add(s,frames('bullets','TextList Group','message',{...size,...gap(4)}));
+ for(let i=0;i<count;i++)add(s,component('bullet'+i,'TextList / Unordered','bullets',{...size,componentProperties:{variant:{value:'bullet'},size:{value:'14'},depth:{value:'1'}}}),textNode('bullet-text'+i,'불릿 안내 문구','bullet'+i,{name:'Text',fills:fill(rules.colors.tertiary),segments:[{characters:'불릿 안내 문구',fontName:{family:'KBFG Text',style:'Light'},fontSize:14,lineHeight:{unit:'PIXELS',value:20},textStyleId:'style'}]}),textNode('marker'+i,'∙','bullet'+i,{name:'Bullet',fills:fill(rules.colors.tertiary)}));
  return s;
 }
-test('Dialog bullet lists use8 after Item Slot and4 between grouped native14px bullets',()=>{
+test('Dialog bullet messages use Slot20, title wrapper8 and grouped tertiary native bullets4',()=>{
  for(const count of [1,2,3])assert.deepEqual(check(dialogBulletFixture(count),{screenType:'layout'}).errors,[]);
 });
 test('Dialog bullet group and Slot gaps require their distinct spacing tokens',()=>{
  for(const [id,field,value] of [['slot','itemSpacing',16],['bullets','itemSpacing',8],['bullets','paddingTop',4],['bullets','layoutSizingVertical','FIXED']]){const s=dialogBulletFixture();s.items.find(n=>n.id===id)[field]=value;assert.ok(check(s,{screenType:'layout'}).errors.length);}
  const s=dialogBulletFixture();s.items.find(n=>n.id==='bullets').boundVariables.itemSpacing.id=rules.spacing[8];assert.ok(codes(s,{screenType:'layout'}).includes('GAP_TOKEN'));
 });
-test('Dialog bullets reject manual lists, wrong native props and tertiary body color',()=>{
- for(const mutate of [s=>s.items.find(n=>n.id==='bullet0').type='FRAME',s=>s.items.find(n=>n.id==='bullet0').componentProperties.size.value='16',s=>s.items.find(n=>n.id==='bullet0').componentProperties.variant.value='none',s=>s.items.find(n=>n.id==='bullet-text0').fills=fill(rules.colors.tertiary)]){const s=dialogBulletFixture();mutate(s);assert.ok(check(s,{screenType:'layout'}).errors.length);}
+test('Dialog bullets reject manual lists, wrong native props and primary body or marker color',()=>{
+ for(const mutate of [s=>s.items.find(n=>n.id==='bullet0').type='FRAME',s=>s.items.find(n=>n.id==='bullet0').componentProperties.size.value='16',s=>s.items.find(n=>n.id==='bullet0').componentProperties.variant.value='none',s=>s.items.find(n=>n.id==='bullet-text0').fills=fill(rules.colors.primary),s=>s.items.find(n=>n.id==='marker0').fills=fill(rules.colors.primary)]){const s=dialogBulletFixture();mutate(s);assert.ok(check(s,{screenType:'layout'}).errors.length);}
  const s=dialogBulletFixture();s.items.find(n=>n.id==='bullet1').parentId='slot';assert.ok(codes(s,{screenType:'layout'}).includes('DIALOG_BULLET_STRUCTURE'));
 });
 test('Dialog4px bullet exception does not activate for other native Slots',()=>{
@@ -1112,4 +1112,36 @@ test('ordinary title-description Dialog requires ordered native slots and reject
 test('hidden placeholder Item Slots are excluded from ordinary Dialog message counts',()=>{
  const s=messageDialog(['description','title']);s.items.find(n=>n.id==='message-1').visible=false;
  assert.deepEqual(check(s,{screenType:'layout'}).errors,[]);
+});
+
+
+test('Dialog bullets require a native title and grouped single item instead of legacy direct siblings',()=>{
+ for(const mutate of [
+  s=>s.items.find(n=>n.id==='title').type='TEXT',
+  s=>s.items.find(n=>n.id==='title').componentProperties.variant.value='description',
+  s=>s.items.find(n=>n.id==='message').name='Title / Text',
+  s=>s.items.find(n=>n.id==='bullet0').parentId='message',
+  s=>s.items.find(n=>n.id==='title').parentId='slot',
+  s=>s.items.find(n=>n.id==='message').itemSpacing=20,
+  s=>s.items.find(n=>n.id==='slot').boundVariables.itemSpacing.id=rules.spacing[16]
+ ]){const s=dialogBulletFixture(1);mutate(s);assert.ok(check(s,{screenType:'layout'}).errors.length);}
+});
+test('phone details accepts native bullet message and Slot20 while preserving phone structure',()=>{
+ const s=finalPhoneDialog(),bullet=dialogBulletFixture();
+ s.items=s.items.filter(n=>!['message','title','description'].includes(n.id));
+ const added=bullet.items.filter(n=>!['root','dialog','slot'].includes(n.id));
+ const index=s.items.findIndex(n=>n.id==='phone');s.items.splice(index,0,...added);
+ const slot=s.items.find(n=>n.id==='slot');slot.itemSpacing=20;slot.boundVariables.itemSpacing.id=rules.spacing[20];s.total=s.items.length;
+ assert.deepEqual(check(s).errors,[]);
+ slot.itemSpacing=16;assert.ok(codes(s).includes('GAP'));
+});
+
+test('manual bullet Text cannot bypass native Dialog bullet validation',()=>{
+ const s=dialogBulletFixture(1);s.items=s.items.filter(n=>!['bullets','bullet0','bullet-text0','marker0'].includes(n.id));
+ add(s,textNode('manual','∙ 안내 문구','message',{name:'Text'}));
+ assert.ok(codes(s,{screenType:'layout'}).includes('DIALOG_BULLET_STRUCTURE'));
+});
+test('single TextList Group exception is limited to the approved Dialog message',()=>{
+ const s=dialogBulletFixture(1);s.items.find(n=>n.id==='dialog').name='Other';
+ assert.ok(codes(s,{screenType:'layout'}).includes('GROUP_CONTENTS'));
 });

@@ -389,32 +389,41 @@ export function auditScreen(snapshot, contract = {}, rules) {
     });
     checked.push({kind:'dialog-message',nodeId:slot.id,variants:expected});
   }
-  // Item / Slot and a distinct bullet list share the native Dialog Slot.
+  // Dialog bullet messages retain native title and list components, including phone details.
+  const dialogBulletMessages = new Set(), dialogBulletGroups = new Set();
   for(const slot of items.filter(n=>n.type==='SLOT'&&visible(n)&&map.get(n.parentId)?.type==='INSTANCE'&&map.get(n.parentId)?.name==='Dialog')){
     const flow=n=>kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');
-    const content=flow(slot),groups=content.filter(n=>n.name==='TextList Group'),lists=content.filter(n=>n.name==='TextList / Unordered');
-    if(!groups.length&&!lists.length)continue;
+    const content=flow(slot),desc=items.filter(n=>visible(n)&&within(n,a=>a.id===slot.id));
+    if(!desc.some(n=>n.name==='TextList Group'||n.name==='TextList / Unordered'||n.type==='TEXT'&&/^\s*[∙•]\s/m.test(n.characters??'')))continue;
     const spec=rules.dialogBulletList;
     const layout=n=>{if(n.layoutMode!=='VERTICAL'||n.layoutSizingHorizontal!=='FILL'||n.layoutSizingVertical!=='HUG'||n.layoutPositioning!=='AUTO'||['paddingTop','paddingRight','paddingBottom','paddingLeft'].some(k=>!near(n[k],0)))fail('DIALOG_BULLET_LAYOUT',n,'Dialog 불릿 영역은 Vertical / Fill·Hug / AUTO / padding0입니다');};
     layout(slot);spacing(slot,spec.slotGap);
-    if(!content.some(n=>n.type==='INSTANCE'&&n.name==='Item / Slot'))fail('DIALOG_BULLET_STRUCTURE',slot,'Item / Slot과 불릿 목록은 native Slot 안 형제입니다');
-    for(const group of groups){
-      if(group.type!=='FRAME')fail('DIALOG_BULLET_STRUCTURE',group,'TextList Group은 실제 Auto Layout 프레임입니다');
-      layout(group);spacing(group,spec.groupGap);
-      const rows=flow(group);if(rows.length<2||rows.some(n=>n.type!=='INSTANCE'||n.name!=='TextList / Unordered'))fail('DIALOG_BULLET_STRUCTURE',group,'복수 실제 TextList / Unordered만 TextList Group으로 묶습니다');
-      lists.push(...rows);
+    const messages=content.filter(n=>n.name===spec.messageName);
+    if(messages.length!==1)fail('DIALOG_BULLET_STRUCTURE',slot,'Slot 안에 Item / TextList Group 하나가 필요합니다');
+    const message=messages[0],rows=message?flow(message):[],title=rows[0],group=rows[1];
+    if(message){
+      dialogBulletMessages.add(message.id);layout(message);spacing(message,spec.messageGap);
+      if(message.type!=='FRAME'||rows.length!==2||title?.type!=='INSTANCE'||title.name!=='Item / Slot'||!title.component?.key||title.componentProperties?.variant?.value!==spec.titleVariant||group?.type!=='FRAME'||group.name!=='TextList Group')fail('DIALOG_BULLET_STRUCTURE',message,'Item / Slot(title) → TextList Group의 실제 컴포넌트 구조가 필요합니다');
     }
-    if(content.filter(n=>n.name==='TextList / Unordered').length>1)fail('DIALOG_BULLET_STRUCTURE',slot,'복수 불릿 항목은 TextList Group으로 묶습니다');
+    if(!group||group.type!=='FRAME'||group.name!=='TextList Group')continue;
+    dialogBulletGroups.add(group.id);
+    layout(group);spacing(group,spec.groupGap);
+    const lists=flow(group);
+    if(!lists.length||lists.some(n=>n.type!=='INSTANCE'||n.name!=='TextList / Unordered'))fail('DIALOG_BULLET_STRUCTURE',group,'단일 항목도 실제 TextList Group 안의 TextList / Unordered로 배치합니다');
+    const approved=new Set(lists.map(n=>n.id));
+    if(desc.some(n=>n.name==='TextList / Unordered'&&!approved.has(n.id)))fail('DIALOG_BULLET_STRUCTURE',slot,'불릿 항목을 TextList Group 밖으로 분리하지 않습니다');
     for(const list of lists){
-      if(list.type!=='INSTANCE'||list.layoutSizingHorizontal!=='FILL'||list.layoutSizingVertical!=='HUG'||list.layoutPositioning!=='AUTO')fail('DIALOG_BULLET_INSTANCE',list,'실제 TextList / Unordered는 Fill·Hug / AUTO입니다');
+      if(list.type!=='INSTANCE'||!list.component?.key||list.layoutSizingHorizontal!=='FILL'||list.layoutSizingVertical!=='HUG'||list.layoutPositioning!=='AUTO')fail('DIALOG_BULLET_INSTANCE',list,'실제 TextList / Unordered는 Fill·Hug / AUTO입니다');
       for(const key of ['variant','size','depth'])if(list.componentProperties?.[key]?.value!==spec[key])fail('DIALOG_BULLET_VARIANT',list,`TextList ${key}=${spec[key]} 필요`);
-      for(const text of items.filter(n=>n.type==='TEXT'&&n.name==='Text'&&visible(n)&&within(n,a=>a.id===list.id))){
-        if(!text.segments?.length)fail('DIALOG_BULLET_TEXT',text,'본문의 실제 스타일 segment 확인 필요');
-        for(const segment of text.segments??[])if(!near(segment.fontSize,spec.fontSize)||segment.lineHeight?.unit!=='PIXELS'||!near(segment.lineHeight.value,spec.lineHeight))fail('DIALOG_BULLET_TEXT',text,'본문14px / 행간20px 필요');
-        paint(text,rules.colors.primary);
+      for(const text of items.filter(n=>n.type==='TEXT'&&visible(n)&&within(n,a=>a.id===list.id))){
+        if(text.name==='Text'){
+          if(!text.segments?.length)fail('DIALOG_BULLET_TEXT',text,'본문의 실제 스타일 segment 확인 필요');
+          for(const segment of text.segments??[])if(!near(segment.fontSize,spec.fontSize)||segment.lineHeight?.unit!=='PIXELS'||!near(segment.lineHeight.value,spec.lineHeight))fail('DIALOG_BULLET_TEXT',text,'본문14px / 행간20px 필요');
+        }
+        paint(text,spec.color);
       }
     }
-    checked.push({kind:'dialog-bullet-list',nodeId:slot.id,groupGap:spec.groupGap,slotGap:spec.slotGap});
+    checked.push({kind:'dialog-bullet-list',nodeId:slot.id,groupGap:spec.groupGap,messageGap:spec.messageGap,slotGap:spec.slotGap});
   }
   // This approved semantic title/body pair is not a repeated Text Group.
   const phoneMessageGroups = new Set();
@@ -446,10 +455,11 @@ export function auditScreen(snapshot, contract = {}, rules) {
       paint(n,color);
     }
     if (slot) {
-      wrapper(slot,spec.slotGap);
       const blocks=kids(slot).filter(visible),[message,phone]=blocks;
-      if(blocks.length!==2||blocks.some(n=>n.type!=='FRAME'||n.name!=='Title / Text'))fail('DIALOG_PHONE_SLOT',slot,'Slot에는 상단·하단 Title / Text 프레임 두 개가 필요합니다');
-      if(message) {
+      const bulletMessage=message&&dialogBulletMessages.has(message.id);
+      wrapper(slot,bulletMessage?rules.dialogBulletList.slotGap:spec.slotGap);
+      if(blocks.length!==2||message?.type!=='FRAME'||(message.name!=='Title / Text'&&!bulletMessage)||phone?.type!=='FRAME'||phone.name!=='Title / Text')fail('DIALOG_PHONE_SLOT',slot,'Slot에는 상단·하단 Title / Text 프레임 두 개가 필요합니다');
+      if(message && !bulletMessage) {
         wrapper(message,spec.messageGap);
         const content=kids(message).filter(visible);
         if(content.length!==2||content.some(n=>n.type!=='TEXT')||content.map(n=>n.name).join('|')!=='Title|Text')fail('DIALOG_PHONE_MESSAGE',message,'상단 Title / Text에는 실제 Title Text와 본문 Text가 필요합니다');
@@ -687,7 +697,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
     }
     if (n.name.endsWith(' Group') && !n.name.includes(' / ')) {
       const rawBase = n.name.slice(0, -6),base=rawBase==='CheckBox'?'Checkbox':rawBase;
-      if (repeatable.has(base) && !(base==='List'&&submainListGroups.has(n.id)) && (cs.length < 2 || cs.some(c => stem(c) !== base))) fail('GROUP_CONTENTS', n, `${n.name}은 실제 같은 항목의 복수만 포함해야 합니다`);
+      if (repeatable.has(base) && !(base==='List'&&submainListGroups.has(n.id)) && (cs.length < (dialogBulletGroups.has(n.id)?1:2) || cs.some(c => stem(c) !== base))) fail('GROUP_CONTENTS', n, `${n.name}은 실제 같은 항목의 복수만 포함해야 합니다`);
     }
     for (const base of repeatable) {
       // Native Card section instances are parts of one card, not repeated cards.

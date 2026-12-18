@@ -369,7 +369,7 @@ Card / Surface
 
 ## 공통 오류·대표전화·자세히보기 Dialog 최종 틀 (2026-11-27 갱신)
 
-**적용 범위**: 공통 오류 안내·대표전화·응답코드 자세히보기를 함께 표시하는 Dialog의 최종 승인 구조입니다. 이전 Item Group·Item / Slot 제목/설명 조합, 분리된 번호용 Pretendard SemiBold16, Dialog Area 및 상단34px 보정은 이 패턴에서 폐기합니다. 일반 단순 Dialog에 전화번호나 응답코드를 임의 추가하지 않습니다. 참조 화면 없이 아래 텍스트만으로 재현하며 실제 문구·번호·응답코드·문장부호는 각 기획을 따릅니다.
+**적용 범위**: 공통 오류 안내·대표전화·응답코드 자세히보기를 함께 표시하는 Dialog의 기본 구조입니다. **불릿 목록이 있으면 E-1의 최신 Item / Slot title + TextList Group·Slot20·tertiary 구조를 우선합니다.** 아래 일반 Text 제목/본문·Slot16은 불릿이 없는 경우에 적용합니다. 이전 Item Group·Item / Slot 제목/설명 조합, 분리된 번호용 Pretendard SemiBold16, Dialog Area 및 상단34px 보정은 이 패턴에서 폐기합니다. 일반 단순 Dialog에 전화번호나 응답코드를 임의 추가하지 않습니다. 참조 화면 없이 아래 텍스트만으로 재현하며 실제 문구·번호·응답코드·문장부호는 각 기획을 따릅니다.
 
 ### 실제 계층
 
@@ -587,7 +587,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 
 ## 대표전화가 포함된 Dialog의 구조·서체·간격 (2026-11-27 통합)
 
-공통 오류·대표전화·응답코드 조합은 위 **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」**을 따릅니다. 상단 Title / Text gap8, 하단 Title / Text gap4 안의 단일 Title / Element·혼합 KBFG Medium14, Slot gap16, Dialog 직계 gap20, 루트 직접 중앙 배치를 적용합니다. 종전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 해당 최종 패턴에 적용하지 않습니다. 숫자만 독립 Text인 다른 패턴의 Pretendard 원칙과 Dialog HomeIndicator 배경 숨김은 유지합니다.
+공통 오류·대표전화·응답코드 조합은 위 **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」**을 따르되, 불릿이 있으면 E-1의 Item / TextList Group·Item / Slot title·Slot20·목록 tertiary가 우선합니다. 아래 Title / Text·Slot16은 불릿 없는 경우입니다. 상단 Title / Text gap8, 하단 Title / Text gap4 안의 단일 Title / Element·혼합 KBFG Medium14, Slot gap16, Dialog 직계 gap20, 루트 직접 중앙 배치를 적용합니다. 종전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 해당 최종 패턴에 적용하지 않습니다. 숫자만 독립 Text인 다른 패턴의 Pretendard 원칙과 Dialog HomeIndicator 배경 숨김은 유지합니다.
 
 ## 긴 문장 선택의 sentence SelectButton·링크 primary/medium (2026-10-28 사용자 확정)
 
@@ -954,16 +954,28 @@ Dialog 화면은 바텀시트와 동일한 레이어 구조를 가져가되, Dia
 - **적용 범위**: 일반 문구형 Dialog의 콘텐츠 구성 규칙이다. 불릿이 추가되는 경우 E-1의 별도 목록 구조를, 대표전화·응답코드 Dialog는 전용 Title / Text 구조를 유지한다. 예시 화면의 Dialog Area·버튼 개수·문구·외곽 치수를 새로운 공통 규칙으로 복사하지 않는다.
 - **검수**: 숨김 원형 요소를 제외한 실제 노출 Item / Slot의 개수·순서·공개 variant와 제목/설명 역할을 대조한다. 단순 문구형 Slot의 개수·옵션은 공통 검사에서 확인하며 기획상 역할과 실제 텍스트는 직접 대조한다.
 
-### E-1. Dialog의 Item / Slot 외 불릿 목록 (2026-11-30 사용자 확정)
+### E-1. Dialog 제목과 불릿 목록 구조 (2026-12-18 사용자 정정)
 
-- **적용 조건**: Dialog의 제목·일반 설명용 `Item / Slot` 외에 불릿으로 된 안내 목록이 필요한 경우다. 불릿 내용을 Item / Slot의 일반 설명에 합치거나 불릿 문자만 입력한 수동 Text로 대신하지 않는다. 실제 MO `TextList / Unordered`를 사용한다.
-- **직계 구조**: `Dialog > Slot > Item / Slot(variant: title)` 다음 형제로 목록을 배치한다. 복수 항목은 `TextList Group > TextList / Unordered`로 묶고 각 자식은 원형 명칭을 유지한다. 단일 항목은 불필요한 Group 없이 `TextList / Unordered`를 직접 배치한다. 추가 Container·Card·Text Box로 감싸지 않는다. 일반 설명이 함께 필요하면 해당 Item / Slot을 보존하고 목록을 별도 형제로 둔다.
-- **제목·설명과 목록의 경계**: Slot은 Vertical / 가로 Fill·세로 Hug / AUTO / padding0 / 좌측 정렬이며, `Item / Slot`과 목록 사이 gap은 **8px(`spacing/md`)**다. 기본 Dialog 안에서 이 불릿 조합에는8px를 사용하며 대표전화·응답코드 Dialog의 Slot16px 전용 패턴을 그대로 가져오지 않는다.
-- **목록 그룹**: `TextList Group`은 Vertical / Fill·Hug / AUTO / padding0 / 좌측 정렬, 항목 사이 **4px(`spacing/xs`)**다. 이 Dialog 전용4px는 일반 본문12px·알려드립니다8px 규칙과 구분한다.
-- **목록 원형**: 실제 `TextList / Unordered`의 `variant: bullet`, `size: 14`, `depth: 1`, 가로 Fill·세로 Hug·AUTO를 적용한다. 원형 Container의 Horizontal 구조·Marker Wrapper·불릿 들여쓰기와 내부 gap4px를 유지한다. 바깥 목록 항목 간4px와 원형 컴포넌트 자체의 gap8px를 혼동하거나 전체 하위 레이어에 같은 gap을 덮어쓰지 않는다. 하위 불릿이 기획된 경우에만 원형 Slot/depth를 사용한다.
-- **본문 타이포그래피**: 기본은 `KBFG Text Light`,14px/행간20px, `Dynamic/Body`의14px Light 스타일과 `text/neutral/primary`다. 스타일 표시명이 xs/sm으로 바뀌어도 실제14px와 원형 변수 연결을 확인한다. 강조·숫자 전용 Text·하위 항목은 기획 및 기존 서체 규칙을 적용한다. 불릿·문구·순서·줄바꿈을 보존하며 안내 본문을 tertiary 색상으로 임의 낮추지 않는다.
-- **Dialog 외곽과 버튼**: Dialog는 Fixed320px·세로 Hug, padding 상24/좌우20/하20px, 콘텐츠 Slot↔ButtonGroup20px의 원형을 유지한다. 제목은 Item / Slot title의16px Bold 원형, 버튼 문구·개수·variant는 기획을 따른다. 목록 행 수·예시 문구·특정 버튼을 모든 Dialog에 복제하지 않는다. HomeIndicator Fill 숨김과 iOS 안전영역 규칙은 유지한다.
-- **필수 확인**: Item / Slot과 목록이 Slot 안 형제인지, 복수 실제 그룹과4px 토큰·제목 경계8px 토큰, native bullet/14/1depth,14px 본문 primary 색상·서체 연결, 긴 문장 Hug·잘림을 확인한다. 이 규칙은 텍스트 명세로 유지하며 특정 참조 화면의 링크나 삭제 여부에 의존하지 않는다.
+- **적용 범위와 우선순위**: 불릿 안내를 포함한 Dialog에 적용하며, 대표전화·응답코드가 함께 있어도 이 구조를 우선한다. 불릿이 없는 단일 문구·제목/설명형은 E-0을, 불릿 없는 대표전화 Dialog는 전용 Title / Text 구조를 유지한다. 이 절은 과거 불릿의 Slot gap8·직계 형제 배치·primary 색상 및 대표전화 패턴의 일반 Text 제목/본문·Slot16 적용을 대체한다.
+
+```text
+Dialog (직계 gap20)
+├─ Slot (Vertical / Fill·Hug / AUTO / padding0 / gap20·spacing/2xl)
+│  ├─ Item / TextList Group (Vertical / Fill·Hug / AUTO / padding0 / gap8·spacing/md)
+│  │  ├─ Item / Slot (실제 인스턴스 / variant: title)
+│  │  └─ TextList Group (Vertical / Fill·Hug / AUTO / padding0 / gap4·spacing/xs)
+│  │     └─ TextList / Unordered (실제 인스턴스 / bullet / 14 / depth1) × 기획 항목 수
+│  └─ Title / Text > Title / Element (대표전화가 기획된 경우만 유지)
+├─ Accordion (응답코드가 기획된 경우만 유지)
+└─ ButtonGroup
+```
+
+- **Slot 간격**: native Dialog Slot의 실제 itemSpacing은20px이며 `spacing/2xl`을 연결한다. 제목과 불릿 사이8px는 `Item / TextList Group` 소유다. Slot을8px나16px로 줄여 내부 간격을 대신하지 않는다.
+- **제목**: 실제 `Item / Slot`의 공개 `variant: title`을 사용한다. 일반 Text를 Title로 명명하거나 수동 Bold override로 대체하지 않는다. title의 원형 스타일·서체·변수·컴포넌트 연결을 보존한다.
+- **목록 그룹**: 한 항목이어도 `TextList Group`으로 감싸며, 복수 항목 사이 gap4px·`spacing/xs`를 적용한다. 각 실제 `TextList / Unordered`는 bullet/14/depth1·Fill/Hug·AUTO다. native Container·Marker Wrapper·들여쓰기·내부 gap은 보존한다. 부모명은 실제 조합인 `Item / TextList Group`으로 정리한다.
+- **색상·서체**: `TextList / Unordered`의 **불릿과 본문 모두 `text/neutral/tertiary`**를 연결한다. 본문은 KBFG Text Light14·행간20px 및 원형 typography 변수/스타일을 유지한다. 이전 primary 규칙은 폐기한다. 제목과 대표전화까지 tertiary로 바꾸지 않는다.
+- **원문과 원형 보존**: 불릿을 수동 Text 안 문자로 합치거나 Item / Slot description으로 대신하지 않는다. 기획 문구·순서·의도된 줄바꿈·항목 수·강조·버튼 개수와 상태를 보존한다. 대표전화·Accordion·Dialog 외곽·안전영역은 해당 전용 규칙을 유지하며 예시 문구·번호·코드를 전역 기본값으로 복사하지 않는다.
+- **검수**: Slot20/제목→목록8/항목4의 실제 수치와 각 spacing 토큰, native Item / Slot title·TextList Group·TextList / Unordered, 불릿과 본문의 tertiary 바인딩, 서체·Hug·줄바꿈·잘림을 확인한다. 특정 화면의 URL이나 node-id는 이 명세에 저장하지 않는다.
 
 ### F. 풀팝업(Full Popup) 화면 규격 및 구조
 기획의 페이지 형태 또는 사용자의 명시 지시에서 **풀팝업으로 확인된 화면과 2026-10-23 사용자가 지정한 키패드·패턴 입력 화면에** 적용하는 레이어 및 오토레이아웃 계층 구조입니다. 일반 화면에는 §2-B·C의 최상위 3단 구조를 적용하며, 이 절을 기본 템플릿으로 확대 적용하지 않습니다.

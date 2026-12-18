@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.1",
+  "version": "2026-12-18.1",
   "dialogMessage": {
     "single": ["description"],
     "titleDescription": ["title", "description"]
@@ -181,13 +181,17 @@
     "sectionDividerKey": "d1a200f3e40be0db71dc5873437dedd977d1b3e7"
   },
   "dialogBulletList": {
-    "slotGap": 8,
+    "slotGap": 20,
     "groupGap": 4,
     "variant": "bullet",
     "size": "14",
     "depth": "1",
     "fontSize": 14,
-    "lineHeight": 20
+    "lineHeight": 20,
+    "messageGap": 8,
+    "messageName": "Item / TextList Group",
+    "titleVariant": "title",
+    "color": "514c08e032007fe4475e6bbbd19a5617f562079f"
   },
   "buttonWrappers": {
     "deprecatedName": "Button Area",

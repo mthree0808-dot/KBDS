@@ -53,7 +53,7 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 |BG|PDF Title Area·body의 light-gray, 문서·화면 white, 실제 변수 key·Paint 노출·opacity·레이어 노출|
 |HomeIndicator|elevated 변수 연결, Dialog만 배경 Paint 숨김, 기타 화면 노출|
 |오버레이|이전 화면 배경 재현 금지, 바텀시트 AUTO/Absolute 구분, 최종 대표전화 Dialog의 직접 중앙 배치(기존 별도 유형의 Dialog Area 검사와 구분)|
-|대표전화 오류 Dialog|루트 직접 중앙·320px Dialog·두 Title / Text·16/8/4/20 간격, 단일 혼합 전화 Text KBFG Medium14/primary/링크 없음, 펼친 자세히보기|
+|대표전화 오류 Dialog|루트 직접 중앙·320px Dialog·불릿 없으면 두 Title / Text·Slot16, 불릿 있으면 Item / Slot title + TextList Group·Slot20·tertiary, 단일 혼합 전화 Text KBFG Medium14/primary/링크 없음, 펼친 자세히보기|
 |컴포넌트|실제 mainComponent key, 명시한 최신 key·공개 옵션과 일치|
 |더미 Image Area|편집 가능한 더미 라벨이 있는 영역의 native ratio2:1·원본 PNG/hash·CROP·패딩40/0/40/0·서체21/SemiBold/변수·빨강40%·흰색2px OUTSIDE·중앙 배치|
 |CTA|BoxButton/TextButton의 Label 문구 가로 Hug·WIDTH_AND_HEIGHT|
@@ -188,9 +188,9 @@ Data Block·Data Block Group·Text Box·Text Box Group은 허용된 작성 프�
 
 실제 Dialog 직계 Slot의 노출 자식이 Item / Slot만인 일반 문구형을 검사한다. 단일 문구는 실제 description 인스턴스 하나, 제목·설명형은 title→description 인스턴스 두 개를 일반 흐름으로 사용한다. 숨김 요소와 줄바꿈 수는 개수·역할 판정에 사용하지 않는다. 불릿 추가·대표전화 Title / Text 구조는 각 전용 검사를 유지한다. 기획상 제목/설명 역할·누락된 문구·원문 일치와 원형 스타일은 실제 기획 및 경로별 계약으로 대조한다. 이 검사가 Item / Slot 외 임의 콘텐츠의 적합성을 보장하지는 않는다.
 
-### Dialog의 Item / Slot 외 불릿 목록 (2026-11-30)
+### Dialog 제목과 불릿 목록 (2026-12-18)
 
-실제 Dialog 직계 Slot에 TextList Group 또는 TextList / Unordered가 있을 때만 적용한다. Slot의 Item / Slot 형제 구조·gap8 토큰, 복수 그룹의 Vertical·Fill/Hug·AUTO·padding0·gap4 토큰과 실제 TextList 인스턴스·bullet/14/depth1, 본문 segment14px/행간20px·primary 색상 연결을 검사한다. 숫자 서체는 기존 검사를 유지한다. 원형 Marker·들여쓰기·강조·문구·상세 타이포그래피 변수와 긴 문장 시각 검수는 상세 MD 및 실제 경로 계약으로 확인한다. 대표전화 Slot16·일반 본문 및 알려드립니다 목록 규칙에 이 예외를 확대하지 않는다.
+Dialog 직계 native Slot 하위의 불릿 조합은 대표전화/응답코드형도 함께 검사한다. Slot20·spacing/2xl, Item / TextList Group8·spacing/md 안의 실제 Item / Slot title → TextList Group, 단일 항목도 그룹 유지·항목4·spacing/xs, native bullet/14/depth1·Fill/Hug·AUTO를 확인한다. 본문14px/행간20px와 불릿·본문 모두 tertiary 바인딩을 검사한다. 대표전화 하단·Accordion·중앙 배치 검사는 유지하며, 불릿 없는 기존 Title / Text·Slot16 구조는 보존한다. 원문·들여쓰기·강조·상세 typography 변수·긴 문장 렌더는 직접 검수한다.
 
 # 하단 화면 전체 안내 검사
 
