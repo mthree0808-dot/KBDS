@@ -534,6 +534,23 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 - **Dialog Title의 마침표는 기획 원문 그대로 유지합니다.** Title 단독인지 Title·Description 조합인지에 따라 마침표를 자동 추가하거나 제거하던 종전 공통 규정은 삭제합니다. 기획에 마침표가 있으면 유지하고 없으면 추가하지 않으며, Description 노출을 바꾸어도 제목의 문장부호를 별도로 정규화하지 않습니다. 문구·숫자의 소수점·기타 문장부호도 원문과 대조합니다.
 - 완료 검수에서는 목록 하단 → 더보기 영역 상단의 실제 20px 및 토큰 연결, 실제 자식 구성에 맞는 부모 명칭, Dialog 원문과 마침표 일치를 확인합니다. 원형 컴포넌트·서체 변수·공개 옵션·HomeIndicator의 Dialog Fill 숨김 규칙은 유지합니다.
 
+### 목록 더보기 컴포넌트·구조 (2026-12-21 사용자 정정)
+
+```text
+[실제 목록 Group명] / Pagination (Vertical / Fill·Hug / AUTO / padding0 / gap20·spacing/2xl)
+├─ Data Block Group 또는 Card Group·List Group 등 실제 목록
+└─ Pagination / Basic (일반 Auto Layout 래퍼 / Vertical / Fill·Hug / AUTO / 중앙 정렬 / gap0 / padding0)
+   └─ Pagination / Basic (실제 MO 인스턴스 / variant: more / 가로·세로 Hug / AUTO)
+      └─ 원형 hStack > TextButton(primary / small / line-plus prefix) > Label > 더보기
+```
+
+- **선택**: 목록의 다음 항목을 불러오는 더보기는 실제 `Pagination / Basic`의 **`variant: more`**를 사용한다. `BoxButton`·독립 `TextButton`에 plus와 문구를 붙여 비슷하게 만들지 않는다. 원형 인스턴스 연결을 유지하고 detach·수동 테두리/배경·새 컴포넌트 제작으로 대체하지 않는다.
+- **배치**: 동일한 `Pagination / Basic` 이름의 일반 Auto Layout 프레임으로 한 번 감싼다. 래퍼는 가로 Fill·세로 Hug, Vertical·교차축 CENTER·AUTO·gap0·padding0이며 실제 인스턴스는 양 축 Hug다. 참조의 폭83px·높이36px를 수동 Fixed로 복제하지 않고 원형과 문구의 Hug 결과로 유지한다.
+- **목록과의 조합**: 실제 목록 Group → Pagination 래퍼 순서로 묶고 부모명은 `Data Block Group / Pagination`, `Card Group / Pagination` 등 실제 구성으로 명명한다. 두 영역 간 gap과 실제 경계는20px·`spacing/2xl`이다. 래퍼 내부0과 목록 내부의 기존 간격은 별도로 보존하며 이 명세로 목록 자체 gap을 변경하지 않는다.
+- **원형 내부**: `TextButton`은 primary/small·line-plus prefix 노출, suffix와 underline 비노출을 유지한다. 기본 문구는 **`더보기`**이며 `KBFG Text Medium14`·행간20·원형 `text/accent/brand-alt` 및 typography 변수 연결을 유지한다. 내부 hStack의 상하8/좌우12·gap6, TextButton gap2·Label Hug를 외부 간격과 혼동해 덮어쓰지 않는다. disabled·pressed·loading과 노출 조건·목록 수는 실제 기획을 따른다.
+- **적용 범위**: 목록 항목 추가 로딩용 더보기에만 적용한다. 숫자 페이지 이동·Carousel·Accordion 펼치기·‘자세히보기’·일반 CTA는 각 원형을 유지한다. 화면별 예시 데이터와 URL/node-id는 이 명세에 저장하지 않는다.
+- **검수**: 실제 more 인스턴스, 동일명 중앙 래퍼, 목록과의 조합명·20px 및 토큰·실제 경계, 내부 TextButton·plus·문구·원형 스타일을 확인한다. 실제 추가 로딩 동작과 긴 문구 렌더는 기획 및 화면으로 직접 검수한다.
+
 ## 뱃지·라벨 용도별 선택 기준 (2026-10-29 사용자 재정의)
 
 **기획의 정보 역할을 먼저 판정한 뒤 최신 라이브러리의 실제 `Badge / Default` 또는 `Label / Default`를 선택합니다.** 짧은 문구를 둘러싼 외형이나 ‘뱃지’라는 통칭만 보고 두 컴포넌트를 혼용하지 않습니다. 아래 6개 Usage와 [승인 적용 화면 3386:36770](https://www.figma.com/design/bDKgQrkt0oHMJ1EbPUQTp8/?node-id=3386-36770)을 이후 화면 제작의 기준으로 사용합니다. 종전 포괄 참조 `6261:123851`보다 이번 개별 용도 정의와 사용자 지정 사례를 우선합니다.

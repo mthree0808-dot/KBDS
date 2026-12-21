@@ -1152,3 +1152,38 @@ test('representative phone label stays directly in native Slot without a Title T
  const index=s.items.findIndex(n=>n.id==='phone-label');s.items.splice(index,0,frames('phone-wrapper','Title / Text','slot',{layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG',itemSpacing:4,boundVariables:{itemSpacing:{id:rules.spacing[4]}}}));s.total=s.items.length;
  assert.ok(codes(s).includes('DIALOG_PHONE_SLOT'));
 });
+
+function morePaginationFixture(){
+ const spec=rules.morePagination,size={layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG'};
+ const s=snapshot([
+  frames('root','Contents',null),frames('combo','List Group / Pagination','root',{...size,itemSpacing:20,boundVariables:{itemSpacing:{id:rules.spacing[20]}}}),
+  frames('list','List Group','combo',{absoluteBoundingBox:{x:0,y:0,width:350,height:100}}),component('list1','List','list'),component('list2','List','list'),
+  frames('more-wrap','Pagination / Basic','combo',{...size,counterAxisAlignItems:'CENTER',absoluteBoundingBox:{x:0,y:120,width:350,height:36}}),
+  component('more','Pagination / Basic','more-wrap',{layoutSizingHorizontal:'HUG',layoutSizingVertical:'HUG',component:{key:spec.componentKey},componentProperties:{variant:{value:'more'}}}),
+  component('more-button','TextButton','more',{componentProperties:{variant:{value:'primary'},size:{value:'small'},'hasPrefix#1':{value:true},'hasSuffix#1':{value:false},'underline#1':{value:false}}}),
+  component('more-icon','line-plus','more-button',{component:{key:spec.iconKey}}),
+  textNode('more-label','더보기','more-button',{name:'버튼명',fills:fill(spec.labelColor),segments:[{characters:'더보기',fontName:{family:'KBFG Text',style:'Medium'},fontSize:14,lineHeight:{unit:'PIXELS',value:20},textStyleId:'style'}]})
+ ]);s.variables.push({id:spec.labelColor,key:spec.labelColor});return s;
+}
+test('list load more uses native Pagination more and its centered same-name wrapper',()=>{
+ const r=check(morePaginationFixture(),{screenType:'layout'});assert.deepEqual(r.errors,[]);assert.ok(r.checked.some(c=>c.kind==='more-pagination'));
+});
+test('more pagination rejects BoxButton substitutes and fake native frames',()=>{
+ const s=morePaginationFixture();s.items.find(n=>n.id==='more').name='BoxButton';s.items.find(n=>n.id==='more-wrap').name='BoxButton';assert.ok(codes(s,{screenType:'layout'}).includes('MORE_COMPONENT'));
+ const t=morePaginationFixture();t.items.find(n=>n.id==='more').type='FRAME';assert.ok(codes(t,{screenType:'layout'}).includes('MORE_COMPONENT'));
+ const u=morePaginationFixture();u.items.find(n=>n.id==='more').component.key='wrong';assert.ok(codes(u,{screenType:'layout'}).includes('MORE_COMPONENT'));
+});
+test('more pagination checks wrapper sizing, centering and native Hug',()=>{
+ for(const [id,field,value]of [['more-wrap','counterAxisAlignItems','MIN'],['more-wrap','layoutMode','HORIZONTAL'],['more-wrap','paddingTop',8],['more-wrap','layoutSizingHorizontal','HUG'],['more','layoutSizingHorizontal','FILL']]){const s=morePaginationFixture();s.items.find(n=>n.id===id)[field]=value;assert.ok(check(s,{screenType:'layout'}).errors.length);}
+});
+test('more pagination requires exact list composition and actual20px token-bound boundary',()=>{
+ for(const mutate of [s=>s.items.find(n=>n.id==='combo').name='Container',s=>s.items.find(n=>n.id==='combo').itemSpacing=24,s=>s.items.find(n=>n.id==='combo').boundVariables.itemSpacing.id=rules.spacing[24],s=>s.items.find(n=>n.id==='more-wrap').absoluteBoundingBox.y=124]){const s=morePaginationFixture();mutate(s);assert.ok(check(s,{screenType:'layout'}).errors.length);}
+});
+test('more pagination preserves native text button, plus and label styling',()=>{
+ for(const mutate of [s=>s.items.find(n=>n.id==='more-button').componentProperties.size.value='medium',s=>s.items.find(n=>n.id==='more-button').componentProperties['hasPrefix#1'].value=false,s=>s.items.find(n=>n.id==='more-icon').visible=false,s=>s.items.find(n=>n.id==='more-label').characters='더 보기',s=>s.items.find(n=>n.id==='more-label').fills=fill(rules.colors.primary),s=>s.items.find(n=>n.id==='more-label').segments[0].fontName.style='Bold']){const s=morePaginationFixture();mutate(s);assert.ok(check(s,{screenType:'layout'}).errors.length);}
+});
+test('more pagination preserves planned states and leaves other pagination variants alone',()=>{
+ for(const state of ['true','false']){const s=morePaginationFixture();s.items.find(n=>n.id==='more-button').componentProperties.disabled={value:state};assert.deepEqual(check(s,{screenType:'layout'}).errors,[]);}
+ const s=snapshot([frames('root','Contents',null),component('pages','Pagination / Basic','root',{componentProperties:{variant:{value:'numbers'}}})]);assert.ok(!check(s,{screenType:'layout'}).checked.some(n=>n.kind==='more-pagination'));
+ const t=morePaginationFixture();t.items.find(n=>n.id==='combo').visible=false;assert.ok(!check(t,{screenType:'layout'}).checked.some(n=>n.kind==='more-pagination'));
+});

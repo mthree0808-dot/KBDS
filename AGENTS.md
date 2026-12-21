@@ -33,7 +33,7 @@
 - Tab(1depth·2depth)과 후속 콘텐츠의 필수 그룹핑·특정 복합 부모명·상하위 탭의 동일 Container 강제는 삭제했다. 기존 그룹은 유지할 수 있으며 화면을 자동으로 해제하지 않는다. Tab 간격·Container 패딩 규칙은 유지한다.
 - Segment·Chip은 후속 콘텐츠와 실제 Vertical·Fill/Hug·AUTO 복합 그룹으로 묶고 실제 구성으로 명명한다. Tab은 이 그룹핑 의무에서 제외한다. 기존 조합별 간격과 전폭 외부0px·본문 래퍼20px는 유지한다.
 - PDF: `Body > Title Area`와 `Body > body`는 각각 `background/neutral/light-gray` Fill을 연결·노출한다. 흰색 아트보드·PDF Document와 구분한다. BG 변수 key, Paint visible/opacity, 레이어 노출과 렌더까지 확인한다.
-- 버튼 단일 래퍼는 실제 컴포넌트와 동일명이다(`BoxButton > BoxButton`). Button Area 명명은 폐기하되 원형 내부명은 유지한다. CTA Label은 가로 Hug / WIDTH_AND_HEIGHT를 유지한다.
+- 버튼 래퍼는 실제 컴포넌트와 동일명, Button Area는 폐기(원형 내부명 유지). CTA Label은 Hug/WIDTH_AND_HEIGHT. 더보기는 MD 전용 명세의 Pagination / Basic(more)·동일명 중앙 래퍼·목록 앞20px를 적용한다.
 - 더미 Image Area는 삭제 예정152:2214 링크 대신 `knowledge/dummy-image.json`과 `knowledge/assets/dummy-service-illustration.png`로 재현한다. 실제 native ImageContainer·저장 그래픽/CROP, 상하40, 편집 가능한 Pretendard SemiBold21 라벨·빨강40% Fill·흰색2px OUTSIDE·중앙 배치를 보존한다. 라벨을 이미지로 합치거나 빈 기본 이미지로 대체하지 않는다.
 - 서체: 판정 단위는 실제 Text다. 숫자·숫자 서식만 있으면 Pretendard, 문자와 섞인 한 Text는 KBFG Text다. 하이픈이 있는 전화번호도 숫자다. 더미 라벨은 편집 가능한 Pretendard SemiBold를 보존한다.
 - 기본844 화면의 키패드 노출 상태는 루트390×844 Fixed를 유지하고 Popup·Slot·Body Fill, 키패드 Footer AUTO로 배치한다. 키패드 때문에879 Hug 등으로 늘리지 않는다. 해당 계약은 `keyboardViewport: "fixed844"`이며 긴 약관/PDF 전체 노출과 구분한다.

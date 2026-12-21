@@ -196,3 +196,7 @@ Dialog 직계 native Slot 하위의 불릿 조합은 대표전화/응답코드�
 
 기획상 화면 전체를 포괄하는 하단 안내는 `contract.screenWideNoticePaths`에 실제 경로 배열을 지정합니다. 예: `[["## BODY", "Container 3", "Infobox / Basic"]]`. 해당 경로의 native Infobox / Basic 연결, medium/info, hasPrefix true, 실제 정보 아이콘 노출, Fill/Hug를 검사합니다. 의미 판정과 문구·줄바꿈의 시각 대조는 직접 검수하며 특정 필드 설명과 공지 카드에는 이 계약을 적용하지 않습니다.
 
+
+### 목록 더보기 (2026-12-21)
+
+실제 Pagination / Basic more의 component key·variant, 동일명 Vertical Fill/Hug 중앙 래퍼·gap0/padding0, 목록 Group과의 실제 목록명 / Pagination 조합·gap20 토큰·실측 경계, 양 축 Hug, 내부 TextButton primary/small·plus·suffix/underline 비노출, 더보기 문구·KBFG Medium14/행간20·brand-alt 연결을 검사한다. 목록 다음의 일반 BoxButton/TextButton에 더보기 문구만 넣은 대체를 거부한다. 다른 variant와 숨김 요소·비목록 문맥의 일반 버튼에는 이 전용 검사를 확대하지 않는다. 내부 원형 간격·그림자·기획 노출 조건과 로딩 동작은 직접 검수한다.

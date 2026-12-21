@@ -591,6 +591,35 @@ export function auditScreen(snapshot, contract = {}, rules) {
       checked.push({kind:'button-wrapper',nodeId:n.id,componentName:cs[0].name});
     }
   }
+  // Loading more list entries uses the published Pagination more variant.
+  const moreSpec=rules.morePagination,listGroupNames=new Set(['Data Block Group','Card Group','List Group','DataList Group']);
+  const flow=n=>kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');
+  for(const button of items.filter(n=>n.type==='INSTANCE'&&['BoxButton','TextButton'].includes(n.name)&&visible(n)&&authored(n))){
+    if(!items.some(t=>t.type==='TEXT'&&visible(t)&&/^더\s*보기$/.test(t.characters??'')&&within(t,a=>a.id===button.id)))continue;
+    let cursor=button;const seen=new Set();
+    while(cursor&&!seen.has(cursor.id)){
+      seen.add(cursor.id);const parent=map.get(cursor.parentId),siblings=flow(parent),prev=siblings[siblings.findIndex(n=>n.id===cursor.id)-1];
+      if(prev&&listGroupNames.has(prev.name)){fail('MORE_COMPONENT',button,'목록 더보기는 BoxButton/TextButton 조합이 아닌 실제 Pagination / Basic의 more variant입니다');break;}
+      if(parent?.type!=='FRAME')break;cursor=parent;
+    }
+  }
+  for(const pagination of items.filter(n=>n.name===moreSpec.name&&visible(n)&&(n.componentProperties?.variant?.value===moreSpec.variant||items.some(t=>t.type==='TEXT'&&visible(t)&&/^더\s*보기$/.test(t.characters??'')&&within(t,a=>a.id===n.id))))){
+    if(pagination.type!=='INSTANCE'){if(pagination.type==='FRAME'&&!flow(pagination).some(c=>c.type==='INSTANCE'&&c.name===moreSpec.name))fail('MORE_COMPONENT',pagination,'Pagination 이름의 일반 프레임으로 원형을 대신하지 않습니다');continue;}
+    if(pagination.component?.key!==moreSpec.componentKey||pagination.componentProperties?.variant?.value!==moreSpec.variant)fail('MORE_COMPONENT',pagination,'실제 Pagination / Basic more 원형을 유지합니다');
+    if(pagination.layoutSizingHorizontal!=='HUG'||pagination.layoutSizingVertical!=='HUG'||pagination.layoutPositioning!=='AUTO')fail('MORE_SIZING',pagination,'더보기 인스턴스는 가로·세로 Hug / AUTO입니다');
+    const wrap=map.get(pagination.parentId),content=flow(wrap);
+    if(wrap?.type!=='FRAME'||wrap.name!==moreSpec.name||wrap.layoutMode!=='VERTICAL'||wrap.layoutSizingHorizontal!=='FILL'||wrap.layoutSizingVertical!=='HUG'||wrap.layoutPositioning!=='AUTO'||wrap.counterAxisAlignItems!=='CENTER'||!near(wrap.itemSpacing,0)||['paddingTop','paddingRight','paddingBottom','paddingLeft'].some(k=>!near(wrap[k],0))||content.length!==1||content[0].id!==pagination.id)fail('MORE_WRAPPER',pagination,'동일명 Pagination / Basic 래퍼는 Vertical·Fill/Hug·중앙 정렬·AUTO·gap0·padding0입니다');
+    const parent=map.get(wrap?.parentId),siblings=flow(parent),at=siblings.findIndex(n=>n.id===wrap?.id),list=siblings[at-1];
+    if(!list||!listGroupNames.has(list.name)||siblings.length!==2||at!==1||parent?.name!==list.name+' / Pagination'||parent.layoutMode!=='VERTICAL'||parent.layoutSizingHorizontal!=='FILL'||parent.layoutSizingVertical!=='HUG'||parent.layoutPositioning!=='AUTO'||['paddingTop','paddingRight','paddingBottom','paddingLeft'].some(k=>!near(parent[k],0)))fail('MORE_LIST_GROUP',pagination,'목록 Group과 Pagination 래퍼를 실제 목록명 / Pagination으로 묶습니다');
+    else{spacing(parent,moreSpec.listGap);if(list.absoluteBoundingBox&&wrap.absoluteBoundingBox&&!near(wrap.absoluteBoundingBox.y-list.absoluteBoundingBox.y-list.absoluteBoundingBox.height,moreSpec.listGap))fail('MORE_BOUNDARY',wrap,'목록 하단과 더보기 래퍼 상단의 실제 간격20px 필요');}
+    const buttons=items.filter(n=>n.type==='INSTANCE'&&n.name==='TextButton'&&visible(n)&&within(n,a=>a.id===pagination.id));
+    if(buttons.length!==1)fail('MORE_BUTTON',pagination,'원형 내부 TextButton 하나를 보존합니다');
+    for(const button of buttons){for(const [key,value]of Object.entries({variant:'primary',size:'small'}))if(button.componentProperties?.[key]?.value!==value)fail('MORE_BUTTON',button,`내부 TextButton ${key}=${value} 필요`);for(const[prefix,value]of Object.entries({hasPrefix:true,hasSuffix:false,underline:false}))if(Object.entries(button.componentProperties??{}).find(([k])=>k.split('#')[0]===prefix)?.[1]?.value!==value)fail('MORE_BUTTON',button,`내부 TextButton ${prefix}=${value} 필요`);}
+    const icons=items.filter(n=>n.type==='INSTANCE'&&n.name===moreSpec.iconName&&visible(n)&&within(n,a=>a.id===pagination.id));if(icons.length!==1||icons[0].component?.key!==moreSpec.iconKey)fail('MORE_ICON',pagination,'원형 line-plus 아이콘을 보존합니다');
+    const labels=items.filter(n=>n.type==='TEXT'&&visible(n)&&within(n,a=>a.id===pagination.id));if(labels.length!==1||labels[0].characters!==moreSpec.label)fail('MORE_LABEL',pagination,'기본 더보기 문구를 유지합니다');
+    for(const label of labels){if(!label.segments?.length||label.segments.some(s=>s.fontName?.family!=='KBFG Text'||s.fontName?.style!=='Medium'||!near(s.fontSize,14)||s.lineHeight?.unit!=='PIXELS'||!near(s.lineHeight.value,20)))fail('MORE_LABEL_STYLE',label,'더보기는 원형 KBFG Text Medium14·행간20입니다');paint(label,moreSpec.labelColor);}
+    checked.push({kind:'more-pagination',nodeId:pagination.id});
+  }
   for(const n of items.filter(n=>visible(n)&&authored(n))){
     if(rules.boxUi.nativeComponents.includes(n.name)&&n.type!=='INSTANCE')fail('BOX_COMPONENT',n,'native 컴포넌트 이름만 모방한 프레임은 허용하지 않습니다');
     if([rules.boxUi.dataFrame,rules.boxUi.textFrame].includes(n.name)&&n.type!=='FRAME')fail('BOX_FRAME',n,'Data Block·Text Box는 독립 Auto Layout 프레임으로 구성합니다');

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-21.1",
+  "version": "2026-12-21.2",
   "dialogMessage": {
     "single": ["description"],
     "titleDescription": ["title", "description"]
@@ -191,6 +191,16 @@
     "messageName": "Item / TextList Group",
     "titleVariant": "title",
     "color": "514c08e032007fe4475e6bbbd19a5617f562079f"
+  },
+  "morePagination": {
+    "name": "Pagination / Basic",
+    "componentKey": "d90b804c645868bd0c2f778ef671f5c66c1bb0f3",
+    "variant": "more",
+    "label": "더보기",
+    "listGap": 20,
+    "iconName": "line-plus",
+    "iconKey": "ea1e20cb4eb55b059a37f7862547d7b2de7574a0",
+    "labelColor": "de7fd94d033a73006e3422334c1bed3d9604f45d"
   },
   "buttonWrappers": {
     "deprecatedName": "Button Area",
