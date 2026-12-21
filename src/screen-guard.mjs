@@ -427,9 +427,10 @@ export function auditScreen(snapshot, contract = {}, rules) {
   }
   // This approved semantic title/body pair is not a repeated Text Group.
   const phoneMessageGroups = new Set();
-  const isPhoneGroup = n => n.name==='Title / Text' && kids(n).some(c=>c.name==='Title / Element' && items.some(t=>t.type==='TEXT' && /^대표전화(?:\r?\n|$)/.test(t.characters??'') && within(t,a=>a.id===c.id)));
+  const isPhoneLabel = n => n.type==='INSTANCE' && n.name==='Title / Element' && items.some(t=>t.type==='TEXT' && /^대표전화(?:\r?\n|$)/.test(t.characters??'') && within(t,a=>a.id===n.id));
+  const isPhoneGroup = n => n.name==='Title / Text' && kids(n).some(isPhoneLabel);
   for (const dialog of items.filter(n=>n.type==='INSTANCE' && n.name==='Dialog' && visible(n))) {
-    const groups=items.filter(n=>isPhoneGroup(n) && within(n,a=>a.id===dialog.id));
+    const groups=items.filter(n=>(isPhoneLabel(n)||isPhoneGroup(n)) && within(n,a=>a.id===dialog.id));
     const finalPhone = contract.dialogPattern==='phone-details' || dialog.componentProperties?.variant?.value==='alertAccordion' && groups.length;
     if (!finalPhone) continue;
     const spec=rules.phoneDetails;
@@ -458,7 +459,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
       const blocks=kids(slot).filter(visible),[message,phone]=blocks;
       const bulletMessage=message&&dialogBulletMessages.has(message.id);
       wrapper(slot,bulletMessage?rules.dialogBulletList.slotGap:spec.slotGap);
-      if(blocks.length!==2||message?.type!=='FRAME'||(message.name!=='Title / Text'&&!bulletMessage)||phone?.type!=='FRAME'||phone.name!=='Title / Text')fail('DIALOG_PHONE_SLOT',slot,'Slot에는 상단·하단 Title / Text 프레임 두 개가 필요합니다');
+      if(blocks.length!==2||message?.type!=='FRAME'||(message.name!=='Title / Text'&&!bulletMessage)||phone?.type!=='INSTANCE'||phone.name!=='Title / Element')fail('DIALOG_PHONE_SLOT',slot,'Slot에는 상단 메시지 그룹 → 실제 Title / Element를 직계 배치하며 대표전화 래퍼를 추가하지 않습니다');
       if(message && !bulletMessage) {
         wrapper(message,spec.messageGap);
         const content=kids(message).filter(visible);
@@ -468,9 +469,8 @@ export function auditScreen(snapshot, contract = {}, rules) {
         textStyle(content[1],spec.description,rules.colors.tertiary);
       }
       if(phone) {
-        wrapper(phone,spec.phoneGap);
-        const content=kids(phone).filter(visible),label=content[0];
-        if(content.length!==1||label?.type!=='INSTANCE'||label?.name!=='Title / Element')fail('DIALOG_PHONE_GROUP',phone,'하단에는 실제 Title / Element 하나만 배치합니다');
+        const label=phone;
+        if(label.type!=='INSTANCE'||label.name!=='Title / Element'||label.parentId!==slot.id)fail('DIALOG_PHONE_GROUP',phone,'대표전화는 native Slot 직계의 실제 Title / Element이며 Title / Text 래퍼를 금지합니다');
         if(label) {
           for(const prefix of ['tooltip#','optional#','hasSuffix#'])if(Object.entries(label.componentProperties??{}).find(([k])=>k.startsWith(prefix))?.[1]?.value!==false)fail('DIALOG_PHONE_LABEL',label,'대표전화 tooltip·optional·hasSuffix는 false입니다');
           const texts=items.filter(t=>t.type==='TEXT'&&visible(t)&&within(t,a=>a.id===label.id));
@@ -733,7 +733,6 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (a.name==='Title / Element' && ['Radio Group','Checkbox Group','CheckBox Group'].includes(b.name)) gap=rules.choiceGroupSpacing.titleElement;
       if (a.name==='Title / Section' && b.name==='IconButton' && n.name==='Title / IconButton' && n.layoutMode==='HORIZONTAL') gap=8;
       if (a.name==='InputField Group' && (b.name==='TextList Group'||b.type==='INSTANCE'&&stem(b)==='TextList')) gap=24;
-      if (screenType==='dialog' && isPhoneGroup(n) && a.name==='Title / Element') gap=4;
       if (a.name === 'Title / Page' && b.name === 'Image Area') gap = 0;
       if (['Image Area', 'ImageContainer', 'Infobox / Card'].includes(a.name)) gap = 24;
       if (a.name === 'Chip / Basic') gap = b.name === 'Feedback' ? 24 : 8;

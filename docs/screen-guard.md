@@ -53,7 +53,7 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 |BG|PDF Title Area·body의 light-gray, 문서·화면 white, 실제 변수 key·Paint 노출·opacity·레이어 노출|
 |HomeIndicator|elevated 변수 연결, Dialog만 배경 Paint 숨김, 기타 화면 노출|
 |오버레이|이전 화면 배경 재현 금지, 바텀시트 AUTO/Absolute 구분, 최종 대표전화 Dialog의 직접 중앙 배치(기존 별도 유형의 Dialog Area 검사와 구분)|
-|대표전화 오류 Dialog|루트 직접 중앙·320px Dialog·불릿 없으면 두 Title / Text·Slot16, 불릿 있으면 Item / Slot title + TextList Group·Slot20·tertiary, 단일 혼합 전화 Text KBFG Medium14/primary/링크 없음, 펼친 자세히보기|
+|대표전화 오류 Dialog|루트 직접 중앙·320px Dialog·불릿 없으면 상단 Title / Text·Slot16, 불릿 있으면 Item / Slot title + TextList Group·Slot20·tertiary, Slot 직계 Title / Element·추가 래퍼 금지·단일 혼합 전화 Text KBFG Medium14/primary/링크 없음, 펼친 자세히보기|
 |컴포넌트|실제 mainComponent key, 명시한 최신 key·공개 옵션과 일치|
 |더미 Image Area|편집 가능한 더미 라벨이 있는 영역의 native ratio2:1·원본 PNG/hash·CROP·패딩40/0/40/0·서체21/SemiBold/변수·빨강40%·흰색2px OUTSIDE·중앙 배치|
 |CTA|BoxButton/TextButton의 Label 문구 가로 Hug·WIDTH_AND_HEIGHT|
@@ -92,7 +92,7 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 
 ### 대표전화·응답코드 최종 Dialog
 
-공통 오류 최종 틀은 `{"screenType":"dialog","dialogPattern":"phone-details"}`로 명시할 수 있습니다. 실제 alertAccordion Dialog와 대표전화 블록이 있으면 자동 검사합니다. 루트 직접 중앙 배치·안전영역 Absolute·Dialog 폭/패딩, Slot의 두 Title / Text와 간격, 상단 제목/본문 및 단일 혼합 전화 Text의 서체·크기·행간·색상, Title / Element 공개 옵션, 펼친 Accordion을 검사합니다. 상단 의미형 Title/Text 한 쌍만 일반 반복 Text Group 검사에서 제외합니다. 일반 단순 Dialog에 이 패턴을 강제하지 않습니다.
+공통 오류 최종 틀은 `{"screenType":"dialog","dialogPattern":"phone-details"}`로 명시할 수 있습니다. 실제 alertAccordion Dialog와 대표전화 블록이 있으면 자동 검사합니다. 루트 직접 중앙 배치·안전영역 Absolute·Dialog 폭/패딩, Slot 직계 상단 메시지 그룹과 Title / Element·추가 대표전화 래퍼 금지 및 간격, 상단 제목/본문 및 단일 혼합 전화 Text의 서체·크기·행간·색상, Title / Element 공개 옵션, 펼친 Accordion을 검사합니다. 상단 의미형 Title/Text 한 쌍만 일반 반복 Text Group 검사에서 제외합니다. 일반 단순 Dialog에 이 패턴을 강제하지 않습니다.
 
 원형의 최신 component key·전체 typography 변수·그림자·radius·자세히보기 아이콘/버튼 세부 스타일과 실제 기획 문구·번호·응답코드·렌더는 상세 독립 명세와 직접 대조합니다. 이 항목까지 자동 검사했다고 보고하지 않습니다.
 
@@ -170,7 +170,7 @@ Checkbox Group과 기존 CheckBox Group 표기는 실제 native CheckBox·동명
 
 ### 알려드립니다 제목·구획 간격 (2026-11-18)
 
-실제 제목이 ‘알려드립니다’인 Accordion의 조상을 기준으로 Element→본문8px, 반복 Title / TextList Group(단일 목록 조합 포함) 사이20px와 해당 spacing 토큰을 검사한다. 일반 본문 Element→콘텐츠16px·반복 그룹24px와 일반 Accordion에는 알려드립니다 예외를 적용하지 않는다. 기존 선택 그룹8px·최종 대표전화 하단 래퍼 gap4 설정은 유지한다.
+실제 제목이 ‘알려드립니다’인 Accordion의 조상을 기준으로 Element→본문8px, 반복 Title / TextList Group(단일 목록 조합 포함) 사이20px와 해당 spacing 토큰을 검사한다. 일반 본문 Element→콘텐츠16px·반복 그룹24px와 일반 Accordion에는 알려드립니다 예외를 적용하지 않는다. 기존 선택 그룹8px는 유지하며 대표전화 추가 래퍼와 gap4는 폐기한다.
 
 ### Data Block·Text Box 복원 (2026-11-27)
 
@@ -190,7 +190,7 @@ Data Block·Data Block Group·Text Box·Text Box Group은 허용된 작성 프�
 
 ### Dialog 제목과 불릿 목록 (2026-12-18)
 
-Dialog 직계 native Slot 하위의 불릿 조합은 대표전화/응답코드형도 함께 검사한다. Slot20·spacing/2xl, Item / TextList Group8·spacing/md 안의 실제 Item / Slot title → TextList Group, 단일 항목도 그룹 유지·항목4·spacing/xs, native bullet/14/depth1·Fill/Hug·AUTO를 확인한다. 본문14px/행간20px와 불릿·본문 모두 tertiary 바인딩을 검사한다. 대표전화 하단·Accordion·중앙 배치 검사는 유지하며, 불릿 없는 기존 Title / Text·Slot16 구조는 보존한다. 원문·들여쓰기·강조·상세 typography 변수·긴 문장 렌더는 직접 검수한다.
+Dialog 직계 native Slot 하위의 불릿 조합은 대표전화/응답코드형도 함께 검사한다. Slot20·spacing/2xl, Item / TextList Group8·spacing/md 안의 실제 Item / Slot title → TextList Group, 단일 항목도 그룹 유지·항목4·spacing/xs, native bullet/14/depth1·Fill/Hug·AUTO를 확인한다. 본문14px/행간20px와 불릿·본문 모두 tertiary 바인딩을 검사한다. 대표전화는 Slot 직계 Title / Element로 검사하고 Title / Text 래퍼를 거부한다. Accordion·중앙 배치 검사는 유지하며, 불릿 없는 기존 Title / Text·Slot16 구조는 보존한다. 원문·들여쓰기·강조·상세 typography 변수·긴 문장 렌더는 직접 검수한다.
 
 # 하단 화면 전체 안내 검사
 

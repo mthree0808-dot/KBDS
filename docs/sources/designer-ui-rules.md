@@ -62,7 +62,7 @@ Data Block과 Text Box를 독립 Auto Layout 프레임으로 다시 사용한다
 
 - 알려드립니다는 실제 `Accordion`의 제목이 ‘알려드립니다’인 영역으로 식별한다. 일반 본문 안에 있다는 이유로 그 내부 제목·본문에16px, 구획 사이에24px를 상속하지 않는다. 일반 Accordion 전체에 이 예외를 확대하지 않는다.
 - 예: `Title / Contents`(gap20) 아래에 각 `Title / TextList Group`(gap8)을 배치하고, 각 그룹은 실제 `Title / Element`와 `TextList Group`(목록 항목 간gap8)을 포함한다. 부모 이름이 `Title / Contents`여도20px 규칙을 적용한다. 목록 한 항목만 있는 `Title / TextList`가 섞여도 구획 사이20px·Element 뒤8px를 유지한다. 실제 반복 여부에 따른 Group 명명 규칙을 보존한다.
-- **우선순위**: 알려드립니다 내부의 Element 뒤8px·구획 사이20px는 이전 해당 영역의16px·24px 지시보다 우선한다. 알려드립니다 밖의 반복 `Title / TextList Group` 사이 기본24px는 유지한다. Checkbox/Radio 선택 그룹의 제목8px, 최종 대표전화 하단 래퍼 gap4 설정 등 이미 명시된 전용 조합은 각각의 예외를 유지한다.
+- **우선순위**: 알려드립니다 내부의 Element 뒤8px·구획 사이20px는 이전 해당 영역의16px·24px 지시보다 우선한다. 알려드립니다 밖의 반복 `Title / TextList Group` 사이 기본24px는 유지한다. Checkbox/Radio 선택 그룹의 제목8px 등 전용 조합은 유지한다. 대표전화의 추가 래퍼는 2026-12-21 정정에 따라 사용하지 않는다.
 - 알려드립니다 외부 상단 콘텐츠와의24px, TextList 목록 항목 사이8px, 목록과 TextButton 사이12px, TextButton secondary/xsmall 등은 별도 계층이다. 이 변경을 이유로 외부 간격이나 native 컴포넌트 내부 간격을 일괄 변경하지 않는다.
 - 검수 시 실제 알려드립니다 조상·직계 자식·부모 itemSpacing과 변수 연결을 확인한다. padding·빈 프레임으로 gap을 대신하지 않는다.
 
@@ -383,9 +383,8 @@ Card / Surface
    │  ├─ Title / Text (Vertical / Fill·Hug / gap8 / padding0)
    │  │  ├─ Title (실제 Text / KBFG Text Bold16 / 행간22 / primary)
    │  │  └─ Text (실제 Text / KBFG Text Light14 / 행간20 / tertiary)
-   │  └─ Title / Text (Vertical / Fill·Hug / gap4 / padding0)
-   │     └─ Title / Element (실제 인스턴스 / 아래 두 줄을 하나의 Text로 표시)
-   │        └─ Text: 대표전화 + 줄바꿈 + 기획의 번호 목록
+   │  └─ Title / Element (Slot 직계 실제 인스턴스 / Fill·Hug / AUTO)
+   │     └─ Text: 대표전화 + 줄바꿈 + 기획의 번호 목록
    ├─ Accordion (solid / standard / small / expanded:true)
    │  ├─ Title Area > 자세히보기 + 원형 펼침 아이콘
    │  └─ Expand Area > Slot-contents > 응답코드 Text
@@ -401,9 +400,9 @@ Card / Surface
 
 ### Slot·제목·대표전화
 
-- Slot의 두 직계 형제는 **동일한 이름의 `Title / Text`**이며 Slot gap16px입니다. 상단은 gap8px, 하단은 gap4px이고 모두 Vertical·Fill/Hug·AUTO·padding0입니다. 이름이 같다고 둘을 합치거나 Item Group으로 바꾸지 않습니다.
+- **대표전화 직계 배치 (2026-12-21 사용자 정정)**: Slot의 직계 자식은 상단 메시지 그룹과 실제 `Title / Element`입니다. 대표전화용 `Title / Text`·Item Group 등 추가 래퍼를 만들지 않습니다. 불릿 없는 상단은 `Title / Text` gap8·Slot16, 불릿 있는 상단은 E-1의 `Item / TextList Group` gap8·Slot20입니다. 대표전화 앞 간격은 Slot이 소유하며 제거한 래퍼의 gap4를 다른 곳에 추가하지 않습니다.
 - 상단은 편집 가능한 실제 Text `Title`과 실제 Text `Text`를 순서대로 묶습니다. Title은 **KBFG Text Bold16·행간22·primary**, 본문은 **KBFG Text Light14·행간20·tertiary**, 좌측 정렬·가로 Fill·내용 높이 Hug입니다. 의미가 다른 제목/설명 한 쌍이므로 이 패턴의 상단을 일반 반복 Text Group으로 변경하지 않습니다. 이 예외를 일반 복수 Text에 확대하지 않습니다.
-- 하단 `Title / Text`에는 **실제 `Title / Element` 하나만** 둡니다. tooltip·optional·hasSuffix는 false입니다. 내부의 실제 Text 하나에 **‘대표전화’ + 줄바꿈 + 번호 목록**을 넣고, 전체에 **KBFG Text Medium14·행간20·primary**를 적용합니다. 번호용 별도 Text/래퍼, Pretendard SemiBold16 override, 부분별 숫자 스타일·밑줄·하이퍼링크를 추가하지 않습니다. 하단 gap4는 한 자식인 래퍼의 설정값이며 시각적4px 간격을 만들려고 제목과 번호를 분리하지 않습니다.
+- 대표전화는 **native Slot 바로 아래 실제 `Title / Element` 하나**로 배치합니다. 가로 Fill·세로 Hug·AUTO를 유지하고 추가 `Title / Text`로 감싸지 않습니다. tooltip·optional·hasSuffix는 false입니다. 내부의 실제 Text 하나에 **‘대표전화’ + 줄바꿈 + 번호 목록**을 넣고, 전체에 **KBFG Text Medium14·행간20·primary**를 적용합니다. 번호용 별도 Text/래퍼, Pretendard SemiBold16 override, 부분별 숫자 스타일·밑줄·하이퍼링크를 추가하지 않습니다. 제거된 대표전화 래퍼의 gap4는 폐기하며 제목과 번호를 분리하지 않습니다.
 - 서체 판정은 실제 Text 단위입니다. 위 조합은 문자가 포함된 단일 Text이므로 전체 KBFG입니다. **다른 구조에서 번호만 독립 Text이면 하이픈·쉼표·공백을 포함해 여전히 Pretendard**입니다. 일반 숫자 규칙을 폐기하는 예외가 아닙니다. 번호·줄 수·내부 Text의 계산 폭/높이를 고정하지 않고 원형의 자연 줄바꿈·Hug를 보존합니다.
 
 ### 자세히보기·버튼
@@ -418,7 +417,7 @@ Card / Surface
 - 확인한 원형 key: Dialog `68b7371d2d3bf9d3fdcf2f52bfdcb1963ff5e8ad`, Title / Element `4fa94105877b4e3dad3e36f52b5be749deb2ce68`, Accordion `b75540953d639bbf5cdc9004c703491241f405a9`, ButtonGroup `85c65e15331a78e6822055885794dd4fcc7bc1fe`, BoxButton `0dc246bbb828b7b9f7eb6fddd20ed0ddfd5c8f16`입니다. 이는 역할 식별 근거이며 실제 생성 시 최신 MO 원형을 확인하고 연결을 유지합니다.
 - Text Style key: 제목 Bold16 `c0b7c927f31310c8297f679419d5a38377fc74db`, 본문/응답코드 Light14 `b9f5d92dffa67d9779e50c32f2c9f732a727fe8a`, 대표전화 혼합 Text Medium14 `87439f01ad7a7fbf6b1556036328a19d5f0ef75c`, 자세히보기 Bold14 `b0999af182e5ce7eb9ea259cac7dfb02a47f9920`입니다. 실제 Text Style과 typography 변수 연결을 보존하고 적용 뒤 fontName·굵기를 따로 덮어쓰지 않습니다.
 - 래퍼 gap4/8/16/20px와 외곽 padding24/20px에는 대응하는 최신 spacing 토큰을 연결합니다. 원형 내부 설정·Fill·radius·effect 토큰은 원형에서 유지합니다.
-- 필수 확인: 직접 중앙 배치·Absolute 안전영역, 실제320px Dialog, 두 Title / Text의 실제 계층과8/16/4/20 간격, 혼합 단일 전화 Text의 KBFG Medium14·primary, 원형 컴포넌트/옵션, 펼친 Accordion·실제 응답코드, CTA Hug와 실제 렌더입니다. 공통 검사 계약은 `dialogPattern: "phone-details"`이며 기계 검사 범위는 검사 사용 문서를 따릅니다. 참조 화면 삭제 후에도 이 텍스트 명세가 기준입니다.
+- 필수 확인: 직접 중앙 배치·Absolute 안전영역, 실제320px Dialog, 상단 메시지 그룹과 Slot 직계 Title / Element의 실제 계층·간격, 혼합 단일 전화 Text의 KBFG Medium14·primary, 원형 컴포넌트/옵션, 펼친 Accordion·실제 응답코드, CTA Hug와 실제 렌더입니다. 공통 검사 계약은 `dialogPattern: "phone-details"`이며 기계 검사 범위는 검사 사용 문서를 따릅니다. 참조 화면 삭제 후에도 이 텍스트 명세가 기준입니다.
 
 ## 하단 고정 약관과 CTA의 복합 그룹 (2026-11-03 사용자 확정)
 
@@ -587,7 +586,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 
 ## 대표전화가 포함된 Dialog의 구조·서체·간격 (2026-11-27 통합)
 
-공통 오류·대표전화·응답코드 조합은 위 **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」**을 따르되, 불릿이 있으면 E-1의 Item / TextList Group·Item / Slot title·Slot20·목록 tertiary가 우선합니다. 아래 Title / Text·Slot16은 불릿 없는 경우입니다. 상단 Title / Text gap8, 하단 Title / Text gap4 안의 단일 Title / Element·혼합 KBFG Medium14, Slot gap16, Dialog 직계 gap20, 루트 직접 중앙 배치를 적용합니다. 종전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 해당 최종 패턴에 적용하지 않습니다. 숫자만 독립 Text인 다른 패턴의 Pretendard 원칙과 Dialog HomeIndicator 배경 숨김은 유지합니다.
+공통 오류·대표전화·응답코드 조합은 위 **「공통 오류·대표전화·자세히보기 Dialog 최종 틀」**을 따르되, 불릿이 있으면 E-1의 Item / TextList Group·Item / Slot title·Slot20·목록 tertiary가 우선합니다. 아래 Title / Text·Slot16은 불릿 없는 경우입니다. 상단 Title / Text gap8, Slot 직계의 단일 Title / Element·혼합 KBFG Medium14, Slot gap16, Dialog 직계 gap20, 루트 직접 중앙 배치를 적용합니다. 대표전화의 추가 Title / Text 래퍼는 사용하지 않습니다. 종전 Item Group·분리 번호 SemiBold16·Dialog Area 보정은 해당 최종 패턴에 적용하지 않습니다. 숫자만 독립 Text인 다른 패턴의 Pretendard 원칙과 Dialog HomeIndicator 배경 숨김은 유지합니다.
 
 ## 긴 문장 선택의 sentence SelectButton·링크 primary/medium (2026-10-28 사용자 확정)
 
@@ -965,7 +964,7 @@ Dialog (직계 gap20)
 │  │  ├─ Item / Slot (실제 인스턴스 / variant: title)
 │  │  └─ TextList Group (Vertical / Fill·Hug / AUTO / padding0 / gap4·spacing/xs)
 │  │     └─ TextList / Unordered (실제 인스턴스 / bullet / 14 / depth1) × 기획 항목 수
-│  └─ Title / Text > Title / Element (대표전화가 기획된 경우만 유지)
+│  └─ Title / Element (대표전화가 기획된 경우만 / Slot 직계 / 추가 래퍼 없음)
 ├─ Accordion (응답코드가 기획된 경우만 유지)
 └─ ButtonGroup
 ```
@@ -974,7 +973,7 @@ Dialog (직계 gap20)
 - **제목**: 실제 `Item / Slot`의 공개 `variant: title`을 사용한다. 일반 Text를 Title로 명명하거나 수동 Bold override로 대체하지 않는다. title의 원형 스타일·서체·변수·컴포넌트 연결을 보존한다.
 - **목록 그룹**: 한 항목이어도 `TextList Group`으로 감싸며, 복수 항목 사이 gap4px·`spacing/xs`를 적용한다. 각 실제 `TextList / Unordered`는 bullet/14/depth1·Fill/Hug·AUTO다. native Container·Marker Wrapper·들여쓰기·내부 gap은 보존한다. 부모명은 실제 조합인 `Item / TextList Group`으로 정리한다.
 - **색상·서체**: `TextList / Unordered`의 **불릿과 본문 모두 `text/neutral/tertiary`**를 연결한다. 본문은 KBFG Text Light14·행간20px 및 원형 typography 변수/스타일을 유지한다. 이전 primary 규칙은 폐기한다. 제목과 대표전화까지 tertiary로 바꾸지 않는다.
-- **원문과 원형 보존**: 불릿을 수동 Text 안 문자로 합치거나 Item / Slot description으로 대신하지 않는다. 기획 문구·순서·의도된 줄바꿈·항목 수·강조·버튼 개수와 상태를 보존한다. 대표전화·Accordion·Dialog 외곽·안전영역은 해당 전용 규칙을 유지하며 예시 문구·번호·코드를 전역 기본값으로 복사하지 않는다.
+- **원문과 원형 보존**: 불릿을 수동 Text 안 문자로 합치거나 Item / Slot description으로 대신하지 않는다. 기획 문구·순서·의도된 줄바꿈·항목 수·강조·버튼 개수와 상태를 보존한다. 대표전화는 Slot 직계 Title / Element로만 배치하고 Title / Text로 재포장하지 않는다. Accordion·Dialog 외곽·안전영역은 해당 전용 규칙을 유지하며 예시 문구·번호·코드를 전역 기본값으로 복사하지 않는다.
 - **검수**: Slot20/제목→목록8/항목4의 실제 수치와 각 spacing 토큰, native Item / Slot title·TextList Group·TextList / Unordered, 불릿과 본문의 tertiary 바인딩, 서체·Hug·줄바꿈·잘림을 확인한다. 특정 화면의 URL이나 node-id는 이 명세에 저장하지 않는다.
 
 ### F. 풀팝업(Full Popup) 화면 규격 및 구조

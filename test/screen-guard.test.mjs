@@ -400,7 +400,7 @@ function finalPhoneDialog() {
     frames('slot','Slot','dialog',{type:'SLOT',...size,...g(16)}),frames('message','Title / Text','slot',{...size,...g(8)}),
     text('title','고객님 죄송합니다','message','Title',rules.phoneDetails.title,rules.colors.primary),
     text('description','추가인증을 선택 후 이용해주세요.','message','Text',rules.phoneDetails.description,rules.colors.tertiary),
-    frames('phone','Title / Text','slot',{...size,...g(4)}),component('phone-label','Title / Element','phone',{componentProperties:{'tooltip#1':{value:false},'optional#1':{value:false},'hasSuffix#1':{value:false}}}),
+    component('phone-label','Title / Element','slot',{componentProperties:{'tooltip#1':{value:false},'optional#1':{value:false},'hasSuffix#1':{value:false}}}),
     text('phone-text','대표전화\n1588-9999, 1599-9999, 1644-9999','phone-label','Text',rules.phoneDetails.phone,rules.colors.primary),
     component('accordion','Accordion','dialog',{componentProperties:{type:{value:'solid'},variant:{value:'standard'},size:{value:'small'},expanded:{value:'true'}}}),
     component('buttons','ButtonGroup','dialog')
@@ -424,10 +424,10 @@ test('the old Item Group title layout and separated phone Text are rejected',()=
   const t=finalPhoneDialog();t.items.find(n=>n.id==='phone-text').characters='代表電話';
   assert.ok(codes(t,{dialogPattern:'phone-details'}).includes('DIALOG_PHONE_TEXT'));
   const u=finalPhoneDialog();u.items.find(n=>n.id==='phone-text').characters='대표전화';
-  add(u,textNode('number','1588-9999','phone'));assert.ok(codes(u).includes('DIALOG_PHONE_GROUP'));
+  add(u,textNode('number','1588-9999','phone-label'));assert.ok(codes(u).includes('DIALOG_PHONE_TEXT'));
 });
-test('all four phone pattern gaps and their tokens are checked',()=>{
-  for(const id of ['dialog','slot','message','phone']){
+test('remaining phone pattern gaps and their tokens are checked without a phone wrapper',()=>{
+  for(const id of ['dialog','slot','message']){
     const s=finalPhoneDialog();s.items.find(n=>n.id===id).itemSpacing=12;assert.ok(codes(s).includes('GAP'),id);
     const t=finalPhoneDialog();t.items.find(n=>n.id===id).boundVariables.itemSpacing.id=rules.spacing[12];assert.ok(codes(t).includes('GAP_TOKEN'),id);
   }
@@ -1130,7 +1130,7 @@ test('phone details accepts native bullet message and Slot20 while preserving ph
  const s=finalPhoneDialog(),bullet=dialogBulletFixture();
  s.items=s.items.filter(n=>!['message','title','description'].includes(n.id));
  const added=bullet.items.filter(n=>!['root','dialog','slot'].includes(n.id));
- const index=s.items.findIndex(n=>n.id==='phone');s.items.splice(index,0,...added);
+ const index=s.items.findIndex(n=>n.id==='phone-label');s.items.splice(index,0,...added);
  const slot=s.items.find(n=>n.id==='slot');slot.itemSpacing=20;slot.boundVariables.itemSpacing.id=rules.spacing[20];s.total=s.items.length;
  assert.deepEqual(check(s).errors,[]);
  slot.itemSpacing=16;assert.ok(codes(s).includes('GAP'));
@@ -1144,4 +1144,11 @@ test('manual bullet Text cannot bypass native Dialog bullet validation',()=>{
 test('single TextList Group exception is limited to the approved Dialog message',()=>{
  const s=dialogBulletFixture(1);s.items.find(n=>n.id==='dialog').name='Other';
  assert.ok(codes(s,{screenType:'layout'}).includes('GROUP_CONTENTS'));
+});
+
+test('representative phone label stays directly in native Slot without a Title Text wrapper',()=>{
+ const s=finalPhoneDialog();assert.deepEqual(check(s).errors,[]);
+ const label=s.items.find(n=>n.id==='phone-label');label.parentId='phone-wrapper';
+ const index=s.items.findIndex(n=>n.id==='phone-label');s.items.splice(index,0,frames('phone-wrapper','Title / Text','slot',{layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG',itemSpacing:4,boundVariables:{itemSpacing:{id:rules.spacing[4]}}}));s.total=s.items.length;
+ assert.ok(codes(s).includes('DIALOG_PHONE_SLOT'));
 });
