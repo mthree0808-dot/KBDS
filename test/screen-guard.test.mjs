@@ -1187,3 +1187,47 @@ test('more pagination preserves planned states and leaves other pagination varia
  const s=snapshot([frames('root','Contents',null),component('pages','Pagination / Basic','root',{componentProperties:{variant:{value:'numbers'}}})]);assert.ok(!check(s,{screenType:'layout'}).checked.some(n=>n.kind==='more-pagination'));
  const t=morePaginationFixture();t.items.find(n=>n.id==='combo').visible=false;assert.ok(!check(t,{screenType:'layout'}).checked.some(n=>n.kind==='more-pagination'));
 });
+
+function noticePrefixSizeFixture(size=20,title='알려드립니다'){
+  const s=add(page(),component('notice-ac','Accordion','body'),frames('notice-header','Title Area','notice-ac'),
+    component('notice-prefix','Item / Prefix','notice-header',{width:size,height:size}),
+    component('notice-container','IconContainer','notice-prefix',{width:size,height:size}),
+    component('notice-icon','solid-info-circle','notice-container',{width:size,height:size}),
+    frames('notice-vector','Vector','notice-icon',{type:'VECTOR',fills:fill(rules.notice.iconColor)}),
+    textNode('notice-label',title,'notice-header'));
+  s.variables.push({id:rules.notice.iconColor,key:rules.notice.iconColor});
+  return s;
+}
+test('notice Prefix, IconContainer and icon require20x20 regardless of the source default',()=>{
+  const s=noticePrefixSizeFixture();assert.ok(!codes(s).includes('NOTICE_PREFIX_SIZE'));
+  for(const id of ['notice-prefix','notice-container','notice-icon'])for(const field of ['width','height']){
+    const bad=noticePrefixSizeFixture();bad.items.find(n=>n.id===id)[field]=24;
+    assert.ok(codes(bad).includes('NOTICE_PREFIX_SIZE'),id+' '+field);
+  }
+});
+test('20px notice Prefix rule does not override ordinary Accordions or hidden parts',()=>{
+  assert.ok(!codes(noticePrefixSizeFixture(24,'자주 묻는 질문')).includes('NOTICE_PREFIX_SIZE'));
+  const s=noticePrefixSizeFixture(24);s.items.find(n=>n.id==='notice-prefix').visible=false;
+  assert.ok(!codes(s).includes('NOTICE_PREFIX_SIZE'));
+});
+function pageInfoboxCardFixture(){
+  const s=containerPage(true),parent=s.items.find(n=>n.id==='c1');
+  parent.itemSpacing=16;parent.boundVariables.itemSpacing={id:rules.spacing[16]};
+  add(s,component('page-heading','Title / Page','c1'),component('page-info','Infobox / Card','c1'));
+  return s;
+}
+test('Title Page to Infobox Card requires16 and spacing/xl',()=>{
+  const s=pageInfoboxCardFixture();assert.equal(check(s).errors.length,0);
+  s.items.find(n=>n.id==='c1').itemSpacing=24;assert.ok(codes(s).includes('GAP'));
+  const missing=pageInfoboxCardFixture();delete missing.items.find(n=>n.id==='c1').boundVariables.itemSpacing;
+  assert.ok(codes(missing).includes('GAP_TOKEN'));
+  const wrong=pageInfoboxCardFixture();wrong.items.find(n=>n.id==='c1').boundVariables.itemSpacing={id:rules.spacing[24]};
+  assert.ok(codes(wrong).includes('GAP_TOKEN'));
+});
+test('Page to Infobox Card16 rule applies after earlier content, not only at the page top',()=>{
+  const s=pageInfoboxCardFixture(),parent=s.items.find(n=>n.id==='c1');
+  const at=s.items.findIndex(n=>n.id==='page-heading');
+  s.items.splice(at,0,component('earlier-content','Divider / Horizontal',parent.id));s.total=s.items.length;
+  assert.ok(!codes(s).includes('GAP'));
+  parent.itemSpacing=24;assert.ok(codes(s).includes('GAP'));
+});

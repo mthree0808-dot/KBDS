@@ -200,3 +200,7 @@ Dialog 직계 native Slot 하위의 불릿 조합은 대표전화/응답코드�
 ### 목록 더보기 (2026-12-21)
 
 실제 Pagination / Basic more의 component key·variant, 동일명 Vertical Fill/Hug 중앙 래퍼·gap0/padding0, 목록 Group과의 실제 목록명 / Pagination 조합·gap20 토큰·실측 경계, 양 축 Hug, 내부 TextButton primary/small·plus·suffix/underline 비노출, 더보기 문구·KBFG Medium14/행간20·brand-alt 연결을 검사한다. 목록 다음의 일반 BoxButton/TextButton에 더보기 문구만 넣은 대체를 거부한다. 다른 variant와 숨김 요소·비목록 문맥의 일반 버튼에는 이 전용 검사를 확대하지 않는다. 내부 원형 간격·그림자·기획 노출 조건과 로딩 동작은 직접 검수한다.
+
+### 알려드립니다 Prefix 및 Page·Infobox 간격 (2026-12-23)
+
+알려드립니다로 식별된 Accordion의 Title Area > Item / Prefix와 내부 IconContainer·solid-info-circle 인스턴스는 각각20×20px인지 검사한다(`NOTICE_PREFIX_SIZE`). Vector 경로 크기와 다른 일반 Accordion의 Prefix는 이 검사에 포함하지 않는다. Title / Page 다음 Infobox / Card 조합은 최상단 여부와 무관하게 실제 부모 gap16px와 spacing/xl 연결을 검사한다(`GAP`·`GAP_TOKEN`). 래퍼를 사이에 둔 실제 바깥 경계, native 내부 패딩, 줄바꿈·정렬·아이콘 형태는 화면에서 직접 검수한다.

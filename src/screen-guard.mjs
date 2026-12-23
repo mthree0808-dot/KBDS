@@ -73,6 +73,14 @@ export function auditScreen(snapshot, contract = {}, rules) {
     while(!prev&&map.has(cursor.parentId)){cursor=map.get(cursor.parentId);const sib=kids(map.get(cursor.parentId)).filter(n=>visible(n)&&n.layoutPositioning!=='ABSOLUTE');prev=sib[sib.indexOf(cursor)-1];}
     const top=ac.absoluteBoundingBox?.y,bottom=prev?.absoluteBoundingBox;
     if(typeof top==='number'&&bottom&&previous?.name!=='Divider / Horizontal'&&!near(top-bottom.y-bottom.height,rules.notice.externalGap))fail('NOTICE_EXTERNAL_GAP',ac,'알려드립니다 앞 실제 간격24px 필요');
+    const titleAreas=kids(ac).filter(n=>n.name==='Title Area'&&visible(n));
+    const prefixes=titleAreas.flatMap(kids).filter(n=>n.type==='INSTANCE'&&n.name==='Item / Prefix'&&visible(n));
+    for(const prefix of prefixes){
+      if(!near(prefix.width,rules.notice.prefixSize)||!near(prefix.height,rules.notice.prefixSize))fail('NOTICE_PREFIX_SIZE',prefix,'알려드립니다 Prefix는20×20px입니다');
+      for(const part of items.filter(n=>['IconContainer','solid-info-circle'].includes(n.name)&&visible(n)&&within(n,a=>a.id===prefix.id))){
+        if(!near(part.width,rules.notice.prefixSize)||!near(part.height,rules.notice.prefixSize))fail('NOTICE_PREFIX_SIZE',part,'알려드립니다 IconContainer·아이콘 인스턴스는20×20px입니다');
+      }
+    }
     for (const icon of items.filter(n=>n.name==='solid-info-circle'&&visible(n)&&within(n,a=>a.id===ac.id))) {
       const vectors=items.filter(n=>visible(n)&&within(n,a=>a.id===icon.id)&&n.fills?.some(p=>p.type==='SOLID'));
       if (!vectors.length) fail('NOTICE_ICON',icon,'알려드립니다 아이콘 Fill 필요');
@@ -763,6 +771,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (a.name==='Title / Section' && b.name==='IconButton' && n.name==='Title / IconButton' && n.layoutMode==='HORIZONTAL') gap=8;
       if (a.name==='InputField Group' && (b.name==='TextList Group'||b.type==='INSTANCE'&&stem(b)==='TextList')) gap=24;
       if (a.name === 'Title / Page' && b.name === 'Image Area') gap = 0;
+      if (a.name === 'Title / Page' && b.name === 'Infobox / Card') gap = rules.pageToInfoboxCardGap;
       if (['Image Area', 'ImageContainer', 'Infobox / Card'].includes(a.name)) gap = 24;
       if (a.name === 'Chip / Basic') gap = b.name === 'Feedback' ? 24 : 8;
       if (a.name === 'Tab') {

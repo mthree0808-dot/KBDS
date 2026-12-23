@@ -1,5 +1,12 @@
 # UI Design & Code Generation Rules
 
+## 알려드립니다 Prefix 크기 및 Page 제목·안내 카드 간격 (2026-12-23 사용자 확정)
+
+- **알려드립니다 Prefix는 20×20px**이다. `Accordion > Title Area > Item / Prefix`와 내부 `IconContainer`·`solid-info-circle`의 실제 레이어 크기를 모두 20×20px로 맞춘다. 원형의 크기 옵션이 있으면 20을 적용하고, Vector 경로 자체를 20px로 늘려 아이콘을 왜곡하지 않는다. 다른 제목·버튼·일반 Accordion까지 이 크기를 일괄 적용하지 않는다.
+- **`Title / Page` 다음 `Infobox / Card`의 간격은 16px·`spacing/xl`**이다. 같은 조합이면 화면 최상단에만 한정하지 않는다. 두 컴포넌트를 묶는 실제 Auto Layout의 `itemSpacing`과 변수 연결을 함께 적용하며, 다른 후속 콘텐츠에 필요한 24px와 다르면 제목·안내 카드 조합을 별도 그룹으로 묶어 구간별 간격을 보존한다. native 제목·카드의 내부 패딩을 외부 gap으로 대신하지 않는다.
+- **검수**: Prefix·IconContainer·아이콘 인스턴스의 width/height가 각각 20인지, 제목→안내 카드 부모의 gap이 16이고 `spacing/xl`에 연결됐는지 확인한다. 문구·서체·아이콘 색상·펼침 상태와 다른 구간의 기존 간격은 유지한다.
+- 이 절은 알려드립니다 Prefix를 특정 승인 화면에서만 20px로 취급하던 조건과 Title / Page→Infobox / Card를 최상단에 한정하던 문구보다 우선한다. 화면 URL·node-id에 의존하지 않고 적용한다.
+
 ## 화면 ID·화면명 지정과 재검수 (2026-12-18)
 
 최상위 화면 프레임의 ID·화면명은 [화면 명명 규칙](../../screen-naming.md)을 먼저 읽고 적용한다. 기획/디자인 URL의 범위 전체를 실제 기획 화면과 대응시키며, 상태·파생 화면·dialog·공통 명칭과 원문 충돌을 구분한다. 이 작업의 상세 기준은 해당 문서에서 관리하며 아래 과거 아트보드 명명 예시보다 우선한다. 명칭만 바꾸는 요청은 신규 제작 절차로 시작하지 않고 기존 본문·서체·배치·컴포넌트·계층을 보존한다.
@@ -112,7 +119,7 @@ Container 2
 - **방향 변경 후 sizing**: `layoutMode`를 먼저 정하고 최종 가로/세로 sizing을 설정한다. 방향을 바꾸면 축별 sizing 의미가 달라질 수 있으므로 다시 적용한다. `Title / TextButton`은 Horizontal·가로 Fill·세로 Hug·교차 축 가운데이며 제목은 Fill, 버튼은 원형 Hug다. 초기화용 `resize(width, 1)`의1px가 최종 Fixed 높이로 남으면 실패다. 부모 높이와 자식의 실제 y/height를 함께 확인하며 `clipsContent:false`로 넘쳐 보이는 화면을 정상으로 판정하지 않는다. 의도된1px Divider는 콘텐츠 래퍼와 구분한다.
 - **iOS 유지**: 별도 사용자 지정이 없으면 StatusBar는 실제 `variant:iOS / mode:light`, HomeIndicator는 실제 `os:iOS`다. 원형 시스템 폰트 오류를 Android/AOS 전환이나 다른 서체 덮어쓰기로 해결하지 않는다. 위 사용자 확정 SF Pro Text Semibold 예외 외의 필요한 폰트가 없으면 해당 항목을 미완료로 남기고 원인·남은 작업을 알린다. 일시적 우회 설정을 다음 화면의 기준으로 전파하지 않는다. native 높이·안전영역·Fill·AUTO/Absolute는 유형별 기존 명세를 따른다.
 - **어노테이션**: 산출물의 사용자 작성 주석과 라이브러리 버전/수정 메모를 구분한다. 요청하지 않은 버전 메모·구현 설명을 새로 추가하거나 그대로 남기지 않는다. 유입 경로가 확인되지 않으면 원인을 확정해서 보고하지 않는다. 필요한 주석은 근거를 남기고 보존하며 라이브러리 원본은 수정하지 않는다. 제거를 위해 detach·스타일 재구성을 하지 않는다. 실제 화면과 노드의 `annotations`를 함께 검사한다.
-- **알려드립니다**: 독립 전폭 Container의 Accordion(외부 Divider 없음), 본문 앞24px, 펼침·hasDivider:false, solid-info-circle, TextList14·gap8 및 원형 내부 구조를 기존 명세와 대조한다. 대응 승인 패턴에 Prefix20px가 지정되어 있으면24px 기본값을 그대로 쓰지 않는다. Prefix·Title Area·Expand Area·Slot의 크기/패딩·서체·아이콘까지 비교한다. key·expanded:true만 같다는 이유로 같은 템플릿이라고 판단하지 않는다. 참조 삭제 시 보존된 해당 유형의 명세를 쓰며 누락 수치는 추정하지 않는다. 특정 승인 패턴의20px를 모든 Accordion에 확대하지 않는다.
+- **알려드립니다**: 독립 전폭 Container의 Accordion(외부 Divider 없음), 본문 앞24px, 펼침·hasDivider:false, solid-info-circle, TextList14·gap8 및 원형 내부 구조를 기존 명세와 대조한다. 알려드립니다의 Prefix·IconContainer·solid-info-circle은 공통으로20×20px이며24px 기본값을 그대로 쓰지 않는다. Prefix·Title Area·Expand Area·Slot의 크기/패딩·서체·아이콘까지 비교한다. key·expanded:true만 같다는 이유로 같은 템플릿이라고 판단하지 않는다. 참조 삭제 시 보존된 해당 유형의 명세를 쓰며 누락 수치는 추정하지 않는다. 20px 공통 기준은 알려드립니다에 적용하며 다른 일반 Accordion에는 확대하지 않는다.
 - **재사용 자격**: 최신 원형·공개 옵션, 실제 구조/크기·숫자/문자 스타일·시각 대조까지 통과한 같은 유형의 코드만 재사용한다. 오류 수정 중인 임시 파일, 폰트 대체·고정1px·기본 ICON·보조 문구가 남은 코드는 검증본이 아니다. 일반 helper에서 모든 native 인스턴스의 sizing을 일괄 덮어쓰지 않는다. 변경한 부모와 관련 자식의 실측·노출 상태도 재검사한다.
 - **완료 판정**: 자동검사 통과는 구현된 항목의 통과만 뜻한다. 이번 보강의 iOS 속성·콘텐츠 래퍼 높이·미확인 어노테이션 검사로 원문·아이콘 의미·모든 템플릿 세부 일치까지 자동 보장하지 않는다. 실제 속성/경계·문구/서체·승인 구성·최종 스크린샷 대조가 끝나야 검수 완료라고 보고한다. 실패·미확인·폰트 차단이 남으면 완료 보고하지 않는다. MD/검사 변경과 기존 Figma 화면 수정 여부를 구분한다.
 
@@ -1262,7 +1269,7 @@ Dialog (직계 gap20)
     - **`Title / Page` -> `Tab` -> `Container [순번]` (은행 선택 항목) 구조인 경우**: 요소 간 Auto Layout **`gap: 24px` (`3xl` 토큰)** 적용
   - **Title / Page 조합 패턴**:
     - **Title / Page + Infobox / Solid**: Property **`size: medium`** 적용 후 오토레이아웃 그룹핑, Auto Layout **`gap: 16px` (`xl` 토큰)** 적용
-    - **Title / Page + Infobox / Card**: 최상단 배치 시 둘 사이 Auto Layout **`gap: 16px` (`xl` 토큰)** 적용
+    - **Title / Page + Infobox / Card**: 배치 위치와 무관하게 이 조합 사이 Auto Layout **`gap: 16px` (`spacing/xl` 변수)** 적용
     - **Title / Page + Image Area + 후속 콘텐츠 흐름 (2026-10-19 사용자 교정)**:
       1. `Title / Page`와 `Image Area`는 같은 `Container [순번]`의 직계 자식으로 배치하고 **gap 0px**을 적용합니다. 이미지 앞에 별도 Container나 여백을 추가하지 않습니다.
       2. `Image Area`는 [승인 참조 10580:10543](https://www.figma.com/design/09eGMNTNnkE0CTxPdr7lnk/?node-id=10580-10543)를 따릅니다. Vertical Auto Layout, 가로 Fill·세로 Hug, 내부 gap 0, **padding 40px 0 (`spacing/6xl`)**입니다. 내부 `ImageContainer`는 **ratio 2:1 / 가로 Fill / 세로 Fixed**이며 콘텐츠 폭 350px일 때 **350×175px**, 전체 Image Area는 **350×255px**입니다. 임의의 96×96 정사각형으로 축소하지 않습니다. **더미 그래픽과 “더미이미지” 라벨이 포함된 승인 원본 Image Area 전체를 가져와 재사용합니다.** 크기·패딩만 본떠 빈 ImageContainer로 대체하거나 그래픽·라벨을 생략하지 않습니다. 앞으로 별도 지시가 없는 안내 화면의 Image Area도 이 원본을 기본으로 사용합니다. **Pretendard 텍스트 유지 최종 교정**: 현재는 문서 상단 **더미이미지 최종 승인 구성(2026-11-04)**의 저장 PNG·독립 명세를 재현합니다. 이전3478:12649 구성은 최신152:2214 기준으로 대체합니다. 이전 승인 버전 `0P0j17OPstNhC3LWjBdBGy / 67:2127`의 후속 적용본이며, 같은 컴포넌트 key의 빈 기본 이미지로 대체하지 않습니다. “더미이미지” 라벨은 **편집 가능한 TEXT / Pretendard SemiBold**로 유지하며 원본 fontFamily 변수 alias·크기·행간·자간·색상·테두리·위치를 보존합니다. 폰트를 깨거나 SVG·벡터·이미지로 바꾸지 않고 임의 대체 폰트도 쓰지 않습니다. 기존 outline SVG 대체 예외는 폐기합니다. 이는 기존 이미지 영역만 표시 규칙의 명시적 예외이며, 임의의 새 이미지 생성·외부 이미지 사용을 허용하는 뜻은 아닙니다.
@@ -1285,7 +1292,7 @@ Dialog (직계 gap20)
     - `Container` 또는 `Container [순번]` 내부에 외부 Divider 없이 `Accordion (type: basic, variant: standard, size: medium, hasDivider: false)`을 직접 배치합니다.
     - **독립 컨테이너 분할 필수**: '알려드립니다'는 다른 본문 요소와 합치지 않고 반드시 **독립된 `Container [순번]`으로 그룹핑하여 분할**합니다.
     - **하단 구성 최신 기준 (2026-11-17)**: 외부 Divider 없이 Accordion을 직접 배치합니다. 상단 콘텐츠와 실제 간격24px를 적용합니다.
-    - **Accordion 속성**: `type: basic`, `variant: standard`, `size: medium`, `hasPrefix: true`, Prefix의 아이콘은 **`solid-info-circle`**, `hasDivider: false`, **`expanded: true`로 항상 펼칩니다. 기획·원형의 기본값이 접힘이어도 이 상태를 우선 적용합니다.** 원형 제목·화살표·슬롯 계층을 유지합니다. 본문 `TextList / Unordered`는 size14·목록 항목 gap8px를 유지하며 불릿을 일반 텍스트로 바꾸지 않습니다. Slot이 제목별 구획을 직접 담으면 구획 간gap20px, 각 구획의 Element→본문은8px를 적용합니다.
+    - **Accordion 속성**: `type: basic`, `variant: standard`, `size: medium`, `hasPrefix: true`, Prefix와 내부 IconContainer·아이콘 인스턴스는 **20×20px**, 아이콘은 **`solid-info-circle`**, `hasDivider: false`, **`expanded: true`로 항상 펼칩니다. 기획·원형의 기본값이 접힘이어도 이 상태를 우선 적용합니다.** 원형 제목·화살표·슬롯 계층을 유지합니다. 본문 `TextList / Unordered`는 size14·목록 항목 gap8px를 유지하며 불릿을 일반 텍스트로 바꾸지 않습니다. Slot이 제목별 구획을 직접 담으면 구획 간gap20px, 각 구획의 Element→본문은8px를 적용합니다.
     - **내부 Divider 숨김**: 알려드립니다 내부에 위치하는 Accordion은 **`hasDivider: false`를 적용하며, Accordion 내부의 divider는 항상 숨김(비노출)** 처리합니다.
     - **오토레이아웃 해제 및 속성**: `Accordion`을 별도의 오토레이아웃 프레임으로 다시 감싸지 않고(오토레이아웃 해제/단일 컴포넌트 직접 배치), `Accordion` 컴포넌트 자체의 수평 크기는 **`width: fill`**로 설정합니다.
     - 이 Container의 Auto Layout **`gap: 0px`**을 적용합니다.
@@ -1592,7 +1599,7 @@ Container별16/0/32 패딩 소유, 구획선 전24·후32, 내부 좌우20, 제�
   - `CheckBox`: Auto Layout **`gap: 0px`**
   - `CheckSub` (종속 항목): Auto Layout **`gap: 20px` (`2xl`)**, **`padding: 16px 0 12px`** (마지막 아이템은 `padding: 16px 0 0`)
 - **`Title / Page`와 `Infobox / Solid` 사이 간격**: 내부 Auto Layout **`gap: 16px` (`xl`)** 적용 (Infobox / Solid Property: **`size: medium`**)
-- **`Title / Page`와 `Infobox / Card` 사이 간격 (최상단)**: 내부 Auto Layout **`gap: 16px` (`xl`)** 적용
+- **`Title / Page`와 `Infobox / Card` 사이 간격**: 배치 위치와 무관하게 내부 Auto Layout **`gap: 16px` (`spacing/xl` 변수)** 적용
 - **`Title / Page`와 `InputField + Card / Surface` 그룹 내부 간격**: 내부 Auto Layout **`gap: 24px` (`3xl`)** 적용
 - **`Title / Page` -> `Tab` -> `Container` (은행 선택 항목) 사이 간격**: Auto Layout **`gap: 24px` (`3xl`)** 적용
 - **계좌 선택 리스트 그룹 내부 간격 (일반 및 바텀시트)**: Auto Layout **`gap: 4px` (`xs`)** 적용
