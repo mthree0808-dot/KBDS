@@ -60,11 +60,15 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 |하단 약관·CTA|Footer 직계 ConsentFinal / StickyButton 존재, 실제 래퍼·인스턴스·순서, gap24, 좌우padding20, AUTO·Fill/Hug; 이름만 바꾸거나 ConsentGroup으로 대체한 경우 차단|
 |숫자 입력 원형|business-num/cellphone의 Numeric md Text Style·실제 SemiBold·다섯 typography alias, 확대 모드 보존|
 |필드 설명·약관 경계|FooterArea 내부 TextList 차단, 외부 InputField / TextList(Group)의12px·목록8px, Title / Page→ConsentGroup 동일 부모24 또는 분리 부모 실제 경계24|
-|서체|실제 Text 단위 숫자/혼용 판정, 전화번호·날짜 구분자, 누락 폰트와 스타일/서체 변수 연결|
+|서체|실제 Text 단위 숫자/혼용 판정, 전화번호·날짜 구분자, 누락 폰트와 스타일/서체 변수 연결, Title / Page의 실제 크기·행간·스타일·변수|
 |레이어|실제 반복 그룹, Text/TextList 혼합, 구조에 맞는 부모명, 원형 내부 일괄 변경 방지|
 |데이터 그룹 다음 박스|Title / DataList Group→Infobox(그룹)·Data Block(그룹)·Text Box(그룹)·Card/Surface(그룹)의 외부32px 및 토큰, 분리 Container의 실제 경계|
 |간격|InputField Group24, Radio/Checkbox 그룹 제목8·세로8/가로16, Section16/바텀시트 텍스트12, Tab→Infobox / Card16, Image Area 후24 등 코드에 명시된 조합과 토큰|
 |기획별 요구|contract에 명시한 원문·component key·공개 옵션·배치 속성·추가 Fill·gap|
+
+### Title / Page 제목 서체 (2026-12-24)
+
+보이는 `Title / Page` 인스턴스 아래 실제 `Item / Label (variant: page)`와 `Title` Text를 검사한다(`PAGE_TITLE_LABEL`). 모든 텍스트 구간은 KBFG Text Medium, Type Default **24px / 행간34px**, Type Large **30px / 행간42px**를 실제 resolved mode와 대조한다(`PAGE_TITLE_TYPOGRAPHY`). Default에서22px/31px 또는 임의 고정 크기는 실패한다. 현재 `Dynamic/Title/3xl∙24∙Medium` Text Style key 및 fontFamily·fontSize·fontWeight·lineHeight·letterSpacing의 다섯 원형 변수 key도 검사한다(`PAGE_TITLE_STYLE_BINDINGS`). 기존 고객확인 등록 승인 참조 `3478:41680`의 지정 제목·22px/31px·원본 스타일·변수 연결만 명시적 예외이며 다른 화면의 일반 제목에는 적용하지 않는다. 기준은 [착오송금 반환동의 정보확인 제목](https://www.figma.com/design/yojs1BhPrWxLmDDrpg1ihD/?node-id=6321-6347)과 `docs/sources/designer-ui-rules.md`의 원형 보존 규칙이다.
 
 모든 MD 문장이나 모든 조합을 자동 판정하는 도구는 아니다. 기획 원문과 실제 컴포넌트 선택의 타당성, 아이콘 의미, 임의 override가 향후 variant 전환에 미치는 영향, 잘림·겹침·위계·자연 줄바꿈은 직접 원본/시각/전환 검수가 필요하다. 실제 폰트 누락은 원칙적으로 오류다. 다만2026-11-11 사용자 확정에 따라 확인된 원형 iOS StatusBar 내부의 SF Pro Text Semibold 누락만 완료 차단에서 제외한다. 본문·숫자·AppBar·다른 서체 누락은 계속 차단한다. 숫자·기호만인 정적 장식은 문자/숫자 서체 자동 판정에서 제외한다. 검사기는 임의로 레이어를 이동하거나 원본을 수정하지 않는다.
 

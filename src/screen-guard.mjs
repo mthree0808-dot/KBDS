@@ -552,6 +552,35 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (!segments.length || segments.some(s=>Object.entries(spec.bindings).some(([field,key])=>token(s.boundVariables?.[field])!==key))) fail('INPUT_NUMERIC_BINDINGS',n,'숫자 입력의 fontFamily·fontWeight·fontSize·lineHeight·letterSpacing 변수 연결이 필요합니다');
     }
   }
+  // Page headings use the actual native page label, including its resolved typography mode.
+  const pageTitleSpec = rules.pageTitleTypography;
+  for (const heading of items.filter(n=>n.type==='INSTANCE'&&n.name==='Title / Page'&&visible(n))) {
+    const labels=items.filter(n=>n.type==='INSTANCE'&&n.name==='Item / Label'&&n.componentProperties?.variant?.value==='page'&&visible(n)&&within(n,a=>a.id===heading.id));
+    if (!labels.length) fail('PAGE_TITLE_LABEL',heading,'Title / Page에는 노출된 Item / Label (variant: page)이 필요합니다');
+    for (const label of labels) {
+      const titles=items.filter(n=>n.type==='TEXT'&&n.name==='Title'&&visible(n)&&within(n,a=>a.id===label.id));
+      if (!titles.length) fail('PAGE_TITLE_LABEL',label,'page Label의 실제 Title Text가 필요합니다');
+      for (const title of titles) {
+        const segments=title.segments??[], legacy=pageTitleSpec.legacyReference;
+        const approvedLegacy=snapshot.fileKey===legacy.fileKey&&snapshot.rootId===legacy.rootId&&title.characters?.replace(/\s+/g,' ').trim()===legacy.text;
+        const validLegacy=approvedLegacy&&segments.length&&segments.every(s=>styleKeys.get(s.textStyleId)===legacy.styleKey&&s.fontName?.family===pageTitleSpec.fontFamily&&s.fontName?.style===pageTitleSpec.fontStyle&&near(s.fontSize,legacy.fontSize)&&s.lineHeight?.unit==='PIXELS'&&near(s.lineHeight.value,legacy.lineHeight)&&Object.keys(pageTitleSpec.bindings).every(field=>token(s.boundVariables?.[field])));
+        if (validLegacy) {
+          checked.push({kind:'page-title-legacy-reference',nodeId:title.id});
+          continue;
+        }
+        if (!segments.length) fail('PAGE_TITLE_TYPOGRAPHY',title,'실제 Title 텍스트 구간이 필요합니다');
+        for (const segment of segments) {
+          const sizeVariable=vars.get(segment.boundVariables?.fontSize?.id);
+          const modeId=title.resolvedVariableModes?.[sizeVariable?.collectionId];
+          const mode=modeId===undefined?'Default':sizeVariable?.modes?.find(m=>m.modeId===modeId)?.name;
+          const expected=pageTitleSpec.modes[mode];
+          if (!expected||segment.fontName?.family!==pageTitleSpec.fontFamily||segment.fontName?.style!==pageTitleSpec.fontStyle||!near(segment.fontSize,expected.fontSize)||segment.lineHeight?.unit!=='PIXELS'||!near(segment.lineHeight.value,expected.lineHeight)) fail('PAGE_TITLE_TYPOGRAPHY',title,`Title / Page ${mode??'미확인 모드'}: KBFG Text Medium ${expected?.fontSize??24}px / 행간 ${expected?.lineHeight??34}px 필요, 실제 ${segment.fontSize}px`);
+          if (styleKeys.get(segment.textStyleId)!==pageTitleSpec.styleKey||Object.entries(pageTitleSpec.bindings).some(([field,key])=>token(segment.boundVariables?.[field])!==key)) fail('PAGE_TITLE_STYLE_BINDINGS',title,'최신 Page 제목 Text Style과 fontFamily·fontSize·fontWeight·lineHeight·letterSpacing 변수 연결을 보존합니다');
+        }
+        checked.push({kind:'page-title-typography',nodeId:title.id});
+      }
+    }
+  }
   // Approved dummy artwork is portable: its PNG SHA-1 is Figma's imageHash.
   // Real content images without the editable dummy label are outside this rule.
   for (const area of items.filter(n => n.name === 'Image Area' && visible(n))) {

@@ -1,5 +1,29 @@
 {
-  "version": "2026-12-23.1",
+  "version": "2026-12-24.1",
+  "pageTitleTypography": {
+    "styleKey": "e305f8192953c305c51725efea442cd9183bcc57",
+    "fontFamily": "KBFG Text",
+    "fontStyle": "Medium",
+    "modes": {
+      "Default": {"fontSize": 24, "lineHeight": 34},
+      "Large": {"fontSize": 30, "lineHeight": 42}
+    },
+    "bindings": {
+      "fontFamily": "b37436b566cd0e01e60d10343995dc7a2bca6ab6",
+      "fontSize": "d8bbf61377b02c0f276485f4dd71849defff2fa6",
+      "fontWeight": "40167791d3f8a1ec1a4c60518753b3bde64b15c8",
+      "lineHeight": "22879a5990b1c5f93501cb922e6ff269717d22aa",
+      "letterSpacing": "63a53d9f249d7dee6234a28ada6cb5a1bf303d7d"
+    },
+    "legacyReference": {
+      "fileKey": "bDKgQrkt0oHMJ1EbPUQTp8",
+      "rootId": "3478:41680",
+      "text": "부모님의 고객확인(CDD/EDD)정보를 등록해주세요",
+      "styleKey": "a4d970f16ce5404c28e6e948667b88b96aa5cbec",
+      "fontSize": 22,
+      "lineHeight": 31
+    }
+  },
   "dialogMessage": {
     "single": ["description"],
     "titleDescription": ["title", "description"]

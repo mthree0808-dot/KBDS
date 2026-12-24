@@ -36,6 +36,58 @@ function textNode(id,value,parentId,extra={}) {
 const add = (s,...items) => {s.items.push(...items);s.total=s.items.length;return s;};
 const check = (s,c={}) => auditScreen(s,c,rules);
 const codes = (s,c={}) => check(s,c).errors.map(e=>e.code);
+function addPageTitleLabel(s,headingId,mode='Default') {
+  const spec=rules.pageTitleTypography, text='반환 동의 정보를 확인해주세요';
+  const modes=[{name:'Default',modeId:'default'},{name:'Large',modeId:'large'}];
+  const boundVariables=Object.fromEntries(Object.entries(spec.bindings).map(([field,key])=>[field,{type:'VARIABLE_ALIAS',id:key}]));
+  for(const key of Object.values(spec.bindings))s.variables.push({id:key,key,collectionId:'type',modes});
+  s.styles.push({id:spec.styleKey,key:spec.styleKey});
+  return add(s,frames(`${headingId}-slot`,'Slot',headingId,{type:'SLOT'}),
+    component(`${headingId}-label`,'Item / Label',`${headingId}-slot`,{componentProperties:{variant:{value:'page'}}}),
+    textNode(`${headingId}-text`,text,`${headingId}-label`,{name:'Title',resolvedVariableModes:{type:mode.toLowerCase()},segments:[{characters:text,fontName:{family:spec.fontFamily,style:spec.fontStyle},fontSize:spec.modes[mode].fontSize,lineHeight:{unit:'PIXELS',value:spec.modes[mode].lineHeight},textStyleId:spec.styleKey,boundVariables}]}));
+}
+function pageTitleFixture(mode='Default') {
+  return addPageTitleLabel(add(page(),component('page-title','Title / Page','body')),'page-title',mode);
+}
+test('Page heading requires current24px Medium and34px line height in Default mode',()=>{
+  const s=pageTitleFixture();assert.equal(check(s).errors.length,0);
+  assert.ok(check(s).checked.some(x=>x.kind==='page-title-typography'&&x.nodeId==='page-title-text'));
+  for(const mutate of [seg=>seg.fontSize=22,seg=>seg.fontName.style='Bold',seg=>seg.lineHeight.value=31,seg=>seg.lineHeight.unit='AUTO']){
+    const t=pageTitleFixture();mutate(t.items.find(n=>n.id==='page-title-text').segments[0]);
+    assert.ok(codes(t).includes('PAGE_TITLE_TYPOGRAPHY'));
+  }
+});
+test('Page heading checks native style key and each typography binding independently',()=>{
+  const s=pageTitleFixture();s.items.find(n=>n.id==='page-title-text').segments[0].textStyleId='old-style';
+  assert.ok(codes(s).includes('PAGE_TITLE_STYLE_BINDINGS'));
+  for(const field of Object.keys(rules.pageTitleTypography.bindings)){
+    const t=pageTitleFixture();delete t.items.find(n=>n.id==='page-title-text').segments[0].boundVariables[field];
+    assert.ok(codes(t).includes('PAGE_TITLE_STYLE_BINDINGS'),field);
+  }
+  const missing=pageTitleFixture();missing.items.find(n=>n.id==='page-title-label').visible=false;
+  assert.ok(codes(missing).includes('PAGE_TITLE_LABEL'));
+  const wrong=pageTitleFixture();wrong.items.find(n=>n.id==='page-title-label').componentProperties.variant.value='section';
+  assert.ok(codes(wrong).includes('PAGE_TITLE_LABEL'));
+});
+test('Page heading uses the resolved Large mode and rejects a manual size override',()=>{
+  const s=pageTitleFixture('Large');assert.equal(check(s).errors.length,0);
+  const seg=s.items.find(n=>n.id==='page-title-text').segments[0];seg.fontSize=24;seg.lineHeight.value=34;
+  assert.ok(codes(s).includes('PAGE_TITLE_TYPOGRAPHY'));
+  const t=pageTitleFixture();t.items.find(n=>n.id==='page-title-text').segments[0].fontSize=30;
+  assert.ok(codes(t).includes('PAGE_TITLE_TYPOGRAPHY'));
+});
+test('22px legacy exception is confined to the documented approved reference screen',()=>{
+  const legacy=rules.pageTitleTypography.legacyReference,s=pageTitleFixture();
+  const title=s.items.find(n=>n.id==='page-title-text');title.characters=legacy.text;
+  Object.assign(title.segments[0],{characters:legacy.text,textStyleId:legacy.styleKey,fontSize:22,lineHeight:{unit:'PIXELS',value:31}});
+  s.styles.push({id:legacy.styleKey,key:legacy.styleKey});
+  assert.ok(codes(s).includes('PAGE_TITLE_TYPOGRAPHY'));
+  s.fileKey=legacy.fileKey;s.rootId=legacy.rootId;
+  s.items.find(n=>n.id==='root').id=legacy.rootId;
+  for(const n of s.items)if(n.parentId==='root')n.parentId=legacy.rootId;
+  assert.equal(check(s).errors.length,0);
+  title.characters='다른 화면 제목';assert.ok(codes(s).includes('PAGE_TITLE_TYPOGRAPHY'));
+});
 test('screen-wide bottom advice preserves native information box and rejects old bullet rendering',()=>{
  const spec=rules.screenWideNotice, contract={screenWideNoticePaths:[['## BODY',spec.name]]};
  const s=add(page(),component('advice',spec.name,'body',{component:{key:spec.componentKey},layoutSizingHorizontal:'FILL',layoutSizingVertical:'HUG',componentProperties:{size:{value:spec.size},status:{value:spec.status},[spec.prefixProperty]:{value:true}}}),component('advice-icon',spec.iconName,'advice'));
@@ -601,7 +653,7 @@ test('first Feedback or top icon uses Container top40 with its spacing token',()
 });
 test('nested icon is detected but later Feedback does not set Container top40',()=>{
   const s=containerPage(true),c=s.items.find(n=>n.id==='c1');c.paddingTop=40;c.boundVariables.paddingTop={id:rules.spacing[40]};add(s,frames('wrap','Icon Area','c1'),component('icon','IconContainer','wrap'));assert.equal(check(s).errors.length,0);
-  const t=containerPage(true);add(t,component('title','Title / Page','c1'),component('feedback','Feedback','c1'));assert.equal(check(t).errors.length,0);
+  const t=containerPage(true);add(t,component('title','Title / Page','c1'),component('feedback','Feedback','c1'));addPageTitleLabel(t,'title');assert.equal(check(t).errors.length,0);
   const u=containerPage();add(u,component('feedback','Feedback','c2'));assert.equal(check(u).errors.length,0);
 });
 test('explicit top-icon role covers image components without guessing every image is an icon',()=>{
@@ -613,7 +665,7 @@ test('explicit top-icon role covers image components without guessing every imag
 function inputPopup(kind='Keypad'){
   const s=snapshot([frames('root','화면ID_입력',null,{fills:fill(rules.colors.white)}),component('pop','Popup','root'),frames('slot','Slot','pop',{type:'SLOT'}),frames('header','Header','slot'),frames('body','Body','slot'),frames('footer','Footer','slot'),component('home','HomeIndicator','footer',{fills:fill(rules.colors.elevated)})]);
   add(s,frames('c1','Container 1','body',{paddingTop:24,paddingLeft:20,paddingRight:20,boundVariables:{paddingTop:{id:rules.spacing[24]},paddingLeft:{id:rules.spacing[20]},paddingRight:{id:rules.spacing[20]}}}),component('title','Title / Page','c1'),frames('c2','Container 2','body',{paddingLeft:20,paddingRight:20,paddingBottom:32,boundVariables:{paddingLeft:{id:rules.spacing[20]},paddingRight:{id:rules.spacing[20]},paddingBottom:{id:rules.spacing[32]}}}),component('input',kind,'footer'));
-  return s;
+  return addPageTitleLabel(s,'title');
 }
 test('keypad and pattern Popup Body own no padding while their Containers own24/20/32',()=>{
   for(const kind of ['Keypad','Pattern','Centerinput / Pattern']){const s=inputPopup(kind);assert.equal(check(s).errors.length,0,kind);s.items.find(n=>n.id==='body').paddingTop=24;s.items.find(n=>n.id==='c1').paddingTop=0;assert.ok(codes(s).includes('BODY_PADDING'));assert.ok(codes(s).includes('BODY_CONTAINER_PADDING'));}
@@ -701,8 +753,8 @@ test('TextList in native FooterArea is blocked instead of accepting its native8p
   assert.ok(codes(s).includes('INPUT_HINT_FOOTER'));
 });
 test('Title Page and ConsentGroup require24 within one Container and across distinct Containers',()=>{
-  const s=containerPage(true),c=s.items.find(n=>n.id==='c1');c.itemSpacing=24;c.boundVariables.itemSpacing={id:rules.spacing[24]};add(s,component('title','Title / Page','c1'),component('consent','ConsentGroup','c1'));assert.equal(check(s).errors.length,0);c.itemSpacing=32;assert.ok(codes(s).includes('GAP'));
-  const t=containerPage();add(t,component('title','Title / Page','c1',{absoluteBoundingBox:{x:20,y:24,width:350,height:68}}),component('consent','ConsentGroup','c2',{absoluteBoundingBox:{x:20,y:124,width:350,height:169}}));assert.ok(codes(t).includes('TITLE_CONSENT_GAP'));t.items.find(n=>n.id==='consent').absoluteBoundingBox.y=116;assert.equal(check(t).errors.length,0);
+  const s=containerPage(true),c=s.items.find(n=>n.id==='c1');c.itemSpacing=24;c.boundVariables.itemSpacing={id:rules.spacing[24]};add(s,component('title','Title / Page','c1'),component('consent','ConsentGroup','c1'));addPageTitleLabel(s,'title');assert.equal(check(s).errors.length,0);c.itemSpacing=32;assert.ok(codes(s).includes('GAP'));
+  const t=containerPage();add(t,component('title','Title / Page','c1',{absoluteBoundingBox:{x:20,y:24,width:350,height:68}}),component('consent','ConsentGroup','c2',{absoluteBoundingBox:{x:20,y:124,width:350,height:169}}));addPageTitleLabel(t,'title');assert.ok(codes(t).includes('TITLE_CONSENT_GAP'));t.items.find(n=>n.id==='consent').absoluteBoundingBox.y=116;assert.equal(check(t).errors.length,0);
 });
 
 test('native validation error Footer remains valid while authored hint is outside',()=>{
@@ -1214,7 +1266,7 @@ function pageInfoboxCardFixture(){
   const s=containerPage(true),parent=s.items.find(n=>n.id==='c1');
   parent.itemSpacing=16;parent.boundVariables.itemSpacing={id:rules.spacing[16]};
   add(s,component('page-heading','Title / Page','c1'),component('page-info','Infobox / Card','c1'));
-  return s;
+  return addPageTitleLabel(s,'page-heading');
 }
 test('Title Page to Infobox Card requires16 and spacing/xl',()=>{
   const s=pageInfoboxCardFixture();assert.equal(check(s).errors.length,0);
