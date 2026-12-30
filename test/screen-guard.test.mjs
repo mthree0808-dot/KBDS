@@ -1389,3 +1389,14 @@ test('copy warnings skip hidden layers and examples without Korean prose; COPY s
   assert.equal(check(s,contract).warnings.length,2);
   assert.ok(codes(s,contract).includes('COPY'));
 });
+
+test('M0091 boxed guidance accepts 14 without exempting ordinary Container frames',()=>{
+  const row=(id,p)=>component(id,'TextList / Unordered',p,{componentProperties:{size:{value:'14'}}});
+  const s=add(page(),component('box','Container','body',{component:{key:'0df90d13a00982e2875ae0d9286ac5c531de4351'}}),
+    frames('slot','Slot','box',{type:'SLOT'}),frames('group','TextList Group','slot'),row('notice','group'),
+    frames('plain','Container','body'),row('regular','plain'));
+  const flagged=()=>check(s).errors.filter(e=>e.code==='BODY_TEXTLIST_SIZE').map(e=>e.nodeId);
+  assert.deepEqual(flagged(),['regular']);
+  s.items.find(x=>x.id==='notice').componentProperties.size.value='12';
+  assert.deepEqual(flagged().sort(),['notice','regular']);
+});

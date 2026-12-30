@@ -612,6 +612,8 @@ export function auditScreen(snapshot, contract = {}, rules) {
     return true;
   }
   // Check the rendered control, not its wrapper or an internal icon.
+  // Match the KBDS notice box by component key, not a generic Container frame.
+  const isNoticeBox = n => n.type==='INSTANCE' && n.component?.key==='0df90d13a00982e2875ae0d9286ac5c531de4351';
   const isCard = n => n.type==='INSTANCE' && /^Card(?: \/ (?:Surface|Basic|Container))?$/.test(n.name);
   for (const n of items.filter(n=>n.type==='INSTANCE' && visible(n))) {
     if (n.name==='AppBar' && !near(n.height,rules.appBarHeight))
@@ -620,6 +622,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
         n.componentProperties?.variant?.value!==rules.cardButtonVariant)
       fail('CARD_BUTTON_VARIANT',n,'카드 안 '+n.name+'의 variant는 '+rules.cardButtonVariant+'입니다');
     if (/^TextList(?: \/ |$)/.test(n.name) && authored(n) && !inNotice(n) &&
+        !(String(n.componentProperties?.size?.value)==='14' && within(n,isNoticeBox)) &&
         within(n,a=>['## BODY','Body'].includes(a.name)) &&
         !within(n,a=>isCard(a)||/^(Infobox|ConsentGroup|ConsentFinal|Item \/ Consent|Dialog)(?: \/ |$)/.test(a.name)) &&
         String(n.componentProperties?.size?.value)!==rules.bodyTextListSize)

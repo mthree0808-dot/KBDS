@@ -14,9 +14,11 @@
 
 공통 검사는 보이는 텍스트를 원문 일치 여부와 별개로 검사한다. 한글 문장의 고립 자모(예: `거래,ㅡ 비대면`), 깨진 문자(�), 연속 쉼표 등은 `warnings`의 `COPY_SUSPECT`에 노드 ID와 위치를 기록한다. `COPY` 오류와 병행할 수 있다. 기획서·디자인 각 스냅샷의 경고를 확인하고, 선택한 디자인의 텍스트와 기획 원문을 직접 읽어 의미상 어색한 표현도 보고한다. 경고는 위치를 알려주는 검토 후보이므로 문맥으로 판단하고 자동 수정하지 않는다.
 
+보고에는 검출된 문제와 해당 노드 링크만 싣는다. 통과 목록은 생략하고, 사용자가 의도했다고 확정한 표현·마침표 생략 등은 해당 범위에서 재지적하지 않는다. 비대면 계좌개설 안심차단의 M0111·M0112 결과 제목 마침표 생략과 M0070의 ‘신규 여신거래 진행’은 승인된 예외다. 다른 화면의 이상 징후 확인은 유지한다.
+
 ## 기본 검수 항목
 
-- 보이는 AppBar 자체 높이56px(`APP_BAR_HEIGHT`), 카드 안 BoxButton·TextButton variant=tertiary(`CARD_BUTTON_VARIANT`), 일반 본문 TextList size=16(`BODY_TEXTLIST_SIZE`)을 검사한다. Infobox·Card 내부 및 전용 안내·약관은 별도 규격을 적용한다.
+- 보이는 AppBar 자체 높이56px(`APP_BAR_HEIGHT`), 카드 안 BoxButton·TextButton variant=tertiary(`CARD_BUTTON_VARIANT`), 일반 본문 TextList size=16(`BODY_TEXTLIST_SIZE`)을 검사한다. Infobox·Card 내부 및 전용 안내·약관은 별도 규격을 적용한다. M0091과 동일한 안내 박스 인스턴스 내 size=14는 허용한다. 그 밖의 박스는 용도와 실제 경계를 직접 확인한다.
 - Title / Page → Infobox / Card는16px다. 이어서 Title / Section이 오면24px, Page가 바로 앞에 없는 Infobox / Card → Title / Section은32px다. 인접형은 gap과 토큰, 래퍼로 분리된 본문은 실제 경계를 검사한다(`INFOBOX_BOUNDARY`). 분리된 수직 래퍼는 공통 부모 gap과 변수도 대조한다. 복잡한 배치의 시각적 순서는 직접 확인한다.
 
 ## 분리 이력 검사 (2026-12-02)
