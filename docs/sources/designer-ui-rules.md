@@ -1,5 +1,23 @@
 # UI Design & Code Generation Rules
 
+## 매번 확인하는 높이·제목·버튼·본문·간격 (2026-12-30)
+
+별도 요청 없이 신규 제작, 수정, 기획 대조 검수에 적용한다. 아래 조합은 종전의 일괄 간격과 과거 예시보다 우선한다.
+
+- **AppBar** 인스턴스 자체 높이는 56px다. StatusBar가 포함된 Header 전체 높이와 구분한다. 60px이면 수정 대상으로 표시한다.
+- **Title / Page**의 실제 제목 Text는 기본 모드 24px Medium·행간34px이다. 과거 승인 화면도 22px이면 검출한다. 접근성 Large는 원형 30/42와 변수 연결을 보존한다.
+- **카드 내부 액션 버튼**은 `variant=tertiary`다. Slot과 ButtonGroup 안의 실제 버튼까지 검사한다. [Card / Footer 버튼 예시](https://www.figma.com/design/XUY5BGZuOdOAalO79h3vqV/?node-id=3044-21791&sublayer-id=I3044-21791%3B8427-194392%3B3044-21807). 화면 하단 CTA와 구분한다.
+- **본문 TextList**는 Ordered·Unordered 및 하위 항목 모두 `size=16`을 적용한다. Infobox와 Card 안은 각 내부 규격을 유지한다. 알려드립니다·약관·Dialog 등 전용 안내는 해당 패턴을 따른다.
+- **연속 배치 간격**은 아래 표 순서로 판정한다. 보이는 직전 콘텐츠를 기준으로 하며 중간에 다른 콘텐츠가 있으면 앞선 Page 제목의 효과가 끝난다.
+
+| 배치 순서 | 첫 간격 | 둘째 간격 |
+|---|---|---|
+| Title / Page → Infobox / Card → Title / Section | 16px (spacing/xl) | 24px (spacing/3xl) |
+| Infobox / Card → Title / Section (바로 앞에 Title / Page 없음) | 32px (spacing/5xl) | — |
+| Title / Page → Infobox / Card | 16px (spacing/xl) | — |
+
+간격이 다르면 앞의 두 요소를 별도 수직 Auto Layout으로 묶는다. 래퍼나 Container가 나뉘어도 실제 컴포넌트 경계와 간격 토큰을 확인한다. Infobox / Card 뒤 일반 콘텐츠는 기존 24px를 유지한다.
+
 ## 알려드립니다 Prefix 크기 및 Page 제목·안내 카드 간격 (2026-12-23 사용자 확정)
 
 - **알려드립니다 Prefix는 20×20px**이다. `Accordion > Title Area > Item / Prefix`와 내부 `IconContainer`·`solid-info-circle`의 실제 레이어 크기를 모두 20×20px로 맞춘다. 원형의 크기 옵션이 있으면 20을 적용하고, Vector 경로 자체를 20px로 늘려 아이콘을 왜곡하지 않는다. 다른 제목·버튼·일반 Accordion까지 이 크기를 일괄 적용하지 않는다.
@@ -491,7 +509,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 
 - **Tab 바로 다음 Infobox / Card와의 외부 간격은 16px(`spacing/xl`, key `dd4b6787bca3ceba45b9b41a16963083cacea533`)**이다. 종전 24px(`spacing/3xl`) 규칙을 이 조합에 한해 대체하며 Tab의 depth와 무관하게 적용한다.
 - **그룹핑 의무 삭제**: Tab과 후속 콘텐츠를 같은 Auto Layout/Container로 묶는 의무는 없다. Tab→Infobox / Card의 실제 간격16px는 유지한다. 전폭 Tab(1depth)은 외부 좌우0px, 일반 본문 래퍼는 좌우20px를 적용한다. Container 첫·마지막 상하 패딩은 문서 상단 2026-11-03 규칙을 따른다. Tab과 후속 콘텐츠의 부모는 별도로 둘 수 있으며 실제 간격을 확인한다.
-- **역방향 Infobox → Tab과 Tab → 일반 콘텐츠는 24px를 유지**한다. Infobox / Card 다음 콘텐츠 24px, 후속 Container·탭·Data Block·Feedback의 별도 간격과 원형 내부 패딩은 이번 변경 대상이 아니다.
+- **역방향 Infobox → Tab과 Tab → 일반 콘텐츠는 24px를 유지**한다. Infobox / Card 다음 일반 콘텐츠 24px, 후속 Container·탭·Data Block·Feedback의 별도 간격과 원형 내부 패딩은 이번 변경 대상이 아니다.
 - 완료 시 부모 gap과 토큰 연결뿐 아니라 Tab 하단 경계에서 Infobox / Card 상단 경계까지 실제 16px인지 확인한다. KB국민인증서 이용내역의 최근 제작 8개 화면(작업 파일 `LHQQGe8DG3PWQL0mNUaBkr`, 섹션 `2007:5670`)에 같은 기준을 적용한다.
 
 ## 고객확인 등록 안내의 불릿·복합 구조·옵션 대조 (2026-10-30 사용자 교정)
@@ -500,7 +518,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 - **기획의 표현도 요구사항**: 문구만 추출하여 맞추면 완료가 아닙니다. 기획의 불릿·번호·항목 경계·순서·강조·링크 여부와 각 문장의 역할을 함께 매핑합니다. “고객님의 안전한 금융거래를 위해 고객님의 정보를 1년 또는 3년마다 재확인하고 있어요.”와 “영업점 방문 전 간편하게 등록해주세요.”는 각각 최신 라이브러리의 실제 `TextList / Unordered(size: 16)` 인스턴스로 배치합니다. 일반 Text나 문자열 앞에 직접 입력한 불릿으로 대신하지 않습니다. 기존 인포박스 단일 항목의 불릿 생략 예외를 인포박스 밖 일반 본문에 적용하지 않습니다.
 - **실제 복합 계층**: `## BODY > Container 1` 안에 `StepIndicator`와 `Title / Contents`를 함께 배치합니다. `Title / Contents`의 자식은 `Title / Page`와 `TextList Group / TextButton`이며, 후자의 자식은 실제 복수 TextList를 묶은 `TextList Group`과 `TextButton`입니다. 알려드립니다는 BODY의 형제 `Container 2`로 분리합니다. 불릿 두 개를 Text Group으로 만들거나, Step·제목/본문을 임의로 독립 Container들로 분할하지 않습니다. 자식 구성을 바꾼 뒤 영향을 받는 부모 명칭도 재판정합니다.
 - **계층별 간격·폭**: BODY는 padding0/0/32/0, gap32px(`spacing/5xl`)입니다. Container 1은 전폭·padding0·gap24px(`spacing/3xl`)이며, StepIndicator → Title / Contents 사이24px를 적용합니다. Title / Contents는 좌우padding20px·gap24px이고 내부 콘텐츠 폭은350px입니다. 이 패턴의 TextList Group 내부 두 항목 사이는12px(`spacing/lg`), TextList Group → TextButton 사이는12px입니다. Container 1 → 알려드립니다 Container 2 사이는 최신 규칙에 따라24px입니다. 각 부모의 실제 itemSpacing·padding과 실질 경계를 대조합니다.
-- **제목의 실제 스타일·줄바꿈**: Title / Page라는 이름이나 component key 일치만으로 통과하지 않습니다. 이 승인 화면의 제목은 KBFG Text Medium22px·행간31px, 원본 Text Style key `a4d970f16ce5404c28e6e948667b88b96aa5cbec` 기준입니다. “부모님의 고객확인(CDD/EDD)정보를” 뒤에서 줄바꿈하여 “등록해주세요”를 두 번째 줄에 배치합니다. 최신 라이브러리의 대응 Text Style·변수 연결로 매핑하고 fontSize/fontWeight 직접 덮어쓰기로 외형만 맞추지 않습니다. 승인본의 제목을 임의24px로 바꾸거나 “정보를” 앞에서 개행하지 않습니다. 이22px 지정을 모든 Title / Page에 일괄 적용하지 않습니다.
+- **제목의 실제 스타일·줄바꿈**: 승인본의 종전 22px/31px 예외는 폐기한다. Title / Page는 Default 24px Medium·34px 및 최신 스타일·변수로 검사한다. “부모님의 고객확인(CDD/EDD)정보를” 뒤에서 개행해 “등록해주세요”가 둘째 줄에 오는지 확인한다.
 - **바로가기 공개 옵션**: 이 패턴의 “고객확인제도(CDD/EDD) 바로가기”는 우측 정렬의 실제 `TextButton(variant: secondary, size: xsmall, underline: false, hasPrefix: false, hasSuffix: true)`와 우측 chevron을 사용합니다. 컬러는 secondary로 적용하며 종전 primary 지정은 폐기합니다(2026-10-30 사용자 재교정). 크기 xsmall·밑줄 비노출 등 이 패턴의 지정 옵션은 유지하며, 본문 독립 서비스 버튼의 일반 secondary/small 규칙보다 이 사용자 지정 예외가 우선합니다. 승인본 텍스트는12px Medium이며 버튼과 Label 문구는 Hug를 유지합니다. size 이름이나 화면상 색상만 추정하지 않고 실제 componentProperties와 텍스트 스타일을 확인합니다.
 - **알려드립니다·푸터 옵션**: 알려드립니다는 외부 Divider 없이 Accordion(hasDivider:false, expanded:true), TextList14·항목gap8px 구조를 유지합니다. 승인본의 정보 Prefix는20px이며 임의24px로 확대하지 않습니다. 하단은 `StickyButton(variant: elevated, hasScrollDim: false)` + HomeIndicator로 구성합니다. white 원형의 기본 ScrollDim28px를 남겨 푸터 높이126px로 만들지 않습니다. 이 패턴의 StickyButton64px + HomeIndicator34px = FOOTER98px를 대조하고 HomeIndicator의 배경 Fill 노출·원형 높이·AUTO 및 CTA Label Hug를 보존합니다.
 - **완료 판정 강화**: 제작 전 `기획 노드의 표현/역할 → 승인 근거 → 요구 속성 → 실제 결과 노드`를 대응시키고, 제작 후 ① 두 불릿 원문·개수·컴포넌트, ② 복합 부모/자식 구조·명칭, ③ 24/12/32px의 적용 계층·실측·토큰, ④ 제목 크기/굵기/스타일/변수·줄바꿈, ⑤ TextButton variant/size/밑줄/아이콘·Hug, ⑥ StickyButton variant/ScrollDim·푸터 높이·HomeIndicator Fill을 승인본과 직접 대조합니다. placeholder 없음·텍스트 일치·같은 key·전체 스크린샷 중 일부만 검사하고 “검수 완료”로 보고하지 않습니다. 불일치는 수정 후 해당 범위와 부모를 재검사합니다. 기본 제작 스크립트·캐시의 값은 이번 요구값과 다르면 교정하며, 3분 목표를 위해 이 대조를 생략하지 않습니다.
@@ -773,7 +791,7 @@ PDF Document (Vertical / Fill·Hug / gap 32px)
 - 일반 ## BODY와 키패드·패턴 Popup의 Body 모두 padding0이다. 상단24px는 첫 Container가 소유한다. Keypad 원형 내부 패딩은 그대로 유지하고 PDF 등 다른 Popup Body에 이 예외를 확대하지 않는다.
 
 ### Infobox 후속 간격·선택 그룹 간격·임의 강조 금지 (2026-10-21 사용자 최종 교정)
-- **Infobox / Card 다음 콘텐츠**: 콘텐츠 종류와 무관하게 바로 다음 콘텐츠와의 외부 간격은 **24px (`spacing/3xl`)**로 적용합니다. 각각을 감싼 Container 사이에도 같은 실제 간격을 적용하며 BODY 기본 32px 및 종전 Infobox / Card → TextList 12px보다 우선합니다. 카드 내부 Slot·TextList 간격이나 카드 앞쪽 Title·InputField와의 간격은 이 규칙으로 변경하지 않습니다. 빈 프레임·중복 padding으로 간격을 더하지 않습니다.
+- **Infobox / Card 다음 일반 콘텐츠**: Title / Section은 첫 절의 조건별 32/24px를 적용하고, 나머지 후속 콘텐츠와의 외부 간격은 **24px (`spacing/3xl`)**로 적용합니다. 각각을 감싼 Container 사이에도 같은 실제 간격을 적용하며 BODY 기본 32px 및 종전 Infobox / Card → TextList 12px보다 우선합니다. 카드 내부 Slot·TextList 간격이나 카드 앞쪽 Title·InputField와의 간격은 이 규칙으로 변경하지 않습니다. 빈 프레임·중복 padding으로 간격을 더하지 않습니다.
 - **선택 그룹 내부 간격 (2026-11-05 교체)**: `Radio Group`·`Checkbox Group`(`CheckBox Group`)은 항목 간 세로(행)8px (`spacing/md`), 가로(열)16px (`spacing/xl`), `Title / Element`→선택 그룹8px (`spacing/md`)을 적용합니다. 종전20px 일괄 규칙은 폐기하며 상세는 상단 「체크박스·라디오 배치 간격」을 따릅니다. 원형 내부와 CheckSub·약관 목록은 별도 유지합니다.
 - **기획에 없는 문장 내 강조·링크 추가 금지**: 메뉴명·대괄호·다른 화면을 언급하는 문장이라는 이유만으로 Bold/Medium, 강조색, 밑줄, hyperlink·이동 동작을 추가하지 않습니다. 기획 또는 사용자 지시에 명시된 구간에만 해당 강조·링크 규칙을 적용합니다. `[고객정보조회(개인정보열람)]`처럼 기획에 강조·링크가 없는 구간은 주변 일반 본문과 동일한 원본 Text Style·Weight·색상을 유지합니다. 링크 스타일 규칙은 이미 링크로 확정된 구간의 표현 방법이며, 링크 여부를 임의 판정하는 근거가 아닙니다.
 - **기획에 있는 강조는 반드시 반영 — 동일 크기 Medium (2026-10-21 최종 명확화)**: 위 금지 규칙은 기획의 강조·링크를 생략하라는 뜻이 아닙니다. 기획에 표시된 강조 구간과 링크는 보존하며, 본문 강조 굵기는 **현재와 동일한 텍스트 크기·계열의 `medium` 변수에 연결된 원본 Medium Text Style로만** 변경합니다. 기획에서 Bold로 표현했더라도 강조 의도를 동일 크기 Medium으로 매핑하고 Bold·Semibold·크기 확대·고정 fontWeight 값으로 대신하지 않습니다. 예: 14 Light → 14 Medium, 16 Light → 16 Medium. 굵기만 강조된 경우 색상·밑줄·링크를 덧붙이지 않고, 색상·밑줄·링크는 각각 기획에 명시된 표현만 따릅니다. 실제 링크 구간의 굵기도 Medium 기준을 우선합니다. 제목·CTA 등 DS 컴포넌트의 원형 Weight 전체를 일괄 Medium으로 바꾸는 규칙은 아닙니다.

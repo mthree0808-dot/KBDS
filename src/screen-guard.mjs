@@ -561,13 +561,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
       const titles=items.filter(n=>n.type==='TEXT'&&n.name==='Title'&&visible(n)&&within(n,a=>a.id===label.id));
       if (!titles.length) fail('PAGE_TITLE_LABEL',label,'page Label의 실제 Title Text가 필요합니다');
       for (const title of titles) {
-        const segments=title.segments??[], legacy=pageTitleSpec.legacyReference;
-        const approvedLegacy=snapshot.fileKey===legacy.fileKey&&snapshot.rootId===legacy.rootId&&title.characters?.replace(/\s+/g,' ').trim()===legacy.text;
-        const validLegacy=approvedLegacy&&segments.length&&segments.every(s=>styleKeys.get(s.textStyleId)===legacy.styleKey&&s.fontName?.family===pageTitleSpec.fontFamily&&s.fontName?.style===pageTitleSpec.fontStyle&&near(s.fontSize,legacy.fontSize)&&s.lineHeight?.unit==='PIXELS'&&near(s.lineHeight.value,legacy.lineHeight)&&Object.keys(pageTitleSpec.bindings).every(field=>token(s.boundVariables?.[field])));
-        if (validLegacy) {
-          checked.push({kind:'page-title-legacy-reference',nodeId:title.id});
-          continue;
-        }
+        const segments=title.segments??[];
         if (!segments.length) fail('PAGE_TITLE_TYPOGRAPHY',title,'실제 Title 텍스트 구간이 필요합니다');
         for (const segment of segments) {
           const sizeVariable=vars.get(segment.boundVariables?.fontSize?.id);
@@ -616,6 +610,57 @@ export function auditScreen(snapshot, contract = {}, rules) {
       p = map.get(p.parentId);
     }
     return true;
+  }
+  // Check the rendered control, not its wrapper or an internal icon.
+  const isCard = n => n.type==='INSTANCE' && /^Card(?: \/ (?:Surface|Basic|Container))?$/.test(n.name);
+  for (const n of items.filter(n=>n.type==='INSTANCE' && visible(n))) {
+    if (n.name==='AppBar' && !near(n.height,rules.appBarHeight))
+      fail('APP_BAR_HEIGHT',n,'AppBar 자체 높이 '+rules.appBarHeight+'px 필요, 실제 '+n.height);
+    if (['BoxButton','TextButton'].includes(n.name) && within(n,isCard) &&
+        n.componentProperties?.variant?.value!==rules.cardButtonVariant)
+      fail('CARD_BUTTON_VARIANT',n,'카드 안 '+n.name+'의 variant는 '+rules.cardButtonVariant+'입니다');
+    if (/^TextList(?: \/ |$)/.test(n.name) && authored(n) && !inNotice(n) &&
+        within(n,a=>['## BODY','Body'].includes(a.name)) &&
+        !within(n,a=>isCard(a)||/^(Infobox|ConsentGroup|ConsentFinal|Item \/ Consent|Dialog)(?: \/ |$)/.test(a.name)) &&
+        String(n.componentProperties?.size?.value)!==rules.bodyTextListSize)
+      fail('BODY_TEXTLIST_SIZE',n,'본문 TextList의 size는 '+rules.bodyTextListSize+'입니다');
+  }
+  // Look through layout wrappers so the Page exception survives a 16px subgroup.
+  const afterPageInfo = new Set();
+  for (const body of items.filter(n=>n.type==='FRAME' && ['## BODY','Body'].includes(n.name) && visible(n))) {
+    const flow=[];
+    function collectBlocks(parent) {
+      for (const c of kids(parent)) {
+        if (!visible(c) || c.layoutPositioning==='ABSOLUTE') continue;
+        if (c.type==='FRAME' && c.layoutMode==='VERTICAL' && kids(c).length) collectBlocks(c);
+        else flow.push(c);
+      }
+    }
+    collectBlocks(body);
+    for (let i=1;i<flow.length;i++) {
+      const a=flow[i-1], b=flow[i];
+      let expected;
+      if (a.name==='Title / Page' && b.name==='Infobox / Card') {
+        afterPageInfo.add(b.id);
+        expected=rules.pageToInfoboxCardGap;
+      } else if (a.name==='Infobox / Card' && b.name==='Title / Section') {
+        expected=afterPageInfo.has(a.id)?rules.pageInfoToSectionGap:rules.infoToSectionGap;
+      } else continue;
+      const aa=a.absoluteBoundingBox, bb=b.absoluteBoundingBox;
+      if (aa && bb) {
+        const actual=bb.y-aa.y-aa.height;
+        if (!near(actual,expected)) fail('INFOBOX_BOUNDARY',b,a.name+' → '+b.name+': 실제 간격 '+actual+'px, 기준 '+expected+'px');
+        checked.push({kind:'infobox-boundary',nodeId:b.id,expected,actual});
+      } else if (a.parentId!==b.parentId) {
+        fail('INFOBOX_BOUNDARY',b,'분리된 제목과 안내 카드의 실제 경계 측정이 필요합니다');
+      }
+      if (a.parentId!==b.parentId) {
+        let owner=map.get(a.parentId);
+        while (owner && owner.id!==body.id && !within(b,x=>x.id===owner.id))
+          owner=map.get(owner.parentId);
+        if (owner?.layoutMode==='VERTICAL') spacing(owner,expected,a.name+' → '+b.name);
+      }
+    }
   }
   // Only authored placement wrappers are renamed; published native internals stay intact.
   const buttonWrapperNames = new Set(rules.buttonWrappers.components);
@@ -802,6 +847,8 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (a.name === 'Title / Page' && b.name === 'Image Area') gap = 0;
       if (a.name === 'Title / Page' && b.name === 'Infobox / Card') gap = rules.pageToInfoboxCardGap;
       if (['Image Area', 'ImageContainer', 'Infobox / Card'].includes(a.name)) gap = 24;
+      if (a.name==='Infobox / Card' && b.name==='Title / Section')
+        gap=(afterPageInfo.has(a.id) || cs[i-1]?.name==='Title / Page') ? rules.pageInfoToSectionGap : rules.infoToSectionGap;
       if (a.name === 'Chip / Basic') gap = b.name === 'Feedback' ? 24 : 8;
       if (a.name === 'Tab') {
         let first=b;const seen=new Set();

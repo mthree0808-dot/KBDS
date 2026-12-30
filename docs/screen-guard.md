@@ -2,6 +2,11 @@
 
 `src/screen-guard.mjs`와 `knowledge/screen-rules.json`이 실제 실행 코드다. MD를 읽었다는 사실만으로 검수 완료 처리하지 않는다. Node.js 외 추가 설치나 API 키는 필요 없다. Figma 접속·실행은 기존 Codex Figma MCP를 사용한다.
 
+## 기본 검수 항목
+
+- 보이는 AppBar 자체 높이56px(`APP_BAR_HEIGHT`), 카드 안 BoxButton·TextButton variant=tertiary(`CARD_BUTTON_VARIANT`), 일반 본문 TextList size=16(`BODY_TEXTLIST_SIZE`)을 검사한다. Infobox·Card 내부 및 전용 안내·약관은 별도 규격을 적용한다.
+- Title / Page → Infobox / Card는16px다. 이어서 Title / Section이 오면24px, Page가 바로 앞에 없는 Infobox / Card → Title / Section은32px다. 인접형은 gap과 토큰, 래퍼로 분리된 본문은 실제 경계를 검사한다(`INFOBOX_BOUNDARY`). 분리된 수직 래퍼는 공통 부모 gap과 변수도 대조한다. 복잡한 배치의 시각적 순서는 직접 확인한다.
+
 ## 분리 이력 검사 (2026-12-02)
 
 수집기는 프레임의 `detachedInfo`를 snapshot에 포함한다. 공통 검사는 루트·하위·숨김 프레임의 분리 이력을 `DETACHED_COMPONENT` 오류로 차단한다. Card를 detach한 프레임의 재명명·복제로 우회하지 않고 새 일반 Auto Layout 프레임으로 교체한다. 이 필드가 없는 과거 snapshot은 다시 수집한다. API 검사는 Check designs UI를 실제 실행한 것과 구분한다.
@@ -68,7 +73,7 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 
 ### Title / Page 제목 서체 (2026-12-24)
 
-보이는 `Title / Page` 인스턴스 아래 실제 `Item / Label (variant: page)`와 `Title` Text를 검사한다(`PAGE_TITLE_LABEL`). 모든 텍스트 구간은 KBFG Text Medium, Type Default **24px / 행간34px**, Type Large **30px / 행간42px**를 실제 resolved mode와 대조한다(`PAGE_TITLE_TYPOGRAPHY`). Default에서22px/31px 또는 임의 고정 크기는 실패한다. 현재 `Dynamic/Title/3xl∙24∙Medium` Text Style key 및 fontFamily·fontSize·fontWeight·lineHeight·letterSpacing의 다섯 원형 변수 key도 검사한다(`PAGE_TITLE_STYLE_BINDINGS`). 기존 고객확인 등록 승인 참조 `3478:41680`의 지정 제목·22px/31px·원본 스타일·변수 연결만 명시적 예외이며 다른 화면의 일반 제목에는 적용하지 않는다. 기준은 [착오송금 반환동의 정보확인 제목](https://www.figma.com/design/yojs1BhPrWxLmDDrpg1ihD/?node-id=6321-6347)과 `docs/sources/designer-ui-rules.md`의 원형 보존 규칙이다.
+보이는 `Title / Page` 인스턴스 아래 실제 `Item / Label (variant: page)`와 `Title` Text를 검사한다(`PAGE_TITLE_LABEL`). 모든 텍스트 구간은 KBFG Text Medium, Type Default **24px / 행간34px**, Type Large **30px / 행간42px**를 실제 resolved mode와 대조한다(`PAGE_TITLE_TYPOGRAPHY`). Default에서22px/31px 또는 임의 고정 크기는 실패한다. 현재 `Dynamic/Title/3xl∙24∙Medium` Text Style key 및 fontFamily·fontSize·fontWeight·lineHeight·letterSpacing의 다섯 원형 변수 key도 검사한다(`PAGE_TITLE_STYLE_BINDINGS`). 기존 승인 참조도 기본 모드 24px를 적용한다. 기준은 [착오송금 반환동의 정보확인 제목](https://www.figma.com/design/yojs1BhPrWxLmDDrpg1ihD/?node-id=6321-6347)과 `docs/sources/designer-ui-rules.md`의 원형 보존 규칙이다.
 
 모든 MD 문장이나 모든 조합을 자동 판정하는 도구는 아니다. 기획 원문과 실제 컴포넌트 선택의 타당성, 아이콘 의미, 임의 override가 향후 variant 전환에 미치는 영향, 잘림·겹침·위계·자연 줄바꿈은 직접 원본/시각/전환 검수가 필요하다. 실제 폰트 누락은 원칙적으로 오류다. 다만2026-11-11 사용자 확정에 따라 확인된 원형 iOS StatusBar 내부의 SF Pro Text Semibold 누락만 완료 차단에서 제외한다. 본문·숫자·AppBar·다른 서체 누락은 계속 차단한다. 숫자·기호만인 정적 장식은 문자/숫자 서체 자동 판정에서 제외한다. 검사기는 임의로 레이어를 이동하거나 원본을 수정하지 않는다.
 

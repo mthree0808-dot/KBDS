@@ -12,6 +12,7 @@ import {auditScreen, screenRules as rules, screenAuditScript, guardBuildScript} 
 const frames = (id, name, parentId, extra = {}) => ({id, name, parentId, type:'FRAME', visible:true, opacity:1,
   layoutMode:'VERTICAL', layoutPositioning:'AUTO', width:390, height:40, itemSpacing:0, paddingTop:0,paddingRight:0,paddingBottom:0,paddingLeft:0, fills:[], ...extra});
 const component = (id,name,parentId,extra={}) => {const n=frames(id,name,parentId,{type:'INSTANCE',component:{key:`key-${name}`},
+  ...(name.startsWith('TextList / ')?{componentProperties:{size:{value:'16'}}}:{}),
   ...(name==='HomeIndicator'?{componentProperties:{os:{value:'iOS'}}}:name==='StatusBar'?{componentProperties:{variant:{value:'iOS'},mode:{value:'light'}}}:{}),...extra});return n;};
 const fill = key => [{type:'SOLID',visible:true,opacity:1,color:{r:1,g:1,b:1},boundVariables:{color:{type:'VARIABLE_ALIAS',id:key}}}];
 function snapshot(items) {
@@ -76,8 +77,8 @@ test('Page heading uses the resolved Large mode and rejects a manual size overri
   const t=pageTitleFixture();t.items.find(n=>n.id==='page-title-text').segments[0].fontSize=30;
   assert.ok(codes(t).includes('PAGE_TITLE_TYPOGRAPHY'));
 });
-test('22px legacy exception is confined to the documented approved reference screen',()=>{
-  const legacy=rules.pageTitleTypography.legacyReference,s=pageTitleFixture();
+test('Default 22px is rejected even on the former reference file and root',()=>{
+  const legacy={"fileKey":"bDKgQrkt0oHMJ1EbPUQTp8","rootId":"3478:41680","text":"부모님의 고객확인(CDD/EDD)정보를 등록해주세요","styleKey":"a4d970f16ce5404c28e6e948667b88b96aa5cbec","fontSize":22,"lineHeight":31},s=pageTitleFixture();
   const title=s.items.find(n=>n.id==='page-title-text');title.characters=legacy.text;
   Object.assign(title.segments[0],{characters:legacy.text,textStyleId:legacy.styleKey,fontSize:22,lineHeight:{unit:'PIXELS',value:31}});
   s.styles.push({id:legacy.styleKey,key:legacy.styleKey});
@@ -85,7 +86,7 @@ test('22px legacy exception is confined to the documented approved reference scr
   s.fileKey=legacy.fileKey;s.rootId=legacy.rootId;
   s.items.find(n=>n.id==='root').id=legacy.rootId;
   for(const n of s.items)if(n.parentId==='root')n.parentId=legacy.rootId;
-  assert.equal(check(s).errors.length,0);
+  assert.ok(codes(s).includes('PAGE_TITLE_TYPOGRAPHY'));
   title.characters='다른 화면 제목';assert.ok(codes(s).includes('PAGE_TITLE_TYPOGRAPHY'));
 });
 test('screen-wide bottom advice preserves native information box and rejects old bullet rendering',()=>{
@@ -134,7 +135,7 @@ test('native iOS SF Pro Text Semibold warning is accepted without replacing the 
 test('StatusBar font exception cannot hide body, AppBar, unknown or other font failures',()=>{
  const spec=rules.nativeStatusBarFontException;
  for(const [parent,font,style]of [['body',spec.fontFamily,spec.fontStyle],['app',spec.fontFamily,spec.fontStyle],['status','KBFG Text','Medium'],['status',spec.fontFamily,'Regular']]){
-  const s=add(page(),component('status','StatusBar','head',{component:{key:spec.componentKey}}),component('app','AppBar','head'),textNode('missing','9:41',parent,{hasMissingFont:true,segments:[{characters:'9:41',fontName:{family:font,style},textStyleId:''}]}));
+  const s=add(page(),component('status','StatusBar','head',{component:{key:spec.componentKey}}),component('app','AppBar','head',{height:56}),textNode('missing','9:41',parent,{hasMissingFont:true,segments:[{characters:'9:41',fontName:{family:font,style},textStyleId:''}]}));
   assert.ok(codes(s).includes('MISSING_FONT'),parent+'/'+font+'/'+style);
  }
  const s=add(page(),component('status','StatusBar','head',{component:{key:spec.componentKey}}),textNode('missing','9:41','status',{hasMissingFont:true,segments:[]}));assert.ok(codes(s).includes('MISSING_FONT'));
@@ -1282,4 +1283,56 @@ test('Page to Infobox Card16 rule applies after earlier content, not only at the
   s.items.splice(at,0,component('earlier-content','Divider / Horizontal',parent.id));s.total=s.items.length;
   assert.ok(!codes(s).includes('GAP'));
   parent.itemSpacing=24;assert.ok(codes(s).includes('GAP'));
+});
+
+test('AppBar uses its own 56px height; status bar and hidden instances do not affect it',()=>{
+  const s=add(page(),component('bar','AppBar','head',{height:56}),component('hidden-bar','AppBar','head',{height:60,visible:false}));
+  assert.ok(!codes(s).includes('APP_BAR_HEIGHT'));
+  s.items.find(n=>n.id==='bar').height=60;
+  assert.ok(codes(s).includes('APP_BAR_HEIGHT'));
+});
+test('Card action variant is checked through Slot and ButtonGroup, outside CTA stays independent',()=>{
+  const s=add(page(),component('card','Card / Surface','body'),frames('slot','Slot','card',{type:'SLOT'}),
+    component('buttons','ButtonGroup','slot'),component('action','BoxButton','buttons',{componentProperties:{variant:{value:'secondary'}}}),
+    component('cta','BoxButton','foot',{componentProperties:{variant:{value:'primary'}}}));
+  assert.deepEqual(check(s).errors.filter(e=>e.code==='CARD_BUTTON_VARIANT').map(e=>e.nodeId),['action']);
+  s.items.find(n=>n.id==='action').componentProperties.variant.value='tertiary';
+  assert.ok(!codes(s).includes('CARD_BUTTON_VARIANT'));
+});
+test('Body TextList uses size16 through groups, preserving card and Infobox slot sizes',()=>{
+  const small={componentProperties:{size:{value:'14'}}};
+  const s=add(page(),frames('rows','TextList Group','body'),component('row','TextList / Ordered','rows',small));
+  for (const name of ['Card / Surface','Infobox / Card','Infobox / Basic']) {
+    add(s,component(name,name,'body'),frames(name+'slot','Slot',name,{type:'SLOT'}),component(name+'row','TextList / Unordered',name+'slot',small));
+  }
+  assert.deepEqual(check(s).errors.filter(e=>e.code==='BODY_TEXTLIST_SIZE').map(e=>e.nodeId),['row']);
+  s.items.find(n=>n.id==='row').componentProperties={size:{value:'16'}};
+  assert.ok(!codes(s).includes('BODY_TEXTLIST_SIZE'));
+});
+test('Infobox Card to Section is 32 unless preceded directly by a Page title',()=>{
+  const s=containerPage(true), c=s.items.find(n=>n.id==='c1');
+  const gap=(node,v)=>{node.itemSpacing=v;node.boundVariables.itemSpacing={id:rules.spacing[v]};};
+  gap(c,32);
+  add(s,component('card','Infobox / Card','c1'),component('section','Title / Section','c1'));
+  assert.ok(!codes(s).includes('GAP'));gap(c,24);assert.ok(codes(s).includes('GAP'));
+  const t=pageInfoboxCardFixture(),outer=t.items.find(n=>n.id==='c1');
+  const title=t.items.find(n=>n.id==='page-heading'),info=t.items.find(n=>n.id==='page-info');
+  title.parentId=info.parentId='pair';
+  add(t,frames('pair','Title / Contents','c1',{boundVariables:{}}),component('section','Title / Section','c1'));
+  gap(t.items.find(n=>n.id==='pair'),16);gap(outer,24);
+  assert.ok(!codes(t).includes('GAP'));gap(outer,32);assert.ok(codes(t).includes('GAP'));
+  gap(outer,24);info.absoluteBoundingBox={y:100,height:40};t.items.find(n=>n.id==='section').absoluteBoundingBox={y:172,height:25};
+  assert.ok(codes(t).includes('INFOBOX_BOUNDARY'));
+  t.items.find(n=>n.id==='section').absoluteBoundingBox.y=164;
+  assert.ok(!codes(t).includes('INFOBOX_BOUNDARY'));
+  assert.ok(!codes(t).includes('GAP'));
+  outer.boundVariables.itemSpacing.id=rules.spacing[32];
+  assert.ok(codes(t).includes('GAP_TOKEN'));
+  gap(outer,32);
+  t.items.find(n=>n.id==='section').absoluteBoundingBox.y=172;
+  add(t,component('between','Divider / Horizontal','pair'));
+  const divider=t.items.pop();
+  t.items.splice(t.items.indexOf(info),0,divider);
+  assert.ok(!codes(t).includes('INFOBOX_BOUNDARY'));
+  assert.ok(!codes(t).includes('GAP'));
 });
