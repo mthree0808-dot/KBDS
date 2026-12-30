@@ -154,11 +154,19 @@ export function auditScreen(snapshot, contract = {}, rules) {
     function collectContainers(parent) {
       for(const n of kids(parent)) {
         if(!visible(n)||n.layoutPositioning==='ABSOLUTE'||n.type!=='FRAME')continue;
-        if(/^Container(?: [1-9]\d*)?$/.test(n.name))containers.push(n);
+        if(/^container(?:\s*\d+)?$/i.test(n.name.trim()))containers.push(n);
         else collectContainers(n);
       }
     }
     collectContainers(body);
+    if (body.name === '## BODY') {
+      containers.forEach((node, index) => {
+        const base = rules.bodyContainerName;
+        const expected = containers.length === 1 ? base : base + ' ' + (index + 1);
+        if (node.name !== expected)
+          fail('BODY_CONTAINER_NAME', node, JSON.stringify(node.name) + ' → ' + expected);
+      });
+    }
     const flow=n=>kids(n).filter(c=>visible(c)&&c.layoutPositioning!=='ABSOLUTE');
     const sections=containers.map(container=>{
       const children=flow(container),block=children.at(-1),content=block?.type==='FRAME'?flow(block):[];

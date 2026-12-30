@@ -521,6 +521,39 @@ function containerPage(single=false) {
   if(single)return add(s,frames('c1','Container','body',padding(24,32)));
   return add(s,frames('c1','Container 1','body',padding(24,0)),frames('c2','Container 2','body',padding(0,0)),frames('c3','Container 3','body',padding(0,32)));
 }
+test('BODY 단일 Container는 순번 없이 정확한 이름만 사용한다', () => {
+  const s = containerPage(true);
+  const first = s.items.find(n => n.id === 'c1');
+  for (const name of ['Container 1','Container 0','Container 01','container','Container1','Container ']) {
+    first.name = name;
+    const errors = check(s).errors.filter(e => e.code === 'BODY_CONTAINER_NAME');
+    assert.deepEqual(errors.map(e => e.nodeId), ['c1'], name);
+    assert.ok(errors[0].message.endsWith('→ Container'));
+  }
+});
+
+test('BODY의 복수 Container는 래퍼를 지나 1부터 차례대로 매긴다', () => {
+  const s = containerPage();
+  const sections = s.items.filter(n => n.parentId === 'body');
+  s.items.splice(s.items.indexOf(sections[0]), 0, frames('wrapper','Contents','body'));
+  s.total = s.items.length;
+  sections[0].parentId = 'wrapper';
+  add(s,frames('inner','Container','c1'),frames('hidden','Container 5','body',{visible:false}),
+    component('native','Accordion','body'),frames('inside','Container','native'));
+  const mismatches = () => check(s).errors.filter(e => e.code === 'BODY_CONTAINER_NAME').map(e => e.nodeId);
+  assert.deepEqual(mismatches(), []);
+  for (const [names, expected] of [
+    [['Container','Container 2','Container 3'],['c1']],
+    [['Container 1','Container 1','Container 3'],['c2']],
+    [['Container 1','Container 3','Container 4'],['c2','c3']],
+    [['Container 2','Container 1','Container 3'],['c1','c2']],
+    [['Container 1','Container  2','Container 3'],['c2']]
+  ]) {
+    sections.forEach((n,i) => { n.name = names[i]; });
+    assert.deepEqual(mismatches(), expected);
+  }
+});
+
 test('BODY owns no padding; single and multiple Containers end with32',()=>{
   for(const s of [containerPage(),containerPage(true)])assert.equal(check(s).errors.length,0);
   for(const field of ['paddingTop','paddingRight','paddingBottom','paddingLeft']){
@@ -627,7 +660,9 @@ function nestedTabPage(){
 }
 test('upper and lower Tabs may occupy separate Containers after grouping cancellation',()=>{
   const s=nestedTabPage();assert.equal(check(s).errors.length,0);
-  s.items.find(n=>n.id==='c1').paddingBottom=0;
+  const first = s.items.find(n=>n.id==='c1');
+  first.name = 'Container 1';
+  first.paddingBottom = 0;
   add(s,frames('c2','Container 2','body',{paddingBottom:32,paddingLeft:20,paddingRight:20,boundVariables:{paddingLeft:{id:rules.spacing[20]},paddingRight:{id:rules.spacing[20]},paddingBottom:{id:rules.spacing[32]}}}));
   s.items.find(n=>n.id==='lower').parentId='c2';assert.equal(check(s).errors.length,0);
 });

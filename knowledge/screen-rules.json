@@ -1,5 +1,6 @@
 {
-  "version": "2026-12-30.3",
+  "version": "2026-12-30.4",
+  "bodyContainerName": "Container",
   "englishLayerTypes": ["FRAME", "GROUP"],
   "appBarHeight": 56,
   "headerButtons": {"IconButton": "icon", "TextButton": "text"},
