@@ -2,6 +2,14 @@
 
 `src/screen-guard.mjs`와 `knowledge/screen-rules.json`이 실제 실행 코드다. MD를 읽었다는 사실만으로 검수 완료 처리하지 않는다. Node.js 외 추가 설치나 API 키는 필요 없다. Figma 접속·실행은 기존 Codex Figma MCP를 사용한다.
 
+## 기획서 대조 검수
+
+“검수해줘” 요청에는 [기획 대조 필수 검수](sources/designer-ui-rules.md#기획-대조-필수-검수)를 매번 포함한다. 화면별로 기획에서 확정한 ID를 `contract.screenId`에 넣으면 루트 프레임의 `ID_화면명` 접두어를 대소문자와 구분자까지 검사한다(`SCREEN_ID`). ID가 없거나 공통 화면인 경우 [명명 규칙](../screen-naming.md)을 따른다.
+
+`contract.checks`에서 `text`는 공백을 포함한 기획 원문, `children`은 노출 항목의 이름·수·순서, `property`는 실제 옵션 키와 타입을 포함한 값을 비교한다. 예를 들어 boolean `false`와 variant 문자열 `"false"`는 다르다. 누락된 속성을 false로 처리하지 않는다.
+
+화면 전체 누락은 기획 목록을 디자인과 직접 대조해야 찾을 수 있다. 기획서 자체 오타·상충, 공통 화면 재사용, 본문 잘림 및 동적 상태 전환은 직접 확인한다. 검사 통과 범위는 대조한 화면과 속성에 한정한다.
+
 ## 기본 검수 항목
 
 - 보이는 AppBar 자체 높이56px(`APP_BAR_HEIGHT`), 카드 안 BoxButton·TextButton variant=tertiary(`CARD_BUTTON_VARIANT`), 일반 본문 TextList size=16(`BODY_TEXTLIST_SIZE`)을 검사한다. Infobox·Card 내부 및 전용 안내·약관은 별도 규격을 적용한다.

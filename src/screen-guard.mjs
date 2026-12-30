@@ -861,6 +861,17 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (gap !== undefined && ['VERTICAL', 'HORIZONTAL'].includes(n.layoutMode)) spacing(n, gap, `${a.name} → ${b.name}`);
     }
   }
+  // Only compare a confirmed planning ID, never infer it from the design.
+  if (contract.screenId !== undefined) {
+    const id = contract.screenId;
+    if (typeof id !== 'string' || !id.trim() || id === '-' || id.trim() !== id) {
+      fail('CONTRACT', root, 'screenId에는 기획서에서 확정한 화면 ID만 입력합니다');
+    } else if (!root.name.startsWith(id + '_')) {
+      fail('SCREEN_ID', root, '기획 화면 ID ' + id + ', 실제 프레임명 ' + root.name);
+    } else {
+      checked.push({kind:'screen-id', nodeId:root.id, expected:id});
+    }
+  }
   const requirements = contract.checks ?? [];
   if (!Array.isArray(requirements)) fail('CONTRACT', root, 'checks는 배열이어야 합니다');
   for (const rule of Array.isArray(requirements) ? requirements : []) {

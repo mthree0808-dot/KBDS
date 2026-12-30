@@ -1336,3 +1336,35 @@ test('Infobox Card to Section is 32 unless preceded directly by a Page title',()
   assert.ok(!codes(t).includes('INFOBOX_BOUNDARY'));
   assert.ok(!codes(t).includes('GAP'));
 });
+
+test('review compares confirmed screen ID with the exact prefix even for state frames',()=>{
+  const s=page(),root=s.items.find(n=>n.id===s.rootId), contract={screenId:'AP160205M0010'};
+  root.name='AP160205M0010_생체 이체 설정_미설정';
+  assert.ok(check(s,contract).checked.some(c=>c.kind==='screen-id'&&c.nodeId===root.id));
+  for(const name of ['AP160205M00100_설정','ap160205M0010_설정','AP160205M0020_설정','생체 이체 설정']){
+    root.name=name;
+    assert.ok(codes(s,contract).includes('SCREEN_ID'));
+  }
+  for(const screenId of [null,'','-','  ',123])assert.ok(codes(s,{screenId}).includes('CONTRACT'));
+  assert.ok(!codes(s).includes('SCREEN_ID'));
+});
+test('review retains planning spaces, flags missing items and distinguishes disabled from readonly',()=>{
+  const path=['## BODY','InputField'];
+  const s=add(page(),textNode('label','자동로그인','body'),
+    component('field','InputField','body',{componentProperties:{disabled:{value:false},readonly:{value:true}}}));
+  const contract={checks:[
+    {kind:'text',path:['## BODY','Content'],value:'자동로그인'},
+    {kind:'property',path,property:'disabled',value:false},
+    {kind:'property',path,property:'readonly',value:true},
+    {kind:'children',path:['## BODY'],value:['Content','InputField']}
+  ]};
+  assert.deepEqual(check(s,contract).errors,[]);
+  s.items.find(n=>n.id==='label').characters='자동 로그인';
+  const props=s.items.find(n=>n.id==='field').componentProperties;
+  props.disabled.value=true; delete props.readonly;
+  assert.ok(codes(s,contract).includes('COPY'));
+  assert.equal(codes(s,contract).filter(c=>c==='PROPERTY').length,2);
+  s.items.pop();s.total=s.items.length;
+  assert.ok(codes(s,contract).includes('CHILDREN'));
+  assert.ok(codes(s,contract).includes('REQUIRED_PATH'));
+});
