@@ -1368,3 +1368,24 @@ test('review retains planning spaces, flags missing items and distinguishes disa
   assert.ok(codes(s,contract).includes('CHILDREN'));
   assert.ok(codes(s,contract).includes('REQUIRED_PATH'));
 });
+
+test('identical planning and design copy still flags a stray Korean vowel for review',()=>{
+  const value='대출 등 여신 거래,ㅡ 비대면 계좌개설 차단, 오픈뱅킹 차단';
+  const s=add(page(),textNode('copy',value,'body'));
+  const result=check(s,{checks:[{kind:'text',path:['## BODY','Content'],value}]});
+  assert.deepEqual(result.errors,[]);
+  assert.equal(result.warnings.length,1);
+  const w=result.warnings[0];
+  assert.equal(w.code,'COPY_SUSPECT');
+  assert.equal(w.nodeId,'copy');
+  assert.equal(value.slice(w.start,w.end),'ㅡ');
+});
+test('copy warnings skip hidden layers and examples without Korean prose; COPY stays independent',()=>{
+  const s=add(page(),textNode('hidden','거래,ㅡ 비대면','body',{visible:false,name:'Hidden'}),
+    textNode('symbol','ㅡ','body',{name:'Symbol'}),textNode('copy','거래, 비대면','body'));
+  const contract={checks:[{kind:'text',path:['## BODY','Content'],value:'거래, 비대면'}]};
+  assert.deepEqual(check(s).warnings,[]);
+  s.items.find(n=>n.id==='copy').characters='거래,, 비대면�';
+  assert.equal(check(s,contract).warnings.length,2);
+  assert.ok(codes(s,contract).includes('COPY'));
+});

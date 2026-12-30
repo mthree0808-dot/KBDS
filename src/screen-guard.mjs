@@ -6,7 +6,7 @@ export const screenRules = JSON.parse(fs.readFileSync(new URL('../knowledge/scre
 // Pure, serializable checker: the CLI and live Figma builds run identical code.
 // It never changes the canvas or claims that a screenshot has been reviewed.
 export function auditScreen(snapshot, contract = {}, rules) {
-  const errors = [], checked = [];
+  const errors = [], checked = [], warnings = [];
   if (!contract || typeof contract !== 'object' || Array.isArray(contract)) return {status:'BLOCKED',errors:[{severity:'error',code:'CONTRACT',message:'검수 명세는 객체여야 합니다'}],checked};
   const fail = (code, node, message) => errors.push({severity: 'error', code, nodeId: node?.id, message});
   const items = snapshot?.items ?? [], map = new Map(items.map(n => [n.id, n]));
@@ -872,6 +872,22 @@ export function auditScreen(snapshot, contract = {}, rules) {
       checked.push({kind:'screen-id', nodeId:root.id, expected:id});
     }
   }
+  // A verbatim copy of a planning typo still deserves review on its own.
+  for (const n of items) {
+    if (n.type !== 'TEXT' || !visible(n) || !n.characters) continue;
+    const copy = n.characters;
+    const korean = /[가-힣]/.test(copy);
+    const suspect = /[ㄱ-ㅎㅏ-ㅣ]+|\uFFFD+|[,，]{2,}/g;
+    let match;
+    while ((match = suspect.exec(copy)) !== null) {
+      const token = match[0];
+      if (token[0] !== '\uFFFD' && !korean) continue;
+      if (/^[ㄱ-ㅎㅏ-ㅣ]/.test(token) && token.length > 1) continue;
+      const start = match.index;
+      warnings.push({severity:'warning',code:'COPY_SUSPECT',nodeId:n.id,start,end:suspect.lastIndex,
+        message:'문구 확인: '+copy.slice(Math.max(0,start-16),start)+'['+token+']'+copy.slice(suspect.lastIndex,suspect.lastIndex+16)});
+    }
+  }
   const requirements = contract.checks ?? [];
   if (!Array.isArray(requirements)) fail('CONTRACT', root, 'checks는 배열이어야 합니다');
   for (const rule of Array.isArray(requirements) ? requirements : []) {
@@ -893,7 +909,7 @@ export function auditScreen(snapshot, contract = {}, rules) {
     } else fail('CONTRACT', n, '지원하지 않거나 값이 빠진 검사입니다');
   }
   return {status: errors.length ? 'BLOCKED' : 'STRUCTURE_OK_REQUIRES_VISUAL_REVIEW', ruleVersion: rules.version,
-    rootId: root.id, screenType, checked, errors, nodeCount: items.length};
+    rootId: root.id, screenType, checked, errors, warnings, nodeCount: items.length};
 }
 
 function configCheck(config) {
