@@ -1400,3 +1400,27 @@ test('M0091 boxed guidance accepts 14 without exempting ordinary Container frame
   s.items.find(x=>x.id==='notice').componentProperties.size.value='12';
   assert.deepEqual(flagged().sort(),['notice','regular']);
 });
+
+test('헤더의 실제 노출 버튼 수, 동일 이름 아이콘의 순서와 상태를 기획과 대조한다', () => {
+  const s = add(page(), component('bar','AppBar','head',{height:56}), frames('right','Right','bar'),
+    frames('slot','Slot','right',{visible:false}), component('hidden','IconButton','slot'),
+    component('homeBtn','IconButton','right',{componentProperties:{disabled:{value:'false'}}}),
+    component('homeIcon','line-home','homeBtn'), component('menu','IconButton','right',{componentProperties:{disabled:{value:'true'}}}),
+    component('menuIcon','line-menu','menu'));
+  const value = [{icon:'line-home',states:{disabled:'false'}},{icon:'line-menu',states:{disabled:'true'}}];
+  const audit = expected => codes(s,{checks:[{kind:'headerActions',path:['## HEADER','AppBar','Right'],value:expected}]})
+    .filter(code => code.startsWith('HEADER_') || code === 'CONTRACT' || code === 'REQUIRED_PATH');
+  assert.deepEqual(audit(value), []);
+  assert.ok(audit([...value].reverse()).includes('HEADER_ACTION'));
+  assert.ok(audit([value[0],{icon:'line-menu',states:{disabled:'false'}}]).includes('HEADER_STATE'));
+  s.items.find(n => n.id === 'slot').visible = true;
+  assert.deepEqual(audit(value), ['HEADER_COUNT']);
+});
+
+test('헤더 취소 버튼의 실제 문구를 검사한다', () => {
+  const s = add(page(),component('bar','AppBar','head',{height:56}),component('cancel','TextButton','bar'),textNode('label','취소','cancel'));
+  const c = {checks:[{kind:'headerActions',path:['## HEADER','AppBar'],value:[{text:'취소',states:{}}]}]};
+  assert.ok(!codes(s,c).includes('HEADER_ACTION'));
+  s.items.find(n => n.id === 'label').characters = '닫기';
+  assert.ok(codes(s,c).includes('HEADER_ACTION'));
+});

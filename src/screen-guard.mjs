@@ -891,12 +891,39 @@ export function auditScreen(snapshot, contract = {}, rules) {
         message:'문구 확인: '+copy.slice(Math.max(0,start-16),start)+'['+token+']'+copy.slice(suspect.lastIndex,suspect.lastIndex+16)});
     }
   }
+  function checkHeaderActions(area, expected) {
+    if (!Array.isArray(expected) || !expected.every(e => e && typeof (e.icon ?? e.text) === 'string' &&
+        e.states && typeof e.states === 'object' && !Array.isArray(e.states))) {
+      fail('CONTRACT', area, '헤더 버튼별 icon 또는 text와 states 필요');
+      return;
+    }
+    const nodes = items.filter(x => visible(x) && within(x, a => a.id === area.id));
+    const buttons = nodes.filter(x => x.type === 'INSTANCE' && Object.hasOwn(rules.headerButtons, x.name));
+    if (!visible(area) || buttons.length !== expected.length) {
+      fail('HEADER_COUNT', area, '헤더 버튼 수: 기획 '+expected.length+'개, 실제 '+buttons.length+'개 (영역 노출 '+visible(area)+')');
+      return;
+    }
+    buttons.forEach((button, i) => {
+      const kind = rules.headerButtons[button.name], target = expected[i];
+      const parts = nodes.filter(x => x.id !== button.id && within(x, a => a.id === button.id));
+      const labels = kind === 'icon' ? parts.filter(x => x.type === 'INSTANCE').map(x => x.name)
+        : parts.filter(x => x.type === 'TEXT').map(x => x.characters);
+      if (labels.length !== 1 || labels[0] !== target[kind])
+        fail('HEADER_ACTION', button, '헤더 '+(i+1)+'번째 버튼 종류·순서 또는 내용 불일치: '+labels.join(', '));
+      for (const [key, value] of Object.entries(target.states)) {
+        if (button.componentProperties?.[key]?.value !== value)
+          fail('HEADER_STATE', button, '헤더 '+(i+1)+'번째 버튼 '+key+' 상태 불일치');
+      }
+    });
+    checked.push({kind:'headerActions',nodeId:area.id,count:buttons.length});
+  }
   const requirements = contract.checks ?? [];
   if (!Array.isArray(requirements)) fail('CONTRACT', root, 'checks는 배열이어야 합니다');
   for (const rule of Array.isArray(requirements) ? requirements : []) {
     if (!Array.isArray(rule.path) || !rule.path.length || rule.path.some(p => typeof p !== 'string')) {fail('CONTRACT', root, '각 검사에 정확한 path 배열 필요'); continue;}
     const n = one(rule.path); if (!n) continue;
-    if (rule.kind === 'fill' && typeof rule.tokenKey === 'string') paint(n, rule.tokenKey, rule.visible !== false);
+    if (rule.kind === 'headerActions') checkHeaderActions(n, rule.value);
+    else if (rule.kind === 'fill' && typeof rule.tokenKey === 'string') paint(n, rule.tokenKey, rule.visible !== false);
     else if (rule.kind === 'gap' && Number.isFinite(rule.value)) spacing(n, rule.value);
     else if (rule.kind === 'text' && typeof rule.value === 'string') {
       if (n.type !== 'TEXT' || n.characters !== rule.value) fail('COPY', n, '기획 원문과 텍스트 불일치');

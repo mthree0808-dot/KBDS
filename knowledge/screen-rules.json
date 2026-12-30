@@ -1,6 +1,7 @@
 {
-  "version": "2026-12-30.1",
+  "version": "2026-12-30.2",
   "appBarHeight": 56,
+  "headerButtons": {"IconButton": "icon", "TextButton": "text"},
   "cardButtonVariant": "tertiary",
   "bodyTextListSize": "16",
   "infoToSectionGap": 32,

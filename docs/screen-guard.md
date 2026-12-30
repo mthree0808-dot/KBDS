@@ -18,6 +18,8 @@
 
 ## 기본 검수 항목
 
+- 화면별 기획과 헤더 유무·구조, 제목과 정렬, 양쪽 버튼의 종류·수·배치·순서·상태를 대조한다. 특히 우측 아이콘은 실제 표시 기준으로 센다. 기획에서 확인한 좌우 영역별로 `contract.checks`에 `kind: "headerActions"`와 실제 경로를 지정한다. 예를 들어 우측 홈·메뉴라면 `value: [{"icon":"line-home","states":{"disabled":"false"}},{"icon":"line-menu","states":{"disabled":"false"}}]`다. 취소 버튼은 `[{"text":"취소","states":{"disabled":"false"}}]`, 버튼이 없으면 `[]`다. 속성명과 값의 자료형은 인스턴스 기준이다. 중첩 버튼을 레이어 순으로 비교하며 위치·잘림·실제 순서 및 다른 구조는 화면에서 직접 확인한다.
+
 - 보이는 AppBar 자체 높이56px(`APP_BAR_HEIGHT`), 카드 안 BoxButton·TextButton variant=tertiary(`CARD_BUTTON_VARIANT`), 일반 본문 TextList size=16(`BODY_TEXTLIST_SIZE`)을 검사한다. Infobox·Card 내부 및 전용 안내·약관은 별도 규격을 적용한다. M0091과 동일한 안내 박스 인스턴스 내 size=14는 허용한다. 그 밖의 박스는 용도와 실제 경계를 직접 확인한다.
 - Title / Page → Infobox / Card는16px다. 이어서 Title / Section이 오면24px, Page가 바로 앞에 없는 Infobox / Card → Title / Section은32px다. 인접형은 gap과 토큰, 래퍼로 분리된 본문은 실제 경계를 검사한다(`INFOBOX_BOUNDARY`). 분리된 수직 래퍼는 공통 부모 gap과 변수도 대조한다. 복잡한 배치의 시각적 순서는 직접 확인한다.
 
