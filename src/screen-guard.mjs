@@ -782,6 +782,10 @@ export function auditScreen(snapshot, contract = {}, rules) {
     else if (native[0].layoutPositioning !== 'AUTO' || native[0].layoutSizingVertical !== 'HUG') fail('CONSENT_CTA_SIZING',native[0],'약관 인스턴스는 AUTO / 세로 Hug로 긴 문구를 수용합니다');
     if (sticky.layoutPositioning !== 'AUTO' || sticky.layoutSizingHorizontal !== 'FILL' || sticky.layoutSizingVertical !== 'HUG') fail('CONSENT_CTA_SIZING',sticky,'StickyButton은 AUTO / 가로 Fill·세로 Hug입니다');
   }
+  for (const n of items) {
+    if (n !== root && rules.englishLayerTypes.includes(n.type) && /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(n.name) && authored(n))
+      fail('LAYER_NAME_KO', n, n.name + ' → 실제 자식 구성에 맞는 영문 레이어명 필요');
+  }
   for (const n of items.filter(n => n.type === 'FRAME' && authored(n) && visible(n))) {
     const cs = kids(n).filter(c => visible(c) && c.layoutPositioning !== 'ABSOLUTE');
     const queryControls=cs.length===3&&cs.every(c=>c.type==='INSTANCE')&&selectorName(cs[0])==='SegmentedControl'&&cs[1].name==='InputField'&&cs[2].name==='BoxButton';
@@ -819,7 +823,11 @@ export function auditScreen(snapshot, contract = {}, rules) {
       if (repeated.length > 1 && !((base==='Text'&&phoneMessageGroups.has(n.id))||(base==='List'&&additionalAuthContainers.has(n.id))) && n.name !== `${base} Group` && !(base==='Checkbox'&&n.name==='CheckBox Group') && !(base==='InputField'&&n.name==='InputField / Contents'&&cs.length===3&&stem(cs[0])==='InputField'&&cs[1].type==='INSTANCE'&&cs[1].name==='Divider / Horizontal'&&stem(cs[2])==='InputField')) fail('REPEAT_GROUP', n, `반복 ${base} ${repeated.length}개를 실제 ${base} Group으로 묶어야 합니다`);
     }
     if (cs.some(c => stem(c) === 'Text') && cs.some(c => c.name === 'TextList Group') && n.name !== 'Text / TextList Group') fail('MIXED_GROUP_NAME', n, 'Text와 TextList Group의 부모명은 Text / TextList Group입니다');
-    if (n.name === 'Title / TextList Group' && !cs.some(c => c.name === 'TextList Group')) fail('PARENT_NAME', n, '구조 변경 후 부모명을 다시 판정하세요. 복합 콘텐츠는 Title / Contents입니다');
+    if (n.name === 'Title / TextList Group' && !cs.some(c => c.name === 'TextList Group')) {
+      const simplePair = cs.length === 2 && stem(cs[0]) === 'Title' && cs[1].type === 'INSTANCE';
+      const expected = simplePair ? 'Title / ' + stem(cs[1]) : '실제 자식 구성에 맞게 부모명 재판정';
+      fail('PARENT_NAME', n, n.name + ' → ' + expected);
+    }
     if (n.name.startsWith('Title / ') && n.name !== 'Title / Contents' && cs.some(c => c.type === 'FRAME' && c.name === n.name)) fail('PARENT_NAME', n, '같은 Title 복합 그룹을 중첩한 상위 부모는 Title / Contents입니다');
     if (cs.some(c => c.name === 'Title / Section' || c.name === 'Title / Element') && cs.some(c => c.name.includes(' / ') && c.name !== 'Title / Section' && c.name !== 'Title / Element' && c.type === 'FRAME') && n.name.startsWith('Title / ') && n.name !== 'Title / Contents') fail('PARENT_NAME', n, '제목과 복합 콘텐츠의 부모명은 Title / Contents입니다');
     const uniformGap = {'InputField Group': 24, 'InputField / Contents':24};

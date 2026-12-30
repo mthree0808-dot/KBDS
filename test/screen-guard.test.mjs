@@ -1424,3 +1424,21 @@ test('헤더 취소 버튼의 실제 문구를 검사한다', () => {
   s.items.find(n => n.id === 'label').characters = '닫기';
   assert.ok(codes(s,c).includes('HEADER_ACTION'));
 });
+
+test('작성한 프레임과 Slot의 그룹명만 검사하고 화면명·본문·원형 내부를 보존한다', () => {
+  const s = add(page(), frames('wrap','신청 안내','body'), textNode('copy','안내','wrap'),
+    component('bar','Accordion','body'),frames('internal','원형 내부','bar'),
+    frames('slot','Slot','bar',{type:'SLOT'}),frames('custom','절차','slot',{type:'GROUP'}));
+  const issues = check(s).errors.filter(e => e.code === 'LAYER_NAME_KO');
+  assert.deepEqual(issues.map(e => e.nodeId), ['wrap','custom']);
+});
+
+test('제목과 진행 단계의 부모에 이전 목록명이 남으면 해당 레이어와 기대명을 보고한다', () => {
+  const s = add(page(),frames('section','Title / TextList Group','body'),
+    component('heading','Title / Element','section'),component('steps','ProgressStep','section'));
+  const issue = check(s).errors.find(e => e.code === 'PARENT_NAME');
+  assert.equal(issue.nodeId,'section');
+  assert.match(issue.message,/Title \/ ProgressStep/);
+  s.items.find(n => n.id === 'section').name = 'Title / ProgressStep';
+  assert.ok(!codes(s).includes('PARENT_NAME'));
+});

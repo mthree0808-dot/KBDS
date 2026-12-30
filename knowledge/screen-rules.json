@@ -1,5 +1,6 @@
 {
-  "version": "2026-12-30.2",
+  "version": "2026-12-30.3",
+  "englishLayerTypes": ["FRAME", "GROUP"],
   "appBarHeight": 56,
   "headerButtons": {"IconButton": "icon", "TextButton": "text"},
   "cardButtonVariant": "tertiary",
