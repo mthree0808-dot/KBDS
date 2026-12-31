@@ -1,5 +1,7 @@
 # 디자이너 규칙의 적용과 검수
 
+정보성 `Card / Surface`에 별도 헤더 동작이 없으면 `Card / Header / Affix`를 숨긴다. 본문 조회·푸터 재신청은 메뉴 노출 근거가 아니다. 선택·이동 표시와 기획에서 지정한 메뉴는 유지한다. [정보성 카드의 헤더 메뉴](sources/designer-ui-rules.md#정보성-카드의-헤더-메뉴)를 따른다.
+
 ## 반환 신청내역과 계좌 행
 
 반환 신청내역의 신청일·금액·입금계좌·결과·사유·이체 정보를 묶는 건별 UI는 버튼·건수·상태와 관계없이 실제 Card / Surface(outline/basic)와 Group-C(dataList)를 쓴다. 일반 Data Block보다 이 유형이 우선한다. 은행명과 번호가 있는 DataList 값은 IconContainer / Item 안에 은행별 IconContainer16과 Item / Slot(data)을 순서대로 두고 gap4를 적용한다. 세부 규칙은 [원문](sources/designer-ui-rules.md#반환-신청내역-카드와-은행-계좌-행)을 따른다.

@@ -63,7 +63,19 @@ export function auditScreen(snapshot, contract = {}, rules) {
     for (const [id, labels] of lists) {
       if (!history.fields.every(field => labels.has(field))) continue;
       const group = map.get(id);
-      if (!within(group, p => inst(p,'Card / Surface')) ||
+      const seen = new Set();
+      let surface = group;
+      while (surface && !inst(surface, 'Card / Surface') && !seen.has(surface.id)) {
+        seen.add(surface.id);
+        surface = map.get(surface.parentId);
+      }
+      if (inst(surface, 'Card / Surface') && surface.componentProperties?.variant?.value === 'basic' &&
+          surface.componentProperties?.select?.value === 'false') {
+        const menu = shown(surface).flatMap(child => child.type === 'SLOT' ? shown(child) : [child])
+          .find(child => inst(child, 'Card / Header / Affix') && child.componentProperties?.variant?.value === 'menu');
+        if (menu) fail('HISTORY_HEADER_MENU', menu, '정보성 반환 신청내역의 헤더 메뉴를 숨기세요. 본문·하단 버튼은 유지합니다.');
+      }
+      if (!inst(surface, 'Card / Surface') ||
           !within(group, p => inst(p,'Card / Body / Group-C') && p.componentProperties?.variant?.value === 'dataList'))
         fail('RETURN_HISTORY_CARD',group,'반환 신청내역은 Card / Surface의 Group-C(dataList)를 사용하세요.');
     }

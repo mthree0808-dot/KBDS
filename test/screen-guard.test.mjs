@@ -1530,3 +1530,28 @@ test('account requires a matching bank logo and a nested data instance', () => {
   part[7].parentId='s';
   assert.equal(check(),true);
 });
+
+
+test('information card hides menu even with inline and footer actions', () => {
+  const card = component('card','Card / Surface','root',{componentProperties:{variant:{value:'basic'},select:{value:'false'}}});
+  const slot = frames('slot','Slot','card',{type:'SLOT'});
+  const affix = component('affix','Card / Header / Affix','card',{componentProperties:{variant:{value:'menu'}}});
+  const rows = rules.returnHistory.fields.flatMap((label,i) => [
+    component('r'+i,'DataList','list'),frames('s'+i,'Slot','r'+i,{type:'SLOT'}),
+    component('l'+i,'Item / Slot','s'+i),frames('t'+i,'Label','l'+i,{type:'TEXT',characters:label})
+  ]);
+  const nodes = [card,slot,affix,component('gc','Card / Body / Group-C','slot',{componentProperties:{variant:{value:'dataList'}}}),
+    frames('list','Slot','gc',{type:'SLOT'}),...rows,component('query','TextButton','s3'),component('retry','BoxButton','slot')];
+  const check = () => auditScreen(snapshot(nodes),{},rules).errors.filter(e=>e.code==='HISTORY_HEADER_MENU').map(e=>e.nodeId);
+  assert.deepEqual(check(),['affix']);
+  affix.visible = false;
+  assert.deepEqual(check(),[]);
+  affix.parentId = 'slot';
+  affix.visible = true;
+  assert.deepEqual(check(),['affix']);
+  affix.componentProperties.variant.value = 'radio';
+  assert.deepEqual(check(),[]);
+  affix.componentProperties.variant.value = 'menu';
+  card.componentProperties.variant.value = 'select';
+  assert.deepEqual(check(),[]);
+});
