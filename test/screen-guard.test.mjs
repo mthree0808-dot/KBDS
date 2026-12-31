@@ -1501,3 +1501,32 @@ test('제목과 진행 단계의 부모에 이전 목록명이 남으면 해당 
   s.items.find(n => n.id === 'section').name = 'Title / ProgressStep';
   assert.ok(!codes(s).includes('PARENT_NAME'));
 });
+
+
+test('return history uses real surfaces even without buttons', () => {
+  const rows = rules.returnHistory.fields.flatMap((label,i) => [
+    component('r'+i,'DataList','entries'),frames('s'+i,'Slot','r'+i,{type:'SLOT'}),
+    component('label'+i,'Item / Slot','s'+i),frames('field'+i,'Label','label'+i,{type:'TEXT',characters:label})
+  ]);
+  const check = nodes => auditScreen(snapshot(nodes),{},rules).errors.some(e=>e.code==='RETURN_HISTORY_CARD');
+  const plain = frames('entries','Data Block','root');
+  assert.equal(check([plain,...rows]),true);
+  assert.equal(check([plain,...rows.slice(0,4)]),false);
+  assert.equal(check([component('surface','Card / Surface','root'),component('group','Card / Body / Group-C','surface',
+    {componentProperties:{variant:{value:'dataList'}}}),frames('entries','Slot','group',{type:'SLOT'}),...rows]),false);
+});
+
+test('account requires a matching bank logo and a nested data instance', () => {
+  const part = [component('row','DataList','root'),frames('s','Slot','row',{type:'SLOT'}),
+    component('label','Item / Slot','s'),frames('l','Label','label',{type:'TEXT',characters:'출금 계좌'}),
+    frames('wrap','IconContainer / Item','s',{layoutMode:'HORIZONTAL',itemSpacing:4}),
+    component('icon','IconContainer','wrap',{width:16,height:16}),component('bank','020-우리은행-bg','icon'),
+    component('value','Item / Slot','wrap',{componentProperties:{variant:{value:'data'}}}),
+    frames('v','Data','value',{type:'TEXT',characters:'우리 12345678'})];
+  const check = () => auditScreen(snapshot(part),{},rules).errors.some(e=>e.code==='ACCOUNT_ICON_SLOT');
+  assert.equal(check(),false);
+  part[6].name='004-국민은행-bg';
+  assert.equal(check(),true);
+  part[7].parentId='s';
+  assert.equal(check(),true);
+});

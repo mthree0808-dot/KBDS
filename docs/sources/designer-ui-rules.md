@@ -1,5 +1,12 @@
 # UI Design & Code Generation Rules
 
+## 반환 신청내역 카드와 은행 계좌 행
+
+- **반환 신청내역 조회에서 한 건의 신청일·금액·입금계좌·신청 결과·사유와 이체 정보를 묶는 유형은 항상 실제 `Card / Surface`를 사용한다.** 버튼이 없는 단건, 목록, 당행·타행, 접수완료·실패·조회불가에 동일하게 적용한다. 이 유형은 아래의 일반 사실 데이터용 Data Block 규칙과 동작 여부 분류보다 우선한다. 일반 정보 표시, 독립된 계좌 한 행, 조회 조건, 빈 결과에는 이 예외를 확대하지 않는다. [적용된 카드](https://www.figma.com/design/yojs1BhPrWxLmDDrpg1ihD/?node-id=6502-11112).
+- `type=outline, variant=basic, select=false`로 시작한다. 원형의 미사용 Header·Logo·Group·Footer는 숨김으로 유지한다. 본문은 `Slot > Body > Groups > Group > Card / Body / Group-C (variant=dataList) > Slot` 경로로 구성한다. 실제 DataList의 항목 순서와 값, 강조, 상태, 구분선 옵션을 유지한다. 복수 행의 간격은 12px이다. 결과 조회는 해당 행에, 다시 신청은 원본 Footer의 버튼 그룹에, 더보기는 카드 밖 Pagination에 배치한다.
+- **은행명과 계좌번호를 함께 보여주는 DataList**는 [적용된 계좌 행](https://www.figma.com/design/yojs1BhPrWxLmDDrpg1ihD/?node-id=I6502-11112%3B6543-43100%3B6502-11167%3B6130-116685%3B6502-11255)을 따른다. `DataList > Slot` 직계는 왼쪽 `Item / Slot (label)`과 오른쪽 `IconContainer / Item`이다. 오른쪽은 가로 Auto Layout Fill·Hug, 우측·세로 중앙, 간격 4px 토큰으로 지정한다. 직계에 실제 `IconContainer (size=16)`와 `Item / Slot (variant=data, Hug)`을 순서대로 둔다. 은행 원본 bg 심볼은 IconContainer의 공개 icon 교체 속성으로 연결한다. 라벨·은행·번호·마스킹·줄바꿈·서체를 보존하고 기관별 로고를 대조한다. 직접 넣은 로고, 텍스트로만 만든 계좌 행, 수동 카드 외곽, detach는 허용하지 않는다.
+- 검수할 때는 보이는 행별 기관·계좌 원문과 심볼, 카드의 인스턴스 연결·Slot 계층, 조회 및 재신청 노출 상태, 실제 줄바꿈과 잘림을 확인한다.
+
 ## 기획 대조 필수 검수
 
 “검수해줘”, “다시 확인해줘” 등 디자인 검수 요청마다 기존 UI 검사를 유지하고 아래 열 항목을 전수 대조한다. 지정한 페이지·섹션·프레임 범위에서 최신 기획과 디자인을 읽는다. 이전 검수 결과와 사용자가 확정한 표기·제외 사항은 해당 범위에만 적용한다. 요청이 검수뿐이면 원본과 디자인 모두 읽기 전용이다.

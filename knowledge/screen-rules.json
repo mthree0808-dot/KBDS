@@ -145,6 +145,11 @@
     "prefixSize": 20
   },
   "feedbackButtonVariant": "secondary",
+  "returnHistory": {
+    "banks": ["국민", "카카오뱅크", "우리"],
+    "fields": ["반환신청일", "반환신청금액", "반환금입금계좌", "신청결과", "신청사유"]
+  },
+
   "boxUi": {
     "dataFrame": "Data Block",
     "textFrame": "Text Box",

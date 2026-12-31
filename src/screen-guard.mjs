@@ -32,6 +32,43 @@ export function auditScreen(snapshot, contract = {}, rules) {
     while (n && !seen.has(n.id)) {seen.add(n.id); if (predicate(n)) return true; n = map.get(n.parentId);}
     return false;
   };
+  const history = rules.returnHistory;
+  if (history) {
+    const shown = node => kids(node).filter(visible);
+    const inst = (node, name) => node?.type === 'INSTANCE' && node.name === name;
+    const lists = new Map();
+    for (const row of items.filter(t => inst(t,'DataList') && visible(t))) {
+      const slot = shown(row).find(t => t.type === 'SLOT' && t.name === 'Slot');
+      if (!slot) continue;
+      const parts = shown(slot);
+      const word = n => shown(n).find(t => t.type === 'TEXT')?.characters?.trim() ?? '';
+      const label = word(parts[0]).replace(/\s/g,'');
+      const group = parts[1];
+      const children = shown(group);
+      const [icon, data] = children;
+      const value = parts.slice(1).flatMap(p => [word(p), ...shown(p).map(word)]).find(v => /\d{4}/.test(v));
+      const bank = history.banks.find(b => value?.startsWith(b));
+      if (label.endsWith('계좌') && bank) {
+        const logo = shown(icon).find(t => t.type === 'INSTANCE');
+        if (parts.length !== 2 || group.name !== 'IconContainer / Item' || group.type !== 'FRAME' ||
+            group.layoutMode !== 'HORIZONTAL' || group.itemSpacing !== 4 || children.length !== 2 ||
+            !inst(icon,'IconContainer') || icon.width !== 16 || icon.height !== 16 ||
+            !logo?.name.includes(bank) || !inst(data,'Item / Slot') ||
+            data.componentProperties?.variant?.value !== 'data' || word(data) !== value)
+          fail('ACCOUNT_ICON_SLOT', row, '계좌 행의 은행 심볼과 IconContainer / Item 구조를 확인하세요.');
+      }
+      if (!lists.has(row.parentId)) lists.set(row.parentId,new Set());
+      lists.get(row.parentId).add(label);
+    }
+    for (const [id, labels] of lists) {
+      if (!history.fields.every(field => labels.has(field))) continue;
+      const group = map.get(id);
+      if (!within(group, p => inst(p,'Card / Surface')) ||
+          !within(group, p => inst(p,'Card / Body / Group-C') && p.componentProperties?.variant?.value === 'dataList'))
+        fail('RETURN_HISTORY_CARD',group,'반환 신청내역은 Card / Surface의 Group-C(dataList)를 사용하세요.');
+    }
+  }
+
   const vars = new Map((snapshot?.variables ?? []).map(v => [v.id, v]));
   const styleKeys = new Map((snapshot?.styles ?? []).map(s => [s.id, s.key]));
   const token = alias => vars.get(alias?.id)?.key;
