@@ -546,7 +546,8 @@ export function auditScreen(snapshot, contract = {}, rules) {
     if (within(n, p => p.name === 'StatusBar') || n.name === 'Bullet') continue;
     const value = (n.characters ?? '').trim();
     const numeric = /\d/.test(value) && /^[\d\s.,:;+/()%~−–—-]+$/.test(value);
-    const family = value === '더미이미지' || numeric ? 'Pretendard' : /\p{L}/u.test(value) ? 'KBFG Text' : null;
+    const fonts = rules.textLayerFonts;
+    const family = value === '더미이미지' || numeric ? fonts.numeric : /\p{L}/u.test(value) ? fonts.withLetters : null;
     if (family) {
       const segments = n.segments ?? [];
       if (!segments.length || segments.some(s => s.fontName?.family !== family)) fail('FONT_FAMILY', n, `${value}: ${family} 필요`);

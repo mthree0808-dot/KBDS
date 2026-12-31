@@ -270,6 +270,30 @@ test('phone, formatted date and numeric cell require Pretendard; mixed text stay
   }
   for(const value of ['123,000원','총 3건','6자리 입력','대표전화 1588-9999']) assert.equal(check(add(page(),textNode('mixed',value,'body'))).errors.length,0);
 });
+test('한 Text의 금액과 단위는 구간이 나뉘어도 전체 KBFG Text여야 한다', () => {
+  const amount = textNode('amount','1,000원','body');
+  const segment = amount.segments[0];
+  amount.segments = [{...segment,characters:'1,000'}, {...segment,characters:'원'}];
+  const s = add(page(),amount);
+  assert.deepEqual(check(s).errors, []);
+  amount.segments[0].fontName = {family:'Pretendard',style:'Regular'};
+  assert.deepEqual(check(s).errors.filter(e=>e.code==='FONT_FAMILY').map(e=>e.nodeId), ['amount']);
+});
+
+test('DataList와 Table의 분리된 숫자와 단위는 각 Text별로 검사한다', () => {
+  for (const name of ['DataList','Table']) {
+    const amount = textNode('amount','1,000','row');
+    const unit = textNode('unit','원','row');
+    const s = add(page(),component('row',name,'body'),amount,unit);
+    const errors = () => check(s).errors.filter(e=>e.code==='FONT_FAMILY').map(e=>e.nodeId);
+    assert.deepEqual(errors(), ['amount']);
+    amount.segments[0].fontName.family = 'Pretendard';
+    assert.deepEqual(errors(), []);
+    unit.segments[0].fontName.family = 'Pretendard';
+    assert.deepEqual(errors(), ['unit']);
+  }
+});
+
 test('correct family without a style or family variable is blocked',()=>{
   const s=add(page(),textNode('text','안내','body'));delete s.items.at(-1).segments[0].textStyleId;assert.ok(codes(s).includes('FONT_BINDING'));
 });

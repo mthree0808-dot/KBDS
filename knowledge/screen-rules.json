@@ -1,5 +1,6 @@
 {
-  "version": "2026-12-30.4",
+  "version": "2026-12-30.5",
+  "textLayerFonts": {"numeric": "Pretendard", "withLetters": "KBFG Text"},
   "bodyContainerName": "Container",
   "englishLayerTypes": ["FRAME", "GROUP"],
   "appBarHeight": 56,

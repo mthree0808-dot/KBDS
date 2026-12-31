@@ -85,7 +85,7 @@ node src/cli.mjs audit /tmp/complete-snapshot.json /tmp/contract.json
 |하단 약관·CTA|Footer 직계 ConsentFinal / StickyButton 존재, 실제 래퍼·인스턴스·순서, gap24, 좌우padding20, AUTO·Fill/Hug; 이름만 바꾸거나 ConsentGroup으로 대체한 경우 차단|
 |숫자 입력 원형|business-num/cellphone의 Numeric md Text Style·실제 SemiBold·다섯 typography alias, 확대 모드 보존|
 |필드 설명·약관 경계|FooterArea 내부 TextList 차단, 외부 InputField / TextList(Group)의12px·목록8px, Title / Page→ConsentGroup 동일 부모24 또는 분리 부모 실제 경계24|
-|서체|실제 Text 단위 숫자/혼용 판정, 전화번호·날짜 구분자, 누락 폰트와 스타일/서체 변수 연결, Title / Page의 실제 크기·행간·스타일·변수|
+|문자·숫자 서체|매 검수·재검수에 실제 Text의 모든 구간을 확인한다. 숫자·숫자 서식만 있으면 Pretendard, 문자·혼용은 전체 KBFG Text다. 분리된 숫자와 단위는 각각 검사한다. 서체 불일치(`FONT_FAMILY`), 스타일·서체 변수 연결 누락(`FONT_BINDING`), 누락 폰트와 Title / Page 크기·행간·스타일·변수를 검사한다. 기획과의 표기·마스킹 일치, 용도별 스타일과 승인 예외는 직접 대조한다.|
 |레이어|실제 반복 그룹, Text/TextList 혼합, 구조에 맞는 부모명, 원형 내부 일괄 변경 방지|
 |데이터 그룹 다음 박스|Title / DataList Group→Infobox(그룹)·Data Block(그룹)·Text Box(그룹)·Card/Surface(그룹)의 외부32px 및 토큰, 분리 Container의 실제 경계|
 |간격|InputField Group24, Radio/Checkbox 그룹 제목8·세로8/가로16, Section16/바텀시트 텍스트12, Tab→Infobox / Card16, Image Area 후24 등 코드에 명시된 조합과 토큰|
